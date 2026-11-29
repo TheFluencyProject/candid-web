@@ -37,10 +37,10 @@ const IMG = {
   onboarding_search: { src: "/creator-guide/onboarding-search.webp", ...PHONE },
   // YouTube examples: two creators who send viewers to Nebula from each video.
   yt_rll_video: { src: "/creator-guide/yt-rll-video.webp", width: 600, height: 655 },
-  yt_rll_links: { src: "/creator-guide/yt-rll-links.webp", width: 600, height: 1189 },
-  yt_rll_ad: { src: "/creator-guide/yt-rll-ad.webp", width: 600, height: 832 },
+  yt_rll_links: { src: "/creator-guide/yt-rll-links.webp", width: 600, height: 655 },
+  yt_rll_ad: { src: "/creator-guide/yt-rll-ad.webp", width: 600, height: 655 },
   yt_pt_video: { src: "/creator-guide/yt-pt-video.webp", width: 600, height: 661 },
-  yt_pt_links: { src: "/creator-guide/yt-pt-links.webp", width: 600, height: 1159 },
+  yt_pt_links: { src: "/creator-guide/yt-pt-links.webp", width: 600, height: 654 },
   yt_pt_ad: { src: "/creator-guide/yt-pt-ad.webp", width: 600, height: 660 },
 };
 
@@ -137,6 +137,7 @@ const EN: GuideDoc = {
               ],
             },
             { h4: "Example Images" },
+            { p: "These two YouTube creators invite their viewers to Nebula, a creator-based streaming service:" },
             { p: "**RealLifeLore**" },
             {
               gallery: [
@@ -347,6 +348,7 @@ const KO: GuideDoc = {
               ],
             },
             { h4: "예시 이미지" },
+            { p: "이 두 YouTube 크리에이터는 크리에이터 기반 스트리밍 서비스인 Nebula에 시청자를 초대하고 있어요:" },
             { p: "**RealLifeLore**" },
             {
               gallery: [
