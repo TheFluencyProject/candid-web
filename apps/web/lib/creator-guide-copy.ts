@@ -1,8 +1,8 @@
 // Copy for joincandid.co/creator-guide (the creator guide the tutor dashboard links to). Moved off
-// Notion 2026-11-29: English and Korean are the Notion pages' text, only typos fixed, and the six
-// Notion sub-pages are now sections of one page. Every other site locale shows English.
+// Notion 2026-11-29: English and Korean are the Notion pages' text, only typos fixed. Each section
+// is one sub-page at /creator-guide/{id}, like the Notion sub-pages. Every other locale shows English.
 //
-// Inline markup in any string: **bold**, *italic*, [label](href). "#id" hrefs jump to a section.
+// Inline markup in any string: **bold**, *italic*, [label](href). "#id" hrefs link to that sub-page.
 
 export type GuideBlock =
   | { h3: string } // a heading inside a section ("# " in Notion)
@@ -24,8 +24,6 @@ export type GuideDoc = {
   title: string;
   intro: string;
   last_updated: string;
-  other_language: string;
-  contents: string;
   groups: { title: string; sections: GuideSection[] }[];
   footer: string;
 };
@@ -51,8 +49,6 @@ const EN: GuideDoc = {
   title: "🎥 Candid Creator Guide",
   intro: "This document represents all you need to know about working with Candid as a creator. If we make any updates, we’ll make sure to let you know.",
   last_updated: "Last updated: 10/17/2026",
-  other_language: "🇰🇷 [한국어 버전](/ko/creator-guide)",
-  contents: "Contents",
   groups: [
     {
       title: "Getting Started",
@@ -98,7 +94,7 @@ const EN: GuideDoc = {
             { h3: "3. Share the content on SNS with an invitation ✉️" },
             { p: "Ultimately, Candid is a way for you to turn your Korean content into recurring revenue when you invite your followers. When a student joins the app through your invitation, you’ll earn a significant portion of their subscription." },
             { p: "Therefore, adding a light invitation to your videos is the last step for you to earn money with Candid." },
-            { p: "We share more details on how to invite your students in the next section, “[Inviting students to Candid](#inviting)”." },
+            { p: "We share more details on how to invite your students on this next page, “[Inviting students to Candid](#inviting)”." },
           ],
         },
         {
@@ -263,8 +259,6 @@ const KO: GuideDoc = {
   title: "🎥 Candid 크리에이터 가이드",
   intro: "이 문서에는 크리에이터로서 Candid와 함께 일하는 데 필요한 모든 내용이 담겨 있어요. 업데이트가 있으면 꼭 알려드릴게요.",
   last_updated: "마지막 업데이트: 2026년 10월 17일",
-  other_language: "참고로: [영어 버전](/creator-guide)에서 번역됨.",
-  contents: "목차",
   groups: [
     {
       title: "시작하기",
@@ -310,7 +304,7 @@ const KO: GuideDoc = {
             { h3: "3. 초대 문구와 함께 SNS에 콘텐츠 공유하기 ✉️" },
             { p: "결국 Candid는 팔로워를 초대해서 내 한국어 콘텐츠를 꾸준한 수익으로 바꾸는 방법이에요. 학생이 내 초대로 앱에 가입하면, 그 학생 구독료의 상당 부분을 받게 돼요." },
             { p: "그래서 영상에 가벼운 초대 문구를 넣는 것이 Candid로 수익을 내는 마지막 단계예요." },
-            { p: "학생을 초대하는 방법은 다음 섹션 “[Candid에 학생 초대하기](#inviting)”에서 자세히 알려드릴게요." },
+            { p: "학생을 초대하는 방법은 다음 페이지 “[Candid에 학생 초대하기](#inviting)”에서 자세히 알려드릴게요." },
           ],
         },
         {
