@@ -152,13 +152,14 @@ export const CREATOR_INVITE_PARTNERS: Partial<Record<string, InviteCopy>> = {
   },
 };
 
-// English creators only (teaching_language = english), Adam's text (2026-11-24). English only: a
-// Korean-locale viewer sees these in English. `launch` replaces the closing "You're Invited"
-// paragraphs; `try_app` replaces the one-line `try_app` under the feedback screenshots.
-export const CREATOR_INVITE_ENGLISH = {
+// Every creator who doesn't teach Korean (English, Chinese, …), Adam's text (2026-11-24; "majority"
+// + all non-Korean languages 2026-11-28). English only: a Korean-locale viewer sees these in English.
+// `launch` replaces the closing "You're Invited" paragraphs; `try_app` replaces the one-line
+// `try_app` under the feedback screenshots.
+export const CREATOR_INVITE_NON_KOREAN = {
   launch: [
-    { en: "We originally built Candid to support Korean creators & learners. We’ve partnered with the top Korean language creators, such as Grace Sooda ({grace}, 300k), Taehyun Woo ({taehyun}, 100k), and Didi ({didi_instagram}, 200k)." },
-    { en: "We’re excited that Candid now fully supports English creators & learners as well. We’re now looking to partner with our first creators, and we’d like to personally extend an invite to you." },
+    { en: "We originally built Candid to support Korean creators & learners. We’ve partnered with the majority of the top Korean language creators, such as Grace Sooda ({grace}, 300k), Taehyun Woo ({taehyun}, 100k), and Didi ({didi_instagram}, 200k)." },
+    { en: "We’re excited that Candid now fully supports {language} creators & learners as well. We’re now looking to partner with our first creators, and we’d like to personally extend an invite to you." },
   ],
   try_app_title: { en: "📱 Try the app" },
   try_app: [
