@@ -138,20 +138,20 @@ const EN: GuideDoc = {
             },
             { h4: "Example Images" },
             { p: "These two YouTube creators invite their viewers to Nebula, a creator-based streaming service:" },
-            { p: "**RealLifeLore**" },
+            { p: "**Link in the comments**" },
             {
               gallery: [
-                { ...IMG.yt_rll_video, alt: "A RealLifeLore video playing on YouTube", caption: "1. The video" },
-                { ...IMG.yt_rll_links, alt: "The video’s description, with Nebula links at the top", caption: "2. Links at the top of the description" },
-                { ...IMG.yt_rll_ad, alt: "A Nebula ad with a QR code and link at the end of the video", caption: "3. A short mention at the end of the video" },
+                { ...IMG.yt_pt_video, alt: "A YouTube video", caption: "1. The video" },
+                { ...IMG.yt_pt_links, alt: "A pinned comment with a Nebula link to the full episode", caption: "2. A link in the pinned comment" },
+                { ...IMG.yt_pt_ad, alt: "A Nebula ad with a QR code and link inside the video", caption: "3. A segment of the video where the creator talks about the service & invites the student" },
               ],
             },
-            { p: "**Philosophy Tube**" },
+            { p: "**Link in the description**" },
             {
               gallery: [
-                { ...IMG.yt_pt_video, alt: "A Philosophy Tube video playing on YouTube", caption: "1. The video" },
-                { ...IMG.yt_pt_links, alt: "A pinned comment with a Nebula link to the full episode", caption: "2. A link in the pinned comment" },
-                { ...IMG.yt_pt_ad, alt: "A Nebula ad with a QR code and link at the end of the video", caption: "3. A short mention at the end of the video" },
+                { ...IMG.yt_rll_video, alt: "A YouTube video", caption: "1. The video" },
+                { ...IMG.yt_rll_links, alt: "The video’s description, with Nebula links at the top", caption: "2. Links at the top of the description" },
+                { ...IMG.yt_rll_ad, alt: "A Nebula ad with a QR code and link inside the video", caption: "3. A segment of the video where the creator talks about the service & invites the student" },
               ],
             },
             { h3: "Instagram & TikTok" },
@@ -171,6 +171,7 @@ const EN: GuideDoc = {
               ],
             },
             { h4: "Example Images" },
+            { p: "This creator invites their followers to Ladder, a fitness app based around creators:" },
             { img: { ...IMG.comment_cta, alt: "A comment-to-DM invitation on Instagram: the call to action in the video and caption, then the automatic DM with the link" } },
             {
               callout: "💡",
@@ -349,20 +350,20 @@ const KO: GuideDoc = {
             },
             { h4: "예시 이미지" },
             { p: "이 두 YouTube 크리에이터는 크리에이터 기반 스트리밍 서비스인 Nebula에 시청자를 초대하고 있어요:" },
-            { p: "**RealLifeLore**" },
+            { p: "**댓글에 링크 넣기**" },
             {
               gallery: [
-                { ...IMG.yt_rll_video, alt: "YouTube에서 재생 중인 RealLifeLore 영상", caption: "1. 영상" },
-                { ...IMG.yt_rll_links, alt: "맨 위에 Nebula 링크가 있는 영상 설명란", caption: "2. 설명란 맨 위의 링크" },
-                { ...IMG.yt_rll_ad, alt: "영상 마지막의 QR 코드와 링크가 있는 Nebula 광고", caption: "3. 영상 마지막의 짧은 언급" },
+                { ...IMG.yt_pt_video, alt: "YouTube 영상", caption: "1. 영상" },
+                { ...IMG.yt_pt_links, alt: "풀 에피소드 Nebula 링크가 있는 고정 댓글", caption: "2. 고정 댓글의 링크" },
+                { ...IMG.yt_pt_ad, alt: "영상 속 QR 코드와 링크가 있는 Nebula 광고", caption: "3. 크리에이터가 서비스를 소개하고 학생을 초대하는 영상 속 구간" },
               ],
             },
-            { p: "**Philosophy Tube**" },
+            { p: "**설명란에 링크 넣기**" },
             {
               gallery: [
-                { ...IMG.yt_pt_video, alt: "YouTube에서 재생 중인 Philosophy Tube 영상", caption: "1. 영상" },
-                { ...IMG.yt_pt_links, alt: "풀 에피소드 Nebula 링크가 있는 고정 댓글", caption: "2. 고정 댓글의 링크" },
-                { ...IMG.yt_pt_ad, alt: "영상 마지막의 QR 코드와 링크가 있는 Nebula 광고", caption: "3. 영상 마지막의 짧은 언급" },
+                { ...IMG.yt_rll_video, alt: "YouTube 영상", caption: "1. 영상" },
+                { ...IMG.yt_rll_links, alt: "맨 위에 Nebula 링크가 있는 영상 설명란", caption: "2. 설명란 맨 위의 링크" },
+                { ...IMG.yt_rll_ad, alt: "영상 속 QR 코드와 링크가 있는 Nebula 광고", caption: "3. 크리에이터가 서비스를 소개하고 학생을 초대하는 영상 속 구간" },
               ],
             },
             { h3: "Instagram & TikTok" },
@@ -382,6 +383,7 @@ const KO: GuideDoc = {
               ],
             },
             { h4: "예시 이미지" },
+            { p: "이 크리에이터는 크리에이터 중심의 피트니스 앱 Ladder에 팔로워를 초대하고 있어요:" },
             { img: { ...IMG.comment_cta, alt: "Instagram 댓글 → DM 초대 예시: 영상과 설명란의 안내 문구, 그리고 링크가 담긴 자동 DM" } },
             {
               callout: "💡",
