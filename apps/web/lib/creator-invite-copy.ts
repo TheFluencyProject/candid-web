@@ -136,6 +136,23 @@ export const CREATOR_INVITE_COPY = {
     },
   ],
 
+  // Adam's text word for word (2026-11-29), every teaching language.
+  team: { en: "👋 Team", ko: "👋 팀 소개" },
+  team_items: [
+    {
+      en: "Adam is the founder & CEO of Candid. He has been working full-time on Candid with other engineers & designers since early 2025. Adam has been studying Korean for 7 years, and he is also a creator on Instagram ({adam_instagram}) where he uploads vlogs of making friends in Korea.",
+      ko: "Adam은 Candid의 창업자이자 CEO예요. 2025년 초부터 다른 엔지니어, 디자이너들과 함께 Candid에 전념하고 있어요. Adam은 7년째 한국어를 공부하고 있고, 인스타그램({adam_instagram})에서 한국에서 친구를 사귀는 브이로그를 올리는 크리에이터이기도 해요.",
+    },
+    {
+      en: "Before Candid, Adam was the first employee at 222 ({startup_222})—a startup connecting strangers for dinner. Adam designed & built the app & helped them grow from 1 city to 20 cities around the world.",
+      ko: "Candid 이전에 Adam은 낯선 사람들을 저녁 식사 자리로 연결해 주는 스타트업 222({startup_222})의 첫 번째 직원이었어요. 앱을 직접 디자인하고 개발했고, 1개 도시에서 전 세계 20개 도시로 성장하는 데 함께했어요.",
+    },
+    {
+      en: "Adam was inspired to build Candid because he personally learned Korean this way—by listening to a lot of podcasts from Korean creators. As an app designer, he thought there could be a better way to study with this content than YouTube & Instagram. And as a creator himself, he wanted to create a tool to help other creators earn money through their content.",
+      ko: "Adam이 Candid를 만들게 된 건, 직접 이런 방식으로 한국어를 배웠기 때문이에요. 한국 크리에이터들의 팟캐스트를 정말 많이 들으면서요. 앱 디자이너로서, 유튜브나 인스타그램보다 이런 콘텐츠로 더 잘 공부할 수 있는 방법이 있을 거라고 생각했어요. 그리고 본인도 크리에이터로서, 다른 크리에이터들이 자신의 콘텐츠로 수익을 낼 수 있도록 돕는 도구를 만들고 싶었어요.",
+    },
+  ],
+
   youre_invited: { en: "✉️ You’re Invited", ko: "✉️ 초대합니다" },
   slowly_partner: {
     en: "We’re now looking to slowly partner with more creators, and we’d like to personally extend an invite to you.",
@@ -170,9 +187,11 @@ export const CREATOR_INVITE_NON_KOREAN = {
 } satisfies Record<string, InviteCopy | InviteCopy[]>;
 
 export const CREATOR_INVITE_LINKS: Record<
-  "app_link" | "app_here" | "grace" | "didi" | "didi_instagram" | "taehyun",
+  "app_link" | "app_here" | "grace" | "didi" | "didi_instagram" | "taehyun" | "adam_instagram" | "startup_222",
   { label: string; href: string }
 > = {
+  adam_instagram: { label: "@its_adam_novak", href: "https://instagram.com/its_adam_novak" },
+  startup_222: { label: "222.place", href: "http://222.place/" },
   app_link: { label: "joincandid.co/app", href: "https://joincandid.co/app" },
   app_here: { label: "here", href: "https://joincandid.co/app" },
   grace: { label: "@gracesooda", href: "https://instagram.com/gracesooda" },

@@ -86,6 +86,8 @@ export default async function CreatorInvitePage({ params }: Props) {
   const name = capitalize_first(invite.name);
   const vars = { name, language: localizeLanguageName(invite.teaching_language, locale) };
   const t = (copy: InviteCopy) => render(pick(copy, locale), vars);
+  // The non-Korean blocks are English-only, so their {language} stays English ("English", not "영어").
+  const t_en = (copy: InviteCopy) => render(copy.en, { name, language: localizeLanguageName(invite.teaching_language, "en") });
   const partners = CREATOR_INVITE_PARTNERS[invite.teaching_language];
   const non_korean = invite.teaching_language !== "korean";
 
@@ -133,8 +135,8 @@ export default async function CreatorInvitePage({ params }: Props) {
         <FeedbackCarousel slides={CREATOR_INVITE_FEEDBACK} />
         {non_korean ? (
           <div className="mt-4 rounded-xl px-5 py-4" style={{ backgroundColor: "rgba(255, 255, 255, 0.06)" }}>
-            <p className="text-base leading-6 font-semibold pb-1">{t(NON_KOREAN.try_app_title)}</p>
-            {NON_KOREAN.try_app.map((item, i) => <p key={i} className={p}>{t(item)}</p>)}
+            <p className="text-base leading-6 font-semibold pb-1">{t_en(NON_KOREAN.try_app_title)}</p>
+            {NON_KOREAN.try_app.map((item, i) => <p key={i} className={p}>{t_en(item)}</p>)}
           </div>
         ) : (
           <p className={p}>{t(COPY.try_app)}</p>
@@ -159,9 +161,12 @@ export default async function CreatorInvitePage({ params }: Props) {
           {COPY.faq_items.map((item, i) => <li key={i} className={li}>{t(item)}</li>)}
         </ul>
 
+        <h2 className={h2}>{t(COPY.team)}</h2>
+        {COPY.team_items.map((item, i) => <p key={i} className={p}>{t(item)}</p>)}
+
         <h2 className={h2}>{t(COPY.youre_invited)}</h2>
         {non_korean ? (
-          NON_KOREAN.launch.map((item, i) => <p key={i} className={p}>{t(item)}</p>)
+          NON_KOREAN.launch.map((item, i) => <p key={i} className={p}>{t_en(item)}</p>)
         ) : (
           <>
             {partners && <p className={p}>{t(partners)}</p>}
