@@ -107,8 +107,8 @@ export const CREATOR_INVITE_COPY = {
     ko: "Candid에서는 수익 배분 방식으로 수익을 얻으시게 돼요.",
   },
   invited_students: {
-    en: "When a student that you invited into the app subscribes, you earn a large proportion of their subscription for as long as they’re subscribed.",
-    ko: "크리에이터님이 앱에 초대한 학생이 구독하면, 그 학생이 구독을 유지하는 동안 구독료의 큰 비율을 받으시게 돼요.",
+    en: "When a student that you invited into the app subscribes, you earn a significant proportion of their subscription for as long as they’re subscribed.",
+    ko: "크리에이터님이 앱에 초대한 학생이 구독하면, 그 학생이 구독을 유지하는 동안 구독료의 상당한 비율을 받으시게 돼요.",
   },
   other_students: {
     en: "Even for students you didn’t personally invite into the app, you’ll still earn money. A smaller proportion of their subscription is shared with Candid creators based on who the student studied with.",
