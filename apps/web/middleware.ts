@@ -173,6 +173,17 @@ export default async function middleware(request: NextRequest, event: NextFetchE
   // locale-agnostic, and matching the raw path 404'd every /ko|/en-prefixed store link.
   const locale_stripped = pathname.replace(LOCALE_PREFIX, "") || "/";
 
+  // ── Creator guide: Korean browsers get /ko/creator-guide (the guide is English + Korean only) ──
+  // Only the unprefixed URL is redirected, so an explicit /ko link always stays put.
+  if (
+    (pathname === "/creator-guide" || pathname.startsWith("/creator-guide/")) &&
+    preferredLocale(request) === "ko"
+  ) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/ko${pathname}`;
+    return NextResponse.redirect(url, 307);
+  }
+
   // ── Scanned QR → App Store, or our waitlist on Android (tracked) ──
   // Deliberately NOT /download/*: that prefix is a registered App Clip Experience, so scanning it
   // pops the clip card before any redirect can run. /qr is unregistered, so it goes straight to

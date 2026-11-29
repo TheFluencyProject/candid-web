@@ -1,8 +1,8 @@
 // Copy for joincandid.co/creator-guide (the creator guide the tutor dashboard links to). Moved off
-// Notion 2026-11-29: English and Korean are the Notion pages' text, only typos fixed, and the six
-// Notion sub-pages are now sections of one page. Every other site locale shows English.
+// Notion 2026-11-29: English and Korean are the Notion pages' text, only typos fixed. Each section
+// is one sub-page at /creator-guide/{id}, like the Notion sub-pages. Every other locale shows English.
 //
-// Inline markup in any string: **bold**, *italic*, [label](href). "#id" hrefs jump to a section.
+// Inline markup in any string: **bold**, *italic*, [label](href). "#id" hrefs link to that sub-page.
 
 export type GuideBlock =
   | { h3: string } // a heading inside a section ("# " in Notion)
@@ -24,8 +24,6 @@ export type GuideDoc = {
   title: string;
   intro: string;
   last_updated: string;
-  other_language: string;
-  contents: string;
   groups: { title: string; sections: GuideSection[] }[];
   footer: string;
 };
@@ -37,6 +35,13 @@ const IMG = {
   onboarding_question: { src: "/creator-guide/onboarding-question.webp", ...PHONE },
   onboarding_more: { src: "/creator-guide/onboarding-more.webp", ...PHONE },
   onboarding_search: { src: "/creator-guide/onboarding-search.webp", ...PHONE },
+  // YouTube examples: two creators who send viewers to Nebula from each video.
+  yt_rll_video: { src: "/creator-guide/yt-rll-video.webp", width: 600, height: 655 },
+  yt_rll_links: { src: "/creator-guide/yt-rll-links.webp", width: 600, height: 1189 },
+  yt_rll_ad: { src: "/creator-guide/yt-rll-ad.webp", width: 600, height: 832 },
+  yt_pt_video: { src: "/creator-guide/yt-pt-video.webp", width: 600, height: 661 },
+  yt_pt_links: { src: "/creator-guide/yt-pt-links.webp", width: 600, height: 1159 },
+  yt_pt_ad: { src: "/creator-guide/yt-pt-ad.webp", width: 600, height: 660 },
 };
 
 const EN: GuideDoc = {
@@ -44,8 +49,6 @@ const EN: GuideDoc = {
   title: "🎥 Candid Creator Guide",
   intro: "This document represents all you need to know about working with Candid as a creator. If we make any updates, we’ll make sure to let you know.",
   last_updated: "Last updated: 10/17/2026",
-  other_language: "🇰🇷 [한국어 버전](/ko/creator-guide)",
-  contents: "Contents",
   groups: [
     {
       title: "Getting Started",
@@ -91,7 +94,7 @@ const EN: GuideDoc = {
             { h3: "3. Share the content on SNS with an invitation ✉️" },
             { p: "Ultimately, Candid is a way for you to turn your Korean content into recurring revenue when you invite your followers. When a student joins the app through your invitation, you’ll earn a significant portion of their subscription." },
             { p: "Therefore, adding a light invitation to your videos is the last step for you to earn money with Candid." },
-            { p: "We share more details on how to invite your students in the next section, “[Inviting students to Candid](#inviting)”." },
+            { p: "We share more details on how to invite your students on this next page, “[Inviting students to Candid](#inviting)”." },
           ],
         },
         {
@@ -131,6 +134,23 @@ const EN: GuideDoc = {
                 "*If you’d like to study with this video, here’s a free quiz, flashcards & speaking practice that goes along with it :)*",
                 "*Here are some free study materials for this video like a quiz, flashcards & speaking practice :)*",
                 "*This video is also available as a free lesson with flashcards, quiz & speaking practice :)*",
+              ],
+            },
+            { h4: "Example Images" },
+            { p: "**RealLifeLore**" },
+            {
+              gallery: [
+                { ...IMG.yt_rll_video, alt: "A RealLifeLore video playing on YouTube", caption: "1. The video" },
+                { ...IMG.yt_rll_links, alt: "The video’s description, with Nebula links at the top", caption: "2. Links at the top of the description" },
+                { ...IMG.yt_rll_ad, alt: "A Nebula ad with a QR code and link at the end of the video", caption: "3. A short mention at the end of the video" },
+              ],
+            },
+            { p: "**Philosophy Tube**" },
+            {
+              gallery: [
+                { ...IMG.yt_pt_video, alt: "A Philosophy Tube video playing on YouTube", caption: "1. The video" },
+                { ...IMG.yt_pt_links, alt: "A pinned comment with a Nebula link to the full episode", caption: "2. A link in the pinned comment" },
+                { ...IMG.yt_pt_ad, alt: "A Nebula ad with a QR code and link at the end of the video", caption: "3. A short mention at the end of the video" },
               ],
             },
             { h3: "Instagram & TikTok" },
@@ -239,8 +259,6 @@ const KO: GuideDoc = {
   title: "🎥 Candid 크리에이터 가이드",
   intro: "이 문서에는 크리에이터로서 Candid와 함께 일하는 데 필요한 모든 내용이 담겨 있어요. 업데이트가 있으면 꼭 알려드릴게요.",
   last_updated: "마지막 업데이트: 2026년 10월 17일",
-  other_language: "참고로: [영어 버전](/creator-guide)에서 번역됨.",
-  contents: "목차",
   groups: [
     {
       title: "시작하기",
@@ -286,7 +304,7 @@ const KO: GuideDoc = {
             { h3: "3. 초대 문구와 함께 SNS에 콘텐츠 공유하기 ✉️" },
             { p: "결국 Candid는 팔로워를 초대해서 내 한국어 콘텐츠를 꾸준한 수익으로 바꾸는 방법이에요. 학생이 내 초대로 앱에 가입하면, 그 학생 구독료의 상당 부분을 받게 돼요." },
             { p: "그래서 영상에 가벼운 초대 문구를 넣는 것이 Candid로 수익을 내는 마지막 단계예요." },
-            { p: "학생을 초대하는 방법은 다음 섹션 “[Candid에 학생 초대하기](#inviting)”에서 자세히 알려드릴게요." },
+            { p: "학생을 초대하는 방법은 다음 페이지 “[Candid에 학생 초대하기](#inviting)”에서 자세히 알려드릴게요." },
           ],
         },
         {
@@ -326,6 +344,23 @@ const KO: GuideDoc = {
                 "*If you’d like to study with this video, here’s a free quiz, flashcards & speaking practice that goes along with it :)* (이 영상으로 공부하고 싶다면, 함께 쓸 수 있는 무료 퀴즈, 플래시카드, 말하기 연습이 여기 있어요 :))",
                 "*Here are some free study materials for this video like a quiz, flashcards & speaking practice :)* (이 영상을 위한 퀴즈, 플래시카드, 말하기 연습 같은 무료 학습 자료예요 :))",
                 "*This video is also available as a free lesson with flashcards, quiz & speaking practice :)* (이 영상은 플래시카드, 퀴즈, 말하기 연습이 포함된 무료 레슨으로도 볼 수 있어요 :))",
+              ],
+            },
+            { h4: "예시 이미지" },
+            { p: "**RealLifeLore**" },
+            {
+              gallery: [
+                { ...IMG.yt_rll_video, alt: "YouTube에서 재생 중인 RealLifeLore 영상", caption: "1. 영상" },
+                { ...IMG.yt_rll_links, alt: "맨 위에 Nebula 링크가 있는 영상 설명란", caption: "2. 설명란 맨 위의 링크" },
+                { ...IMG.yt_rll_ad, alt: "영상 마지막의 QR 코드와 링크가 있는 Nebula 광고", caption: "3. 영상 마지막의 짧은 언급" },
+              ],
+            },
+            { p: "**Philosophy Tube**" },
+            {
+              gallery: [
+                { ...IMG.yt_pt_video, alt: "YouTube에서 재생 중인 Philosophy Tube 영상", caption: "1. 영상" },
+                { ...IMG.yt_pt_links, alt: "풀 에피소드 Nebula 링크가 있는 고정 댓글", caption: "2. 고정 댓글의 링크" },
+                { ...IMG.yt_pt_ad, alt: "영상 마지막의 QR 코드와 링크가 있는 Nebula 광고", caption: "3. 영상 마지막의 짧은 언급" },
               ],
             },
             { h3: "Instagram & TikTok" },
