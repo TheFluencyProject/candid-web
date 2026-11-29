@@ -9,7 +9,7 @@ import { fetchCreatorInvite } from "@/lib/api";
 import { localizeLanguageName } from "@/lib/i18n-helpers";
 import {
   CREATOR_INVITE_COPY as COPY,
-  CREATOR_INVITE_ENGLISH as ENGLISH,
+  CREATOR_INVITE_NON_KOREAN as NON_KOREAN,
   CREATOR_INVITE_FEEDBACK,
   CREATOR_INVITE_LINKS,
   CREATOR_INVITE_PARTNERS,
@@ -87,7 +87,7 @@ export default async function CreatorInvitePage({ params }: Props) {
   const vars = { name, language: localizeLanguageName(invite.teaching_language, locale) };
   const t = (copy: InviteCopy) => render(pick(copy, locale), vars);
   const partners = CREATOR_INVITE_PARTNERS[invite.teaching_language];
-  const english = invite.teaching_language === "english";
+  const non_korean = invite.teaching_language !== "korean";
 
   // Sizes and spacing measured from a published Notion page (dark mode; background is the site's own #18181C): title 40/700,
   // heading 30/600 (with extra room above, per Adam), sub-heading 24/600, body 16 on a 24 line with 16 between paragraphs.
@@ -131,10 +131,10 @@ export default async function CreatorInvitePage({ params }: Props) {
         </ol>
         <p className={p}>{t(COPY.feedback_intro)}</p>
         <FeedbackCarousel slides={CREATOR_INVITE_FEEDBACK} />
-        {english ? (
+        {non_korean ? (
           <div className="mt-4 rounded-xl px-5 py-4" style={{ backgroundColor: "rgba(255, 255, 255, 0.06)" }}>
-            <p className="text-base leading-6 font-semibold pb-1">{t(ENGLISH.try_app_title)}</p>
-            {ENGLISH.try_app.map((item, i) => <p key={i} className={p}>{t(item)}</p>)}
+            <p className="text-base leading-6 font-semibold pb-1">{t(NON_KOREAN.try_app_title)}</p>
+            {NON_KOREAN.try_app.map((item, i) => <p key={i} className={p}>{t(item)}</p>)}
           </div>
         ) : (
           <p className={p}>{t(COPY.try_app)}</p>
@@ -160,8 +160,8 @@ export default async function CreatorInvitePage({ params }: Props) {
         </ul>
 
         <h2 className={h2}>{t(COPY.youre_invited)}</h2>
-        {english ? (
-          ENGLISH.launch.map((item, i) => <p key={i} className={p}>{t(item)}</p>)
+        {non_korean ? (
+          NON_KOREAN.launch.map((item, i) => <p key={i} className={p}>{t(item)}</p>)
         ) : (
           <>
             {partners && <p className={p}>{t(partners)}</p>}
