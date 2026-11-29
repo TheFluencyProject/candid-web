@@ -148,7 +148,7 @@ export const CREATOR_INVITE_COPY = {
       ko: "Candid 이전에 Adam은 낯선 사람들을 저녁 식사 자리로 연결해 주는 스타트업 222({startup_222})의 첫 번째 직원이었어요. 앱을 직접 디자인하고 개발했고, 1개 도시에서 전 세계 20개 도시로 성장하는 데 함께했어요.",
     },
     {
-      en: "Adam was inspired to build Candid because he personally learned Korean this way—by listening to a lot of podcasts from Korean creators. As an app designer, he thought there could be a better way to study with this content than YouTube & Instagram. And as a creator himself, he wanted to create a tool to help other creators earn money through their content.",
+      en: "Adam was inspired to build Candid because he personally learned Korean this way—by listening to a lot of podcasts from Korean creators. As an app designer, he thought there could be a better way to study with this content than YouTube & Instagram. And as a creator himself, he wanted to make a tool to help other creators earn money through their content.",
       ko: "Adam이 Candid를 만들게 된 건, 직접 이런 방식으로 한국어를 배웠기 때문이에요. 한국 크리에이터들의 팟캐스트를 정말 많이 들으면서요. 앱 디자이너로서, 유튜브나 인스타그램보다 이런 콘텐츠로 더 잘 공부할 수 있는 방법이 있을 거라고 생각했어요. 그리고 본인도 크리에이터로서, 다른 크리에이터들이 자신의 콘텐츠로 수익을 낼 수 있도록 돕는 도구를 만들고 싶었어요.",
     },
   ],
@@ -176,7 +176,7 @@ export const CREATOR_INVITE_PARTNERS: Partial<Record<string, InviteCopy>> = {
 export const CREATOR_INVITE_NON_KOREAN = {
   launch: [
     { en: "We originally built Candid to support Korean creators & learners. We’ve partnered with the majority of the top Korean language creators, such as Grace Sooda ({grace}, 300k), Taehyun Woo ({taehyun}, 100k), and Didi ({didi_instagram}, 200k)." },
-    { en: "We’re excited that Candid now fully supports {language} creators & learners as well. We’re now looking to partner with our first creators, and we’d like to personally extend an invite to you." },
+    { en: "We’re excited that Candid now fully supports {language} creators & learners as well. We’re now looking to partner with our early {language} creators, and we’d like to personally extend an invite to you." },
   ],
   try_app_title: { en: "📱 Try the app" },
   try_app: [
