@@ -37,6 +37,13 @@ const IMG = {
   onboarding_question: { src: "/creator-guide/onboarding-question.webp", ...PHONE },
   onboarding_more: { src: "/creator-guide/onboarding-more.webp", ...PHONE },
   onboarding_search: { src: "/creator-guide/onboarding-search.webp", ...PHONE },
+  // YouTube examples: two creators who send viewers to Nebula from each video.
+  yt_rll_video: { src: "/creator-guide/yt-rll-video.webp", width: 600, height: 655 },
+  yt_rll_links: { src: "/creator-guide/yt-rll-links.webp", width: 600, height: 1189 },
+  yt_rll_ad: { src: "/creator-guide/yt-rll-ad.webp", width: 600, height: 832 },
+  yt_pt_video: { src: "/creator-guide/yt-pt-video.webp", width: 600, height: 661 },
+  yt_pt_links: { src: "/creator-guide/yt-pt-links.webp", width: 600, height: 1159 },
+  yt_pt_ad: { src: "/creator-guide/yt-pt-ad.webp", width: 600, height: 660 },
 };
 
 const EN: GuideDoc = {
@@ -131,6 +138,23 @@ const EN: GuideDoc = {
                 "*If you’d like to study with this video, here’s a free quiz, flashcards & speaking practice that goes along with it :)*",
                 "*Here are some free study materials for this video like a quiz, flashcards & speaking practice :)*",
                 "*This video is also available as a free lesson with flashcards, quiz & speaking practice :)*",
+              ],
+            },
+            { h4: "Example Images" },
+            { p: "**RealLifeLore**" },
+            {
+              gallery: [
+                { ...IMG.yt_rll_video, alt: "A RealLifeLore video playing on YouTube", caption: "1. The video" },
+                { ...IMG.yt_rll_links, alt: "The video’s description, with Nebula links at the top", caption: "2. Links at the top of the description" },
+                { ...IMG.yt_rll_ad, alt: "A Nebula ad with a QR code and link at the end of the video", caption: "3. A short mention at the end of the video" },
+              ],
+            },
+            { p: "**Philosophy Tube**" },
+            {
+              gallery: [
+                { ...IMG.yt_pt_video, alt: "A Philosophy Tube video playing on YouTube", caption: "1. The video" },
+                { ...IMG.yt_pt_links, alt: "A pinned comment with a Nebula link to the full episode", caption: "2. A link in the pinned comment" },
+                { ...IMG.yt_pt_ad, alt: "A Nebula ad with a QR code and link at the end of the video", caption: "3. A short mention at the end of the video" },
               ],
             },
             { h3: "Instagram & TikTok" },
@@ -326,6 +350,23 @@ const KO: GuideDoc = {
                 "*If you’d like to study with this video, here’s a free quiz, flashcards & speaking practice that goes along with it :)* (이 영상으로 공부하고 싶다면, 함께 쓸 수 있는 무료 퀴즈, 플래시카드, 말하기 연습이 여기 있어요 :))",
                 "*Here are some free study materials for this video like a quiz, flashcards & speaking practice :)* (이 영상을 위한 퀴즈, 플래시카드, 말하기 연습 같은 무료 학습 자료예요 :))",
                 "*This video is also available as a free lesson with flashcards, quiz & speaking practice :)* (이 영상은 플래시카드, 퀴즈, 말하기 연습이 포함된 무료 레슨으로도 볼 수 있어요 :))",
+              ],
+            },
+            { h4: "예시 이미지" },
+            { p: "**RealLifeLore**" },
+            {
+              gallery: [
+                { ...IMG.yt_rll_video, alt: "YouTube에서 재생 중인 RealLifeLore 영상", caption: "1. 영상" },
+                { ...IMG.yt_rll_links, alt: "맨 위에 Nebula 링크가 있는 영상 설명란", caption: "2. 설명란 맨 위의 링크" },
+                { ...IMG.yt_rll_ad, alt: "영상 마지막의 QR 코드와 링크가 있는 Nebula 광고", caption: "3. 영상 마지막의 짧은 언급" },
+              ],
+            },
+            { p: "**Philosophy Tube**" },
+            {
+              gallery: [
+                { ...IMG.yt_pt_video, alt: "YouTube에서 재생 중인 Philosophy Tube 영상", caption: "1. 영상" },
+                { ...IMG.yt_pt_links, alt: "풀 에피소드 Nebula 링크가 있는 고정 댓글", caption: "2. 고정 댓글의 링크" },
+                { ...IMG.yt_pt_ad, alt: "영상 마지막의 QR 코드와 링크가 있는 Nebula 광고", caption: "3. 영상 마지막의 짧은 언급" },
               ],
             },
             { h3: "Instagram & TikTok" },

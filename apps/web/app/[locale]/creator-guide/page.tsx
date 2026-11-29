@@ -96,7 +96,7 @@ function Blocks({ blocks }: { blocks: GuideBlock[] }) {
           );
         }
         return (
-          <div key={i} className="grid grid-cols-3 gap-3 md:gap-5 py-2">
+          <div key={i} className="grid grid-cols-3 items-start gap-3 md:gap-5 py-2">
             {b.gallery.map((img, j) => (
               <figure key={j}>
                 <GuideImg img={img} />
