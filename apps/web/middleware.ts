@@ -173,15 +173,13 @@ export default async function middleware(request: NextRequest, event: NextFetchE
   // locale-agnostic, and matching the raw path 404'd every /ko|/en-prefixed store link.
   const locale_stripped = pathname.replace(LOCALE_PREFIX, "") || "/";
 
-  // ── Creator guide: Korean browsers get /ko/creator-guide (the guide is English + Korean only) ──
-  // Only the unprefixed URL is redirected, so an explicit /ko link always stays put.
-  if (
-    (pathname === "/creator-guide" || pathname.startsWith("/creator-guide/")) &&
-    preferredLocale(request) === "ko"
-  ) {
-    const url = request.nextUrl.clone();
-    url.pathname = `/ko${pathname}`;
-    return NextResponse.redirect(url, 307);
+  // ── Creator guide moved to the tutor dashboard (it picks EN/KO from the browser itself) ──
+  // Keeps old links alive, including the /ko ones the dashboard used to hand out.
+  if (locale_stripped === "/creator-guide" || locale_stripped.startsWith("/creator-guide/")) {
+    return NextResponse.redirect(
+      new URL(`${locale_stripped}${request.nextUrl.search}`, "https://tutors.joincandid.co"),
+      308,
+    );
   }
 
   // ── Scanned QR → App Store, or our waitlist on Android (tracked) ──
