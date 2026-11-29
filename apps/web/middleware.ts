@@ -111,7 +111,7 @@ const LOCALE_PREFIX = new RegExp(`^/(${routing.locales.join("|")})(?=/|$)`);
 // username, so a username lookup can't shadow a page. App Store vanity words are handled
 // above; api/_next/videos/lesson/g are excluded by the matcher.
 const RESERVED_USERNAME_PATHS = new Set([
-  "classic", "company-info", "privacy", "terms", "tutor", "youtube-videos",
+  "classic", "company-info", "creator-guide", "privacy", "terms", "tutor", "youtube-videos",
   "download", "g", "invite", "lesson", "qr", "teach", "videos", ...routing.locales,
 ]);
 
