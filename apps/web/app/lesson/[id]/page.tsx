@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
+import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 
 import DownloadQRInterceptor from "@/components/DownloadQRInterceptor";
@@ -308,7 +309,9 @@ export default async function LessonPage({
                 {tHome("how_it_works")}
               </h2>
             </div>
-            <LandingSections locale={locale} ctaHref={downloadHref} />
+            <NextIntlClientProvider>
+              <LandingSections locale={locale} ctaHref={downloadHref} />
+            </NextIntlClientProvider>
           </div>
         </>
       )}
