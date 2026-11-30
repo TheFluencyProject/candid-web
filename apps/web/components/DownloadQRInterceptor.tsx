@@ -2,14 +2,13 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import posthog from "posthog-js";
-import { QRCodeSVG } from "qrcode.react";
-import ResponsiveOverlay from "@/components/ResponsiveOverlay";
 import AndroidWaitlistOverlay, { type AndroidWaitlistTarget } from "@/components/AndroidWaitlistOverlay";
 import type { AndroidWaitlistSurface } from "@/lib/api";
 import { isAndroid } from "@/lib/in-app-browser";
 import { buildQrUrl } from "@/lib/qr-url";
 import { QR_CARD_FLAG_KEY, QR_CARD_ARMS, type DesktopCtaVariant, type QrCardVariant } from "@/lib/posthog-config";
 import QRCard from "@/components/QRCard";
+import QRModal from "@/components/QRModal";
 
 // Which page the click happened on, for the funnel. Custom-domain tutor pages rewrite server-side
 // so their pathname is "/" — they render join-sheet buttons, not /download anchors, so they never
@@ -137,29 +136,7 @@ export default function DownloadQRInterceptor({ label, qrArm: assignedArm, cardC
       {qrArm === "card" ? (
         <QRCard url={target?.url ?? null} shows={target?.shows ?? 0} title={label} color={cardColor} />
       ) : (
-        <ResponsiveOverlay
-          open={target !== null}
-          onClose={() => setTarget(null)}
-          blurBackdrop
-          panelBackground="#FFFFFF"
-          desktopMaxWidthClass="max-w-[340px]"
-        >
-          {target && (
-            <div className="px-8 py-8 flex flex-col items-center text-center gap-4">
-              <h2 className="text-xl font-semibold" style={{ color: "#18181C" }}>
-                {label}
-              </h2>
-              <div className="rounded-2xl bg-white p-4">
-                <QRCodeSVG value={target.url} size={196} />
-              </div>
-              {/* Where the scan goes, in words. Plain text: the QR's own /qr link is the tracked one,
-                  and both end in the same place (App Store on iPhone, our waitlist on Android). */}
-              <p className="-mt-3 text-sm font-medium" style={{ color: "#6B6B70" }}>
-                joincandid.co/app
-              </p>
-            </div>
-          )}
-        </ResponsiveOverlay>
+        <QRModal url={target?.url ?? null} title={label} onClose={() => setTarget(null)} />
       )}
     </>
   );
