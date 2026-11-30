@@ -532,7 +532,7 @@ html {
 @media (min-width: 1024px) { .lpp-bar { display: none; } }
 
 /* desktop-qr-card "card" arm (QRCard): the desktop QR floats bottom-right and stays. The coin bubble's dark
-   glass; white code straight on it; the title in --qrc (the page's Study colour); a faint --qrc line slowly circling the
+   glass; white code straight on it; the title in white; a faint --qrc line (the page's Study colour) slowly circling the
    edge (6 s a lap). Behind it the page dims 25% — no pointer events, so it still scrolls and clicks. Desktop only. */
 .qrc-root { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
 .qrc-dim { position: absolute; inset: 0; background: #000; opacity: 0; transition: opacity .45s ease; }
@@ -541,7 +541,7 @@ html {
 .qrc-on .qrc { opacity: 1; transform: none; pointer-events: auto; }
 .qrc-code { width: 200px; height: 200px; padding: 6px; }
 .qrc-code svg { display: block; width: 100%; height: 100%; }
-.qrc-title { font-size: 18px; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; text-wrap: balance; color: var(--qrc); }
+.qrc-title { font-size: 18px; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; text-wrap: balance; color: #fff; }
 @property --qrc-ang { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 .qrc::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; background: conic-gradient(from var(--qrc-ang), transparent 0 64%, color-mix(in srgb, var(--qrc) 12%, transparent) 82%, color-mix(in srgb, var(--qrc) 45%, transparent) 95%, transparent 100%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: qrc-line 6s linear infinite; pointer-events: none; }
 @keyframes qrc-line { to { --qrc-ang: 360deg; } }
@@ -552,3 +552,26 @@ html[data-qr-card] .lpp-cur::before { animation: none; opacity: 0; }
   .qrc::before { animation: none; background: color-mix(in srgb, var(--qrc) 14%, transparent); }
 }
 @media (max-width: 1023px) { .qrc-root { display: none; } }
+
+/* The centred desktop QR (QRModal): desktop-qr-card's "control" arm + the lesson page's old hero. Dark card; flat app
+   icon; white title; the code in white on a dark tile sitting on a 9 px hard lip (the site's 3D buttons). Backdrop 42%
+   black + 4 px blur. Entrance: backdrop fades in, card rises 18 px, the tile pops in a beat later. Desktop only. */
+.qrm-root { position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; padding: 24px; }
+.qrm-bd { position: absolute; inset: 0; background: rgba(0,0,0,.42); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); animation: qrm-bdin .32s ease-out both; }
+.qrm { position: relative; width: 392px; padding: 44px 36px 40px; border-radius: 38px; display: flex; flex-direction: column; align-items: center; gap: 26px; text-align: center; color: #fff; background: linear-gradient(180deg, #232329 0%, #1B1B20 100%); border: 1px solid rgba(255,255,255,.08); box-shadow: 0 40px 100px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.06); animation: qrm-rise .46s cubic-bezier(.2,.9,.25,1.08) both; }
+.qrm-x { position: absolute; top: 22px; right: 22px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: rgba(255,255,255,.55); transition: color .15s ease; }
+.qrm-x:hover { color: #fff; }
+.qrm-hd { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.qrm-icon { width: 68px; height: 68px; border-radius: 16px; background: url(/app-icon.png) center/cover; box-shadow: 0 8px 20px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.12); }
+.qrm-title { margin: 0; font-size: 27px; line-height: 1.14; font-weight: 600; letter-spacing: -.02em; text-wrap: balance; color: #fff; }
+.qrm-tile { width: 232px; height: 232px; border-radius: 36px; display: grid; place-items: center; background: linear-gradient(180deg, #34343B, #2A2A30); box-shadow: 0 9px 0 #121215, 0 24px 34px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.09); animation: qrm-tilein .5s .09s cubic-bezier(.3,1.4,.5,1) both; }
+.qrm-tile svg { display: block; width: 168px; height: 168px; }
+@keyframes qrm-bdin { from { background: rgba(0,0,0,0); -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); } }
+@keyframes qrm-rise { from { opacity: 0; transform: translateY(18px) scale(.97); } }
+@keyframes qrm-tilein { from { opacity: 0; transform: scale(.92); } }
+@keyframes qrm-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .qrm { animation: qrm-fade .3s ease-out both; }
+  .qrm-tile { animation: none; }
+}
+@media (max-width: 1023px) { .qrm-root { display: none; } }
