@@ -11,15 +11,18 @@ import Image from "next/image";
 // bottom (Adam 11/19; was "whichever button is on screen", 11/17). The sticker-circle button cycles colors
 // (.cta-cycle): the bar's button runs the same animation, locked to its clock, so they match every frame.
 // No ctaLabel = wordmark only; the pill's effects below all return early without it. The lesson page passes its own
-// download link (`href`) and hero button id (`heroCtaId`), and keeps the pill in every arm (Adam 11/30).
+// download link (`href`) and hero button id (`heroCtaId`), and keeps the pill in every arm (Adam 11/30). `heroGateAll`
+// hides the pill at every width (not just phones) until the hero's button has gone under the bar, so the two don't
+// compete (lesson page, Adam 12/01).
 // How far below the bar a section's top may still be when the bar takes its color: "basically at the top".
 const TOP_SLACK = 0.15;
 
-export default function ScrollNav({ ctaLabel, tracking = "", href = "/download", heroCtaId = "hero-cta" }: {
+export default function ScrollNav({ ctaLabel, tracking = "", href = "/download", heroCtaId = "hero-cta", heroGateAll = false }: {
   ctaLabel?: string;
   tracking?: string;
   href?: string;
   heroCtaId?: string;
+  heroGateAll?: boolean;
 }) {
   const pillRef = useRef<HTMLAnchorElement>(null);
   const bgRef = useRef<HTMLDivElement>(null);
@@ -38,7 +41,7 @@ export default function ScrollNav({ ctaLabel, tracking = "", href = "/download",
   }, []);
 
   // Phones (Adam 11/18): the button stays hidden (CSS, .nav-pill) while the hero's own button is on screen or
-  // below it, and fades in once that one has scrolled under this bar. Desktop always shows it.
+  // below it, and fades in once that one has scrolled under this bar. Desktop always shows it, unless heroGateAll.
   useEffect(() => {
     const wrap = wrapRef.current;
     const hero = document.getElementById(heroCtaId);
@@ -101,7 +104,7 @@ export default function ScrollNav({ ctaLabel, tracking = "", href = "/download",
         </a>
         {/* Plain <a> to /download (or the lesson's /download/{slug}), same as the hero CTA (middleware redirect, unprefixed only). */}
         {ctaLabel && (
-          <span ref={wrapRef} className="nav-pill flex">
+          <span ref={wrapRef} className={`nav-pill flex${heroGateAll ? " nav-pill-gate-all" : ""}`}>
             <a
               ref={pillRef}
               href={href}
