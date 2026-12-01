@@ -68,9 +68,20 @@ export const CREATOR_INVITE_COPY = {
       ko: "😄 스트릭, 위젯, 스티커 같은 게임 요소로 공부를 더 재미있게 만들어 줘요",
     },
   ],
+  // Adam's text word for word (2026-12-01).
+  student_feedback: { en: "Student feedback", ko: "학생 피드백" },
+  positive_signs: {
+    en: "We’ve seen great signs from our students so far.",
+    ko: "지금까지 학생들에게서 아주 좋은 반응을 확인하고 있어요.",
+  },
+  // `conversion` and `feedback_intro` render as two bullets under `positive_signs`.
+  conversion: {
+    en: "9% of Candid’s free users upgrade to paid, more than double the industry average for free apps.",
+    ko: "Candid 무료 사용자의 9%가 유료로 전환해요. 무료 앱 업계 평균의 두 배가 넘는 수치예요.",
+  },
   feedback_intro: {
-    en: "Although the app is still early, we’ve received very positive feedback from our students:",
-    ko: "아직 초기 단계인 앱이지만, 학생들에게서 아주 긍정적인 피드백을 받고 있어요:",
+    en: "Below are a few messages we’ve received from our students about their love for the app:",
+    ko: "아래는 학생들이 앱을 정말 좋아한다며 보내 준 메시지 중 일부예요:",
   },
   try_app: {
     en: "You can try out the app here: {app_link}",

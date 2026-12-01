@@ -131,7 +131,13 @@ export default async function CreatorInvitePage({ params }: Props) {
         <ol className={`list-decimal ${list}`}>
           {COPY.for_students_items.map((item, i) => <li key={i} className={li}>{t(item)}</li>)}
         </ol>
-        <p className={p}>{t(COPY.feedback_intro)}</p>
+
+        <h3 className={h3}>{t(COPY.student_feedback)}</h3>
+        <p className={p}>{t(COPY.positive_signs)}</p>
+        <ul className={`list-disc ${list}`}>
+          <li className={li}>{t(COPY.conversion)}</li>
+          <li className={li}>{t(COPY.feedback_intro)}</li>
+        </ul>
         <FeedbackCarousel slides={CREATOR_INVITE_FEEDBACK} />
         {non_korean ? (
           <div className="mt-4 rounded-xl px-5 py-4" style={{ backgroundColor: "rgba(255, 255, 255, 0.06)" }}>
