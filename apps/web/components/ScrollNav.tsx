@@ -10,12 +10,20 @@ import Image from "next/image";
 // switches once the next section has scrolled up to the bar, not when that section's button first peeks in at the
 // bottom (Adam 11/19; was "whichever button is on screen", 11/17). The sticker-circle button cycles colors
 // (.cta-cycle): the bar's button runs the same animation, locked to its clock, so they match every frame.
-// No ctaLabel = wordmark only (the lesson page's path arm, whose own buttons are always on screen); the pill's effects
-// below all return early without it.
+// No ctaLabel = wordmark only; the pill's effects below all return early without it. The lesson page passes its own
+// download link (`href`) and hero button id (`heroCtaId`), and keeps the pill in every arm (Adam 11/30). `heroGateAll`
+// hides the pill at every width (not just phones) until the hero's button has gone under the bar, so the two don't
+// compete (lesson page, Adam 12/01).
 // How far below the bar a section's top may still be when the bar takes its color: "basically at the top".
 const TOP_SLACK = 0.15;
 
-export default function ScrollNav({ ctaLabel, tracking = "" }: { ctaLabel?: string; tracking?: string }) {
+export default function ScrollNav({ ctaLabel, tracking = "", href = "/download", heroCtaId = "hero-cta", heroGateAll = false }: {
+  ctaLabel?: string;
+  tracking?: string;
+  href?: string;
+  heroCtaId?: string;
+  heroGateAll?: boolean;
+}) {
   const pillRef = useRef<HTMLAnchorElement>(null);
   const bgRef = useRef<HTMLDivElement>(null);
   const wrapRef = useRef<HTMLSpanElement>(null);
@@ -33,10 +41,10 @@ export default function ScrollNav({ ctaLabel, tracking = "" }: { ctaLabel?: stri
   }, []);
 
   // Phones (Adam 11/18): the button stays hidden (CSS, .nav-pill) while the hero's own button is on screen or
-  // below it, and fades in once that one has scrolled under this bar. Desktop always shows it.
+  // below it, and fades in once that one has scrolled under this bar. Desktop always shows it, unless heroGateAll.
   useEffect(() => {
     const wrap = wrapRef.current;
-    const hero = document.getElementById("hero-cta");
+    const hero = document.getElementById(heroCtaId);
     if (!wrap) return;
     if (!hero) { wrap.classList.add("nav-pill-on"); return; }
     const io = new IntersectionObserver(
@@ -45,7 +53,7 @@ export default function ScrollNav({ ctaLabel, tracking = "" }: { ctaLabel?: stri
     );
     io.observe(hero);
     return () => io.disconnect();
-  }, []);
+  }, [heroCtaId]);
 
   useEffect(() => {
     const pill = pillRef.current;
@@ -94,12 +102,12 @@ export default function ScrollNav({ ctaLabel, tracking = "" }: { ctaLabel?: stri
         <a href="/" className="hover:opacity-80 transition-opacity">
           <Image src="/wordmark-white.svg" alt="Candid" width={80} height={21} priority />
         </a>
-        {/* Plain <a> to /download, same as the hero CTA (middleware redirect, unprefixed only). */}
+        {/* Plain <a> to /download (or the lesson's /download/{slug}), same as the hero CTA (middleware redirect, unprefixed only). */}
         {ctaLabel && (
-          <span ref={wrapRef} className="nav-pill flex">
+          <span ref={wrapRef} className={`nav-pill flex${heroGateAll ? " nav-pill-gate-all" : ""}`}>
             <a
               ref={pillRef}
-              href="/download"
+              href={href}
               className={`rounded-full bg-[#89FFB4] px-5 py-2 text-sm font-semibold ${tracking} text-[#18181C] hover:opacity-90 cta-3d`}
             >
               {ctaLabel}

@@ -111,7 +111,7 @@ const LOCALE_PREFIX = new RegExp(`^/(${routing.locales.join("|")})(?=/|$)`);
 // username, so a username lookup can't shadow a page. App Store vanity words are handled
 // above; api/_next/videos/lesson/g are excluded by the matcher.
 const RESERVED_USERNAME_PATHS = new Set([
-  "classic", "company-info", "privacy", "terms", "tutor", "youtube-videos",
+  "classic", "company-info", "creator-guide", "privacy", "terms", "tutor", "youtube-videos",
   "download", "g", "invite", "lesson", "qr", "teach", "videos", ...routing.locales,
 ]);
 
@@ -172,6 +172,15 @@ export default async function middleware(request: NextRequest, event: NextFetchE
   // Every store branch below matches on the locale-stripped path: these destinations are
   // locale-agnostic, and matching the raw path 404'd every /ko|/en-prefixed store link.
   const locale_stripped = pathname.replace(LOCALE_PREFIX, "") || "/";
+
+  // ── Creator guide moved to the tutor dashboard (it picks EN/KO from the browser itself) ──
+  // Keeps old links alive, including the /ko ones the dashboard used to hand out.
+  if (locale_stripped === "/creator-guide" || locale_stripped.startsWith("/creator-guide/")) {
+    return NextResponse.redirect(
+      new URL(`${locale_stripped}${request.nextUrl.search}`, "https://tutors.joincandid.co"),
+      308,
+    );
+  }
 
   // ── Scanned QR → App Store, or our waitlist on Android (tracked) ──
   // Deliberately NOT /download/*: that prefix is a registered App Clip Experience, so scanning it

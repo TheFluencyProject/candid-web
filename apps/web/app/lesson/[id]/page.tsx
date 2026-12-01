@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
+import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 
 import DownloadQRInterceptor from "@/components/DownloadQRInterceptor";
@@ -160,6 +160,18 @@ export default async function LessonPage({
   const downloadHref = `/download/${lesson.tutor_slug}?l=${lesson.lesson_id}`;
   const ctaLabel = copy.cta(lesson.tutor_name || "Candid");
   const tHome = sectionsVariant === "sections" ? await getTranslations("home") : null;
+  // Every arm (Adam 11/30): the home screen's pinned top bar — wordmark + its "Try for free" pill, here to this
+  // lesson's download link; the pill shows once the hero's own button has gone under the bar, at every width
+  // (desktop too, Adam 12/01: otherwise the two buttons compete).
+  const nav = (
+    <ScrollNav
+      ctaLabel={(await getTranslations("home"))("cta_learn")}
+      tracking={locale === "ko" ? "" : "tracking-wide"}
+      href={downloadHref}
+      heroCtaId={HERO_CTA_ID}
+      heroGateAll
+    />
+  );
   // Tutor row ("Grace · Lower Intermediate"), every width.
   const bandLabel = lesson.difficulty_band ? BAND_LABELS[locale][lesson.difficulty_band] ?? null : null;
   const tutorPhoto = tutor?.large_profile_picture_url ?? tutor?.profile_picture_url ?? null;
@@ -207,7 +219,7 @@ export default async function LessonPage({
         // lesson-page-hero = path: the pinned top bar; desktop = thumbnail, title, tutor row and button pinned in a
         // centered left column beside the lesson's whole path; phones = the same first screen, the path below it.
         <>
-          <ScrollNav />
+          {nav}
           <div className="pt-[61px] px-4 lg:px-10 lg:grid lg:grid-cols-[minmax(360px,440px)_minmax(480px,600px)] lg:justify-center lg:gap-[72px]">
             <aside>
               {/* lg+: vertically centred under the bar; LessonPagePath starts its first part on this column's top line. */}
@@ -249,19 +261,8 @@ export default async function LessonPage({
         // One viewport tall, so the CTA is always reachable without scrolling and the footer
         // still starts below the fold. svh, not vh — vh on mobile Safari is the URL-bar-hidden
         // viewport, which is what pushed the CTA off screen.
-        <div className="min-h-[100svh] flex flex-col">
-          <header className="px-5 md:px-10 pt-5">
-            <Link href="/" className="inline-block">
-              <Image
-                src="/wordmark-white.svg"
-                alt="Candid"
-                width={72}
-                height={36}
-                priority
-                className="hover:opacity-80 transition-opacity"
-              />
-            </Link>
-          </header>
+        <div className="min-h-[100svh] flex flex-col pt-[61px]">
+          {nav}
 
           <section className="flex-1 flex flex-col lg:flex-row items-center justify-center lg:gap-14 px-5 py-4 text-center">
             {/* lg+: title/tutor/CTA sit beside the frame, so only the header and padding come off the height. */}
@@ -281,7 +282,7 @@ export default async function LessonPage({
             {/* lg+: above the title. */}
             {tutorRow("mt-4 lg:mt-0 lg:order-first")}
 
-            <div className="mt-5 lg:mt-10">{studyCta}</div>
+            <div id={HERO_CTA_ID} className="mt-5 lg:mt-10">{studyCta}</div>
             </div>
           </section>
         </div>
@@ -308,7 +309,9 @@ export default async function LessonPage({
                 {tHome("how_it_works")}
               </h2>
             </div>
-            <LandingSections locale={locale} ctaHref={downloadHref} />
+            <NextIntlClientProvider>
+              <LandingSections locale={locale} ctaHref={downloadHref} />
+            </NextIntlClientProvider>
           </div>
         </>
       )}

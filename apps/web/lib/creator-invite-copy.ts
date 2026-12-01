@@ -52,8 +52,8 @@ export const CREATOR_INVITE_COPY = {
   },
   for_students_items: [
     {
-      en: "🌌 Brings together {language} content not just from you, but also from a variety of other creators",
-      ko: "🌌 크리에이터님뿐만 아니라 다양한 다른 크리에이터의 {language} 콘텐츠도 한곳에 모아요",
+      en: "🌌 Brings together {language} content (vlogs, podcasts, etc) not just from you, but also from a variety of other creators",
+      ko: "🌌 크리에이터님뿐만 아니라 다양한 다른 크리에이터의 {language} 콘텐츠(브이로그, 팟캐스트 등)도 한곳에 모아요",
     },
     {
       en: "💪 Splits videos into structured, shorter lessons for a daily 10 minute habit",
@@ -77,7 +77,7 @@ export const CREATOR_INVITE_COPY = {
     ko: "앱은 여기에서 체험해 보실 수 있어요: {app_link}",
   },
 
-  what_youll_do: { en: "📋 How you’d contribute", ko: "📋 크리에이터님의 참여 방법" },
+  what_youll_do: { en: "📋 How you contribute", ko: "📋 크리에이터님의 참여 방법" },
   what_youll_do_intro: {
     en: "We’ve made Candid as simple & flexible as possible for you.",
     ko: "Candid는 크리에이터님이 최대한 간단하고 유연하게 쓰실 수 있도록 만들었어요.",
@@ -107,12 +107,12 @@ export const CREATOR_INVITE_COPY = {
     ko: "Candid에서는 수익 배분 방식으로 수익을 얻으시게 돼요.",
   },
   invited_students: {
-    en: "When a student that you invited into the app subscribes, you earn a large proportion of their subscription for as long as they’re subscribed.",
-    ko: "크리에이터님이 앱에 초대한 학생이 구독하면, 그 학생이 구독을 유지하는 동안 구독료의 큰 비율을 받으시게 돼요.",
+    en: "When a student that you invited into the app subscribes, you earn a significant proportion of their subscription for as long as they’re subscribed.",
+    ko: "크리에이터님이 앱에 초대한 학생이 구독하면, 그 학생이 구독을 유지하는 동안 구독료의 상당한 비율을 받으시게 돼요.",
   },
   other_students: {
-    en: "Even for students you didn’t personally invite into the app, you’ll still earn money. A smaller proportion of their subscription is shared with Candid creators based on who the student studied with.",
-    ko: "직접 초대하지 않은 학생에게서도 수익이 생겨요. 그 학생들의 구독료 중 더 작은 비율이, 학생이 누구의 콘텐츠로 공부했는지에 따라 Candid 크리에이터들에게 나눠 지급돼요.",
+    en: "Even for students you didn’t personally invite into the app, you’ll still earn money. A smaller proportion of their subscription is shared in a pool with all Candid creators based on who the student studied with.",
+    ko: "직접 초대하지 않은 학생에게서도 수익이 생겨요. 그 학생들의 구독료 중 더 작은 비율이 모든 Candid 크리에이터가 함께하는 풀(pool)에 모이고, 학생이 누구의 콘텐츠로 공부했는지에 따라 나눠 지급돼요.",
   },
 
   early_creators: {
@@ -136,6 +136,23 @@ export const CREATOR_INVITE_COPY = {
     },
   ],
 
+  // Adam's text word for word (2026-11-29), every teaching language.
+  team: { en: "👋 Team", ko: "👋 팀 소개" },
+  team_items: [
+    {
+      en: "Adam is the founder & CEO of Candid. He has been working full-time on Candid with other engineers & designers since early 2025. Adam has been studying Korean for 7 years, and he is also a creator on Instagram ({adam_instagram}) where he uploads vlogs of making friends in Korea.",
+      ko: "Adam은 Candid의 창업자이자 CEO예요. 2025년 초부터 다른 엔지니어, 디자이너들과 함께 Candid에 전념하고 있어요. Adam은 7년째 한국어를 공부하고 있고, 인스타그램({adam_instagram})에서 한국에서 친구를 사귀는 브이로그를 올리는 크리에이터이기도 해요.",
+    },
+    {
+      en: "Before Candid, Adam was the first employee at 222 ({startup_222})—a startup connecting strangers for dinner. Adam designed & built the app & helped them grow from 1 city to 20 cities around the world.",
+      ko: "Candid 이전에 Adam은 낯선 사람들을 저녁 식사 자리로 연결해 주는 스타트업 222({startup_222})의 첫 번째 직원이었어요. 앱을 직접 디자인하고 개발했고, 1개 도시에서 전 세계 20개 도시로 성장하는 데 함께했어요.",
+    },
+    {
+      en: "Adam was inspired to build Candid because he personally learned Korean this way—by listening to a lot of podcasts from Korean creators. As an app designer, he thought there could be a better way to study with this content than YouTube & Instagram. And as a creator himself, he wanted to make a tool to help other creators earn money through their content.",
+      ko: "Adam이 Candid를 만들게 된 건, 직접 이런 방식으로 한국어를 배웠기 때문이에요. 한국 크리에이터들의 팟캐스트를 정말 많이 들으면서요. 앱 디자이너로서, 유튜브나 인스타그램보다 이런 콘텐츠로 더 잘 공부할 수 있는 방법이 있을 거라고 생각했어요. 그리고 본인도 크리에이터로서, 다른 크리에이터들이 자신의 콘텐츠로 수익을 낼 수 있도록 돕는 도구를 만들고 싶었어요.",
+    },
+  ],
+
   youre_invited: { en: "✉️ You’re Invited", ko: "✉️ 초대합니다" },
   slowly_partner: {
     en: "We’re now looking to slowly partner with more creators, and we’d like to personally extend an invite to you.",
@@ -152,10 +169,35 @@ export const CREATOR_INVITE_PARTNERS: Partial<Record<string, InviteCopy>> = {
   },
 };
 
-export const CREATOR_INVITE_LINKS: Record<"app_link" | "grace" | "didi", { label: string; href: string }> = {
+// Every creator who doesn't teach Korean (English, Chinese, …), Adam's text (2026-11-24; "majority"
+// + all non-Korean languages 2026-11-28). English only: a Korean-locale viewer sees these in English.
+// `launch` replaces the closing "You're Invited" paragraphs; `try_app` replaces the one-line
+// `try_app` under the feedback screenshots.
+export const CREATOR_INVITE_NON_KOREAN = {
+  launch: [
+    { en: "We originally built Candid to support Korean creators & learners. We’ve partnered with the majority of the top Korean language creators, such as Grace Sooda ({grace}, 300k), Taehyun Woo ({taehyun}, 100k), and Didi ({didi_instagram}, 200k)." },
+    { en: "We’re excited that Candid now fully supports {language} creators & learners as well. We’re now looking to partner with our early {language} creators, and we’d like to personally extend an invite to you." },
+  ],
+  try_app_title: { en: "📱 Try the app" },
+  try_app: [
+    { en: "We’ve created a demo for you to see what your content would look like in Candid." },
+    { en: "First, download the app {app_here}. When you’re asked which creator invited you, search your own name and select your profile. This is only a demo for you, so it won’t be visible to any other students in the app." },
+    { en: "Note: we originally built Candid for Korean, so the Korean side of the app is more built out. Feel free to switch to learning Korean later on within settings to see this side of the app as well." },
+  ],
+} satisfies Record<string, InviteCopy | InviteCopy[]>;
+
+export const CREATOR_INVITE_LINKS: Record<
+  "app_link" | "app_here" | "grace" | "didi" | "didi_instagram" | "taehyun" | "adam_instagram" | "startup_222",
+  { label: string; href: string }
+> = {
+  adam_instagram: { label: "@its_adam_novak", href: "https://instagram.com/its_adam_novak" },
+  startup_222: { label: "222.place", href: "http://222.place/" },
   app_link: { label: "joincandid.co/app", href: "https://joincandid.co/app" },
+  app_here: { label: "here", href: "https://joincandid.co/app" },
   grace: { label: "@gracesooda", href: "https://instagram.com/gracesooda" },
   didi: { label: "@didikoreanpodcast", href: "https://youtube.com/@didikoreanpodcast" },
+  didi_instagram: { label: "@didikoreanpodcast", href: "https://instagram.com/didikoreanpodcast" },
+  taehyun: { label: "@blue._.a", href: "https://instagram.com/blue._.a" },
 };
 
 // Same 4 screenshots in every language. Alt text quotes the highlighted line.
