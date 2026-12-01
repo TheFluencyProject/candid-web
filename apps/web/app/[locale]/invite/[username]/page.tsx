@@ -132,7 +132,7 @@ export default async function CreatorInvitePage({ params }: Props) {
           {COPY.for_students_items.map((item, i) => <li key={i} className={li}>{t(item)}</li>)}
         </ol>
 
-        <h3 className={h3}>{t(COPY.student_feedback)}</h3>
+        <h2 className={h2}>{t(COPY.student_feedback)}</h2>
         <p className={p}>{t(COPY.positive_signs)}</p>
         <ul className={`list-disc ${list}`}>
           <li className={li}>{t(COPY.conversion)}</li>

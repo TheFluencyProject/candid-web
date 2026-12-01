@@ -69,7 +69,7 @@ export const CREATOR_INVITE_COPY = {
     },
   ],
   // Adam's text word for word (2026-12-01).
-  student_feedback: { en: "Student feedback", ko: "학생 피드백" },
+  student_feedback: { en: "💬 Student feedback", ko: "💬 학생 피드백" },
   positive_signs: {
     en: "We’ve seen great signs from our students so far.",
     ko: "지금까지 학생들에게서 아주 좋은 반응을 확인하고 있어요.",
