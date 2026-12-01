@@ -16,7 +16,7 @@ const EDGE = "max(24px, calc((100vw - 720px) / 2 + 24px))";
 export default function FeedbackCarousel({ slides }: { slides: Slide[] }) {
   // The track is `relative`, so each card's offsetLeft is measured from the track's edge.
   const trackRef = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null);
+  const drag = useRef<{ x: number; left: number; moved: boolean; dx: number; start: number } | null>(null);
   // Instagram-style dots under the row: which card is in front, and whether there's anything to swipe.
   const [active, setActive] = useState(0);
   const [scrollable, setScrollable] = useState(false);
@@ -39,13 +39,15 @@ export default function FeedbackCarousel({ slides }: { slides: Slide[] }) {
   };
 
   // At the far right the last card can't reach the snap line, so the end of the scroll counts as the last card.
-  const update_active = () => {
+  const current_index = () => {
     const track = trackRef.current;
     const card = nearest_card();
-    if (!track || !card) return;
+    if (!track || !card) return 0;
     const at_end = track.scrollLeft >= track.scrollWidth - track.clientWidth - 2;
-    setActive(at_end ? track.children.length - 1 : Array.from(track.children).indexOf(card));
+    return at_end ? track.children.length - 1 : Array.from(track.children).indexOf(card);
   };
+
+  const update_active = () => setActive(current_index());
 
   useEffect(() => {
     const track = trackRef.current;
@@ -58,7 +60,7 @@ export default function FeedbackCarousel({ slides }: { slides: Slide[] }) {
 
   const on_pointer_down = (e: React.PointerEvent) => {
     if (e.pointerType !== "mouse" || !trackRef.current) return;
-    drag.current = { x: e.clientX, left: trackRef.current.scrollLeft, moved: false };
+    drag.current = { x: e.clientX, left: trackRef.current.scrollLeft, moved: false, dx: 0, start: current_index() };
   };
 
   const on_pointer_move = (e: React.PointerEvent) => {
@@ -66,6 +68,7 @@ export default function FeedbackCarousel({ slides }: { slides: Slide[] }) {
     const d = drag.current;
     if (!d || !track) return;
     const dx = e.clientX - d.x;
+    d.dx = dx;
     if (!d.moved && Math.abs(dx) < 5) return;
     if (!d.moved) {
       d.moved = true;
@@ -80,8 +83,14 @@ export default function FeedbackCarousel({ slides }: { slides: Slide[] }) {
     const d = drag.current;
     drag.current = null;
     if (!d?.moved || !track) return;
-    const card = nearest_card();
-    if (card) snap_to(card);
+    // Snapping to the nearest card took a half-card drag (~230px) to move on, so short drags sprang
+    // back. Now a drag of 30px+ that's still nearest the starting card moves one card its way.
+    const cards = Array.from(track.children) as HTMLElement[];
+    const near = current_index();
+    const i = near !== d.start || Math.abs(d.dx) < 30
+      ? near
+      : Math.min(Math.max(d.start + (d.dx < 0 ? 1 : -1), 0), cards.length - 1);
+    snap_to(cards[i]);
     // Turn snap back on once the smooth scroll has settled.
     setTimeout(() => { track.style.scrollSnapType = ""; }, 400);
     // Swallow the click that follows a drag.
