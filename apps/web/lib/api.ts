@@ -72,6 +72,46 @@ export async function fetchTutor(
   return res.json();
 }
 
+// What the home people row and lessons ladder draw of a tutor.
+export type TutorCard = Pick<
+  Tutor,
+  "slug" | "name" | "profile_picture_url" | "large_profile_picture_url" | "instagram_handle" | "youtube_handle" | "tiktok_handle"
+>;
+
+/**
+ * Every public tutor of one language with a photo, newest first (GET /public/tutors, Adam 11/24).
+ * Throws on any non-OK response, so the caller can fall back (see LandingSections).
+ */
+export async function fetchTutors(teaching_language: string, locale: string): Promise<TutorCard[]> {
+  const res = await fetch(
+    `${API_BASE_URL}/public/tutors?teaching_language=${teaching_language}&locale=${locale}`,
+    { next: { revalidate: 300 }, signal: AbortSignal.timeout(8000) }
+  );
+  if (!res.ok) throw new Error(`fetchTutors(${teaching_language}, ${locale}): HTTP ${res.status}`);
+  return (await res.json()).tutors;
+}
+
+// ── Creator invite page (joincandid.co/invite/{username}) ───────────
+
+export interface CreatorInvite {
+  name: string;
+  teaching_language: string;
+}
+
+// null = no invite (unknown username, or the creator already signed their agreement).
+// revalidate 60 matches the API's s-maxage, so signing turns the page off within ~1 minute.
+export async function fetchCreatorInvite(username: string): Promise<CreatorInvite | null> {
+  const res = await fetch(
+    `${API_BASE_URL}/public/creator-invites/${encodeURIComponent(username)}`,
+    { next: { revalidate: 60 }, signal: AbortSignal.timeout(8000) }
+  );
+  if (res.status === 404) return null;
+  if (!res.ok) {
+    throw new Error(`fetchCreatorInvite(${username}): HTTP ${res.status}`);
+  }
+  return res.json();
+}
+
 // ── Public lessons (share page + home lessons ladder) ───────────────
 
 export interface LessonMeta {

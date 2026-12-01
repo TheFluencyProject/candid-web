@@ -5,7 +5,7 @@ import { QRCodeSVG } from "qrcode.react";
 
 // desktop-qr-card's "card" arm (plan lesson-page-qr-card-2026-11-18): instead of the centred blur popup, the desktop QR
 // floats in the bottom-right corner and stays — no X, no dismiss. The coin bubble's dark glass, the code in white right
-// on it, the title in the page's Study colour, a faint line of that colour slowly circling the edge. The rest of the
+// on it, the title in white, a faint line in the page's Study colour slowly circling the edge. The rest of the
 // page dims 25% but still scrolls and clicks (the dim layer takes no pointer events). A repeat Study press makes it hop.
 // Desktop only (CSS); DownloadQRInterceptor only shows a QR at ≥ 1024 px anyway.
 export default function QRCard({ url, shows, title, color }: {
