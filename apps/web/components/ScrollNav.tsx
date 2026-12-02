@@ -95,7 +95,9 @@ export default function ScrollNav({ ctaLabel, tracking = "", href = "/download",
 
   return (
     <div className="fixed inset-x-0 top-0 z-30">
-      <div ref={bgRef} aria-hidden className="absolute inset-0 border-b border-white/[0.06] bg-[#18181C]/80 opacity-0 backdrop-blur-xl" />
+      {/* Solid page color, no blur (Adam 12/02: the blur glowed with whatever scrolled under it). It runs 1px past
+          the bar so the pinned heading below (.lp-copy, top: 61px) never leaves a sub-pixel slit on phones. */}
+      <div ref={bgRef} aria-hidden className="absolute inset-x-0 top-0 -bottom-px border-b border-white/[0.06] bg-[#18181C] opacity-0" />
       {/* 61px tall, always: the pinned headings sit at top: 61px (the divider no longer adds its 1px since it moved
           to the fading layer; a 60px bar left a 1px slit the page showed through, Adam 11/18). */}
       <div className="relative flex min-h-[61px] items-center justify-between px-4 md:px-8 py-3">
