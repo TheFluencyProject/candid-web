@@ -53,3 +53,9 @@ export type QrCardVariant = (typeof QR_CARD_ARMS)[number];
 export const TUTOR_SECTIONS_FLAG_KEY = "tutor-page-sections";
 export const TUTOR_SECTIONS_ARMS = ["control", "sections"] as const;
 export type TutorSectionsVariant = (typeof TUTOR_SECTIONS_ARMS)[number];
+
+// Tutor pages (same eligibility as tutor-page-sections), wide layout only (lg, ≥1024 px): today's "Less scrolling. More
+// speaking." vs home's "Learn real-life Korean" (Lobster on "real-life"). Plan tutor-page-hero-title-ab-2026-12-02.
+export const TUTOR_TITLE_FLAG_KEY = "tutor-page-hero-title";
+export const TUTOR_TITLE_ARMS = ["control", "real_life"] as const;
+export type TutorTitleVariant = (typeof TUTOR_TITLE_ARMS)[number];

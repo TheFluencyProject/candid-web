@@ -7,7 +7,7 @@ import { notFound } from "next/navigation";
 import { PostHogProvider } from "@/components/PostHogProvider";
 import InAppBrowserBlocker from "@/components/InAppBrowserBlocker";
 import DownloadQRInterceptor from "@/components/DownloadQRInterceptor";
-import { CTA_FLAG_KEY, QR_CARD_FLAG_KEY, TUTOR_SECTIONS_FLAG_KEY } from "@/lib/posthog-config";
+import { CTA_FLAG_KEY, QR_CARD_FLAG_KEY, TUTOR_SECTIONS_FLAG_KEY, TUTOR_TITLE_FLAG_KEY } from "@/lib/posthog-config";
 import { getDistinctId, getLocalePageFlags, getMobileCtaVariant } from "@/lib/posthog-server";
 
 const OG_LOCALES: Record<Locale, string> = {
@@ -75,12 +75,14 @@ export default async function LocaleLayout({ children, params }: Props) {
   // server-decided variant matches the client SDK's bootstrap on first paint.
   const distinctId = await getDistinctId();
   // desktop-qr-card (every locale): which QR a desktop Study / Download tap shows. desktop-cta-qr is gone (11/18).
-  // tutor-page-sections: read in the same call; only Korean tutor pages on joincandid.co render it (and expose it).
-  const { qr: qrArm, tutorSections } = await getLocalePageFlags(distinctId);
+  // tutor-page-sections + tutor-page-hero-title: read in the same call; only Korean tutor pages on joincandid.co render
+  // them (and expose them).
+  const { qr: qrArm, tutorSections, tutorTitle } = await getLocalePageFlags(distinctId);
   const bootstrapFlags: Record<string, string | boolean> = {
     ...(locale === "en" ? { [CTA_FLAG_KEY]: await getMobileCtaVariant(distinctId) } : {}),
     [QR_CARD_FLAG_KEY]: qrArm,
     [TUTOR_SECTIONS_FLAG_KEY]: tutorSections,
+    [TUTOR_TITLE_FLAG_KEY]: tutorTitle,
   };
 
   // Get messages for client components
