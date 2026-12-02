@@ -45,20 +45,20 @@ export default function TutorNavbar({
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const showWhite = alwaysWhite || pastHero;
+  const showWhite = alwaysWhite || pastHero || scrolled;
   // When mobileDark is active and still in the hero, CSS overrides force dark
   // on mobile — no JS media query needed, so no white flash on hydration.
-  const mobileDarkActive = mobileDark && !pastHero;
+  // Once the solid bar shows, the wordmark sits on #18181C, so it goes white even over a white hero.
+  const mobileDarkActive = mobileDark && !pastHero && !scrolled;
   const showBg = scrolled;
 
   return (
     <nav
-      className="fixed top-0 left-0 right-0 z-50 px-4 md:px-8 py-3 transition-[background-color,backdrop-filter] duration-300"
+      className="fixed top-0 left-0 right-0 z-50 px-4 md:px-8 py-3 transition-[background-color] duration-300"
       style={{
         height: "var(--navbar-height, 64px)",
-        backgroundColor: showBg ? "rgba(255,255,255,0.05)" : "transparent",
-        backdropFilter: showBg ? "blur(24px)" : "none",
-        WebkitBackdropFilter: showBg ? "blur(24px)" : "none",
+        // Solid page color, no blur — same as ScrollNav (Adam 12/02).
+        backgroundColor: showBg ? "#18181C" : "transparent",
       }}
     >
       <div className="flex justify-between items-center h-full">
