@@ -15,11 +15,14 @@ import JoinForFreeSheet from "@/components/JoinForFree/JoinForFreeSheet";
 import MarketingClipMarquee from "@/components/MarketingClipMarquee";
 import PhoneClipHero from "@/components/PhoneClipHero";
 import DesktopCTA from "@/components/DesktopCTA";
+import FlagExposure from "@/components/FlagExposure";
+import HowItWorksSections from "@/components/HowItWorksSections";
 import { localizeLanguageName, localizeMapCountry, capitalize, withKoreanParticle, formatHeroTitle } from "@/lib/i18n-helpers";
 import { type Tutor, type TutorLanguageProficiency, type MarketingClip, fetchTutor, fetchMarketingClips } from "@/lib/api";
 import { isJoinForFreeContext, isCandidtutorsHost } from "@/lib/canonical-hosts";
 import { isLocale, routing, type Locale } from "@/i18n/routing";
-import { getDistinctId } from "@/lib/posthog-server";
+import { getDistinctId, getLocalePageFlags, previewArm } from "@/lib/posthog-server";
+import { TUTOR_SECTIONS_ARMS, TUTOR_SECTIONS_FLAG_KEY } from "@/lib/posthog-config";
 
 function formatLanguages(languages: TutorLanguageProficiency[]): string {
   return languages
@@ -262,11 +265,19 @@ export default async function TutorPage({ params, searchParams }: Props) {
     );
   }
 
+  // tutor-page-sections (plan tutor-page-landing-sections-ab-2026-11-20): joincandid.co pages of Korean tutors only —
+  // the sections are all-Korean content. Custom-domain pages (and candidtutors.co, above) stay out: no arm, no exposure.
+  // The arm comes from the layout's cached read; ?sections=control|sections forces one on local + previews.
+  const sectionsArm = !join_for_free && tutor.teaching_language === "korean"
+    ? previewArm(sp.sections, TUTOR_SECTIONS_ARMS) ?? (await getLocalePageFlags(distinctId)).tutorSections
+    : undefined;
+
   // joincandid.co / custom_domain full page. The clips row pulls from EVERY active tutor
   // teaching this language (not just this one) and alternates one-by-one, current first.
-  const languageClips = await fetchMarketingClips(locale, { language: tutor.teaching_language }).catch(
-    () => [] as MarketingClip[],
-  );
+  // The sections arm replaces that row, so it skips the fetch.
+  const languageClips = sectionsArm === "sections"
+    ? []
+    : await fetchMarketingClips(locale, { language: tutor.teaching_language }).catch(() => [] as MarketingClip[]);
   const creatorClips = interleaveByTutor(languageClips, tutor.name);
   // Only this tutor's clips in the row → "their daily dose"; multiple creators → discovery title.
   const singleCreator = new Set(creatorClips.map((c) => c.tutor_name)).size <= 1;
@@ -417,6 +428,11 @@ export default async function TutorPage({ params, searchParams }: Props) {
           </div>
         </section>
       )}
+
+      {/* ─── tutor-page-sections arm: the "How Candid works" divider + home sections in place of the creators row.
+             Their buttons keep this tutor's /download link, so installs stay theirs. ─── */}
+      {sectionsArm === "sections" && <HowItWorksSections locale={locale} ctaHref={cta_href} />}
+      <FlagExposure flag={TUTOR_SECTIONS_FLAG_KEY} variant={sectionsArm} />
 
       {/* ─── "Learn with {name} & other creators" — clips from every tutor of this
              language, alternating one-by-one (current tutor first). Min 3 to show. ─── */}
