@@ -1,10 +1,8 @@
 import { ImageResponse } from "next/og";
 import { fetchTutor } from "@/lib/api";
-import { capitalize } from "@/lib/i18n-helpers";
 
 // Link-preview card for every tutor page (Adam 12/02): Candid wordmark top-left on the
-// site background, the tutor's profile pic in the middle, "<Language> with <Name>" under it.
-// Text stays English on both locales: ImageResponse's built-in font has no Hangul.
+// site background, the tutor's profile pic in the middle. No name: the page title carries it.
 
 export const revalidate = 604800; // 1 week
 
@@ -39,7 +37,6 @@ export default async function Image({
       <div
         style={{
           display: "flex",
-          flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
           width: "100%",
@@ -50,30 +47,17 @@ export default async function Image({
       >
         <img
           src={WORDMARK_URL}
-          width={202}
-          height={53}
-          style={{ position: "absolute", top: 48, left: 56 }}
+          width={133}
+          height={35}
+          style={{ position: "absolute", top: 40, left: 48 }}
         />
         {photo && (
           <img
             src={photo}
-            width={340}
-            height={340}
-            style={{ borderRadius: 170, objectFit: "cover", border: "6px solid #89FFB4" }}
+            width={400}
+            height={400}
+            style={{ borderRadius: 200, objectFit: "cover" }}
           />
-        )}
-        {tutor && (
-          <div
-            style={{
-              display: "flex",
-              marginTop: 36,
-              color: "#FFFFFF",
-              fontSize: 56,
-              fontWeight: 700,
-            }}
-          >
-            {`${capitalize(tutor.teaching_language)} with ${tutor.name}`}
-          </div>
         )}
       </div>
     ),
