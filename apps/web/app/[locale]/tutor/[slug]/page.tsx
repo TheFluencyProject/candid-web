@@ -49,14 +49,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return { title: "Guide Not Found — Candid" };
   }
 
-  // Tab title: "Candid | <Language> with <Name>" (e.g. "Candid | Korean with Mia").
+  // Tab + link-preview title: "Study with <Name> on Candid" (Adam 12/02).
   let title: string;
   if (locale === "ko") {
-    const koreanLang = localizeLanguageName(tutor.teaching_language, "ko");
     const koreanName = (tutor.metadata?.name_kr as string) ?? tutor.name;
-    title = `Candid | ${withKoreanParticle(koreanName)} 함께하는 ${koreanLang}`;
+    title = `Candid에서 ${withKoreanParticle(koreanName)} 공부하기`;
   } else {
-    title = `Candid | ${capitalize(tutor.teaching_language)} with ${tutor.name}`;
+    title = `Study with ${tutor.name} on Candid`;
   }
   // Flatten the \n in cool_title for HTML meta description (single-line expected).
   const description = (tutor.cool_title ?? tutor.short_description ?? "").replace(/\n/g, " ");
