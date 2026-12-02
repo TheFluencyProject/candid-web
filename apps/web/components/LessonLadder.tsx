@@ -14,7 +14,8 @@ const LADDER: { lesson_id: string; level: Level; thumb?: string }[] = [
   // Hayden, Let's Take a Walk. Its thumbnail is the clip's first frame, with "Slow Korean Vlog" over it; this is
   // a clean frame ~2 s in, Hayden facing the camera (Adam 11/17).
   { lesson_id: "97c601b9-8aef-4bac-9660-255e4be267c2", level: "beginner", thumb: "/landing/ladder-hayden-walk.webp" },
-  { lesson_id: "3db9ba64-ef93-4303-bd7c-da4a942dfea2", level: "upper_beginner" }, // Hansoo, Catching Up at a Cafe
+  // A two-person conversation (Adam 12/02; replaced Hansoo, Catching Up at a Cafe). The lesson is difficulty_level beginner.
+  { lesson_id: "a1601f24-98f9-4da1-a138-66a95a0402f5", level: "upper_beginner" }, // Dora + Jeongan, Chatting with Friends on Weekends
   // Grace's best thumbnail (Adam 12/02). The lesson is difficulty_level lower_intermediate; shown as Upper Beginner here.
   { lesson_id: "24af495d-1dca-4922-b7a2-36e3cdd7515b", level: "upper_beginner" }, // Grace, Catching Up With A Friend
   { lesson_id: "44a2d5ab-2a1e-4632-9422-200540b4dd89", level: "lower_intermediate" }, // Mia, Rainy Day in Hanok
