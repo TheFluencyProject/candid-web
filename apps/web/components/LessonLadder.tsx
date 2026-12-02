@@ -10,18 +10,20 @@ import DownloadCta from "@/components/DownloadCta";
 // upper_intermediate, though its public band reads intermediate).
 type Level = "beginner" | "upper_beginner" | "lower_intermediate" | "intermediate" | "upper_intermediate" | "advanced";
 // `thumb` swaps in a site-only image for a lesson whose own thumbnail doesn't suit the card (same focus math applies).
-const LADDER: { lesson_id: string; level: Level; thumb?: string }[] = [
+// `title` swaps in a site-only English title (other locales keep the lesson's own).
+const LADDER: { lesson_id: string; level: Level; thumb?: string; title?: string }[] = [
   // Hayden, Let's Take a Walk. Its thumbnail is the clip's first frame, with "Slow Korean Vlog" over it; this is
   // a clean frame ~2 s in, Hayden facing the camera (Adam 11/17).
   { lesson_id: "97c601b9-8aef-4bac-9660-255e4be267c2", level: "beginner", thumb: "/landing/ladder-hayden-walk.webp" },
   // A two-person conversation (Adam 12/02; replaced Hansoo, Catching Up at a Cafe). The lesson is difficulty_level beginner.
-  { lesson_id: "a1601f24-98f9-4da1-a138-66a95a0402f5", level: "upper_beginner" }, // Dora + Jeongan, Chatting with Friends on Weekends
+  { lesson_id: "9f728391-979c-49b8-8448-a22feb9d04e4", level: "upper_beginner" }, // Dora, Meet My Friend Jeongan
   // Grace's best thumbnail (Adam 12/02). The lesson is difficulty_level lower_intermediate; shown as Upper Beginner here.
   { lesson_id: "24af495d-1dca-4922-b7a2-36e3cdd7515b", level: "upper_beginner" }, // Grace, Catching Up With A Friend
-  { lesson_id: "44a2d5ab-2a1e-4632-9422-200540b4dd89", level: "lower_intermediate" }, // Mia, Rainy Day in Hanok
-  // Same video and thumbnail as "How You're Listening Tonight", a better title (Adam 12/02).
-  { lesson_id: "56c290f8-6824-432c-b856-1bba66670d77", level: "intermediate" }, // Didi, Korean "Some" vs Western Dating
-  { lesson_id: "f5f94e25-11e5-4280-9b58-0801affa42b1", level: "upper_intermediate" }, // Jinny, Why Koreans Visit Doctors So Often
+  // Taehyun's newest (Adam 12/02). Its own title is "Using Please to Order Politely"; filmed in London.
+  { lesson_id: "c7c229a3-b130-4dec-a727-1b47940e5382", level: "lower_intermediate", title: "Ordering Coffee in London ☕️" }, // Taehyun
+  { lesson_id: "44a2d5ab-2a1e-4632-9422-200540b4dd89", level: "intermediate" }, // Mia, Rainy Day in Hanok
+  // The whole lesson, not one of its split parts ("How You're Listening Tonight" was a part) (Adam 12/02).
+  { lesson_id: "203548ad-21af-4724-a70c-11b7d114f201", level: "upper_intermediate" }, // Didi, Late Night Talk And Advice
 ];
 
 // Site-only level colors (Adam 11/17). The card's bottom panel and its top-left tag share it.
@@ -83,9 +85,17 @@ export default async function LessonLadder({ locale, tutors, ctaHref }: { locale
   // A failed fetch drops that card (a hiccup here shouldn't take the home page down with it).
   const cards = (
     await Promise.all(
-      LADDER.map(async ({ lesson_id, level, thumb }) => {
+      LADDER.map(async ({ lesson_id, level, thumb, title }) => {
         const lesson = await fetchLessonMeta(lesson_id, locale).catch(() => null);
-        return lesson ? { lesson: thumb ? { ...lesson, thumbnail_url: thumb } : lesson, level } : null;
+        if (!lesson) return null;
+        return {
+          lesson: {
+            ...lesson,
+            ...(thumb && { thumbnail_url: thumb }),
+            ...(title && locale === "en" && { localized_title: title }),
+          },
+          level,
+        };
       })
     )
   ).filter((c): c is Card => c !== null);
