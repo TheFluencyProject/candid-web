@@ -60,11 +60,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
   // Flatten the \n in cool_title for HTML meta description (single-line expected).
   const description = (tutor.cool_title ?? tutor.short_description ?? "").replace(/\n/g, " ");
-  // Mia's page uses the hand-made OG preview; other tutors fall back to their hero/profile image.
-  const ogImage =
-    slug === "korean-mia"
-      ? "https://joincandid.co/mia-og-preview.png"
-      : (tutor.web_bg_picture_url || tutor.large_profile_picture_url);
+  // The preview image is generated per tutor by ./opengraph-image.tsx.
 
   return {
     metadataBase: new URL("https://joincandid.co"),
@@ -75,13 +71,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description,
       siteName: "Candid",
-      images: ogImage ? [{ url: ogImage, alt: tutor.name }] : [],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: ogImage ? [ogImage] : [],
     },
   };
 }
