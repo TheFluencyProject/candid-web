@@ -2,13 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 
 import DownloadQRInterceptor from "@/components/DownloadQRInterceptor";
 import DesktopCTA from "@/components/DesktopCTA";
 import FlagExposure from "@/components/FlagExposure";
-import LandingSections from "@/components/LandingSections";
+import HowItWorksSections from "@/components/HowItWorksSections";
 import LessonPagePath, { type LessonPathCopy } from "@/components/LessonPagePath";
 import LessonThumb from "@/components/LessonThumb";
 import ScrollNav from "@/components/ScrollNav";
@@ -159,7 +158,6 @@ export default async function LessonPage({
   const pathCopy = pathArm ? ((await getMessages()).lesson_path as LessonPathCopy) : null;
   const downloadHref = `/download/${lesson.tutor_slug}?l=${lesson.lesson_id}`;
   const ctaLabel = copy.cta(lesson.tutor_name || "Candid");
-  const tHome = sectionsVariant === "sections" ? await getTranslations("home") : null;
   // Every arm (Adam 11/30): the home screen's pinned top bar — wordmark + its "Try for free" pill, here to this
   // lesson's download link; the pill shows once the hero's own button has gone under the bar, at every width
   // (desktop too, Adam 12/01: otherwise the two buttons compete).
@@ -292,29 +290,7 @@ export default async function LessonPage({
 
       {/* lesson-page-sections test arm: the home page's sections under the first screen, so the heading
           only shows once the visitor scrolls. Their buttons keep this lesson's download link. */}
-      {tHome && (
-        <>
-          {/* Options 6 + 9 combined (Adam 11/17): the caps label in an outlined pill sitting on a gray hairline; below the
-              line the page starts a lighter gray and fades back to the page color over the first section (about a screen). */}
-          <div
-            id="how-it-works"
-            className="mt-16 border-t border-[#4B4B50]"
-            style={{ background: "linear-gradient(#202026, #18181C 100svh) no-repeat, #18181C" }}
-          >
-            <div className="-mt-[17px] flex justify-center px-6 pb-10">
-              <h2
-                className={`rounded-full border border-[#4B4B50] px-4 py-2 text-[12px] leading-4 font-bold uppercase whitespace-nowrap ${locale === "ko" ? "" : "tracking-[0.14em]"}`}
-                style={{ backgroundColor: "#202026" }}
-              >
-                {tHome("how_it_works")}
-              </h2>
-            </div>
-            <NextIntlClientProvider>
-              <LandingSections locale={locale} ctaHref={downloadHref} />
-            </NextIntlClientProvider>
-          </div>
-        </>
-      )}
+      {sectionsVariant === "sections" && <HowItWorksSections locale={locale} ctaHref={downloadHref} />}
       <FlagExposure flag={LESSON_SECTIONS_FLAG_KEY} variant={sectionsVariant} />
       <FlagExposure flag={LESSON_HERO_FLAG_KEY} variant={path ? heroVariant : undefined} />
 

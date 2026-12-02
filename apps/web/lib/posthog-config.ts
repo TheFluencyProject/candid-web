@@ -47,3 +47,9 @@ export type LessonHeroVariant = (typeof LESSON_HERO_ARMS)[number];
 export const QR_CARD_FLAG_KEY = "desktop-qr-card";
 export const QR_CARD_ARMS = ["control", "card"] as const;
 export type QrCardVariant = (typeof QR_CARD_ARMS)[number];
+
+// Tutor pages (joincandid.co, Korean tutors): the "Learn with {name} & other creators" row vs the lesson page's
+// "How Candid works" divider + home sections. Plan tutor-page-landing-sections-ab-2026-11-20.
+export const TUTOR_SECTIONS_FLAG_KEY = "tutor-page-sections";
+export const TUTOR_SECTIONS_ARMS = ["control", "sections"] as const;
+export type TutorSectionsVariant = (typeof TUTOR_SECTIONS_ARMS)[number];

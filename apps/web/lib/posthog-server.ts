@@ -7,12 +7,14 @@ import {
   LESSON_HERO_FLAG_KEY,
   QR_CARD_FLAG_KEY,
   LESSON_SECTIONS_FLAG_KEY,
+  TUTOR_SECTIONS_FLAG_KEY,
   POSTHOG_HOST,
   POSTHOG_KEY,
   type LessonHeroVariant,
   type LessonSectionsVariant,
   type MobileCtaVariant,
   type QrCardVariant,
+  type TutorSectionsVariant,
 } from "./posthog-config";
 
 // Module-scope client so the flag-definition cache and poller live across requests.
@@ -46,17 +48,21 @@ export const getMobileCtaVariant = cache(
   },
 );
 
-// desktop-qr-card for the [locale] pages (landing, tutor pages…). Not evaluateFlags: its getFlag() does send a server
-// $feature_flag_called (verified against the dev project), for every visitor including mobile — and this test's
-// exposure must be DownloadQRInterceptor's, when a desktop QR first shows. getAllFlags reads without capturing.
-// (desktop-cta-qr's read is gone 11/18: no page renders its arms any more.)
-export const getQrCardVariant = cache(
-  async (distinctId: string): Promise<QrCardVariant> => {
+// desktop-qr-card + tutor-page-sections for the [locale] pages (landing, tutor pages…), in one call. Not evaluateFlags:
+// its getFlag() does send a server $feature_flag_called (verified against the dev project), for every visitor including
+// mobile — and these tests' exposures are the client's: DownloadQRInterceptor's when a desktop QR first shows, and the
+// tutor page's FlagExposure (Korean tutors on joincandid.co only). getAllFlags reads without capturing. Cached, so the
+// layout's bootstrap and the tutor page share it. (desktop-cta-qr's read is gone 11/18: no page renders its arms any more.)
+export const getLocalePageFlags = cache(
+  async (distinctId: string): Promise<{ qr: QrCardVariant; tutorSections: TutorSectionsVariant }> => {
     try {
-      const flags = await getClient().getAllFlags(distinctId, { flagKeys: [QR_CARD_FLAG_KEY] });
-      return flags[QR_CARD_FLAG_KEY] === "card" ? "card" : "control";
+      const flags = await getClient().getAllFlags(distinctId, { flagKeys: [QR_CARD_FLAG_KEY, TUTOR_SECTIONS_FLAG_KEY] });
+      return {
+        qr: flags[QR_CARD_FLAG_KEY] === "card" ? "card" : "control",
+        tutorSections: flags[TUTOR_SECTIONS_FLAG_KEY] === "sections" ? "sections" : "control",
+      };
     } catch {
-      return "control";
+      return { qr: "control", tutorSections: "control" };
     }
   },
 );
