@@ -3,14 +3,15 @@ import { type LessonMeta, type TutorCard, fetchLessonMeta } from "@/lib/api";
 import { cover_position_x } from "@/lib/clip-crop";
 import DownloadCta from "@/components/DownloadCta";
 
-// "Korean lessons for every level" (mockup C2, Adam 11/11–11/17): one real lesson per level, Beginner →
+// "Korean lessons for every level" (mockup C2, Adam 11/11–11/17): real lessons Beginner →
 // Advanced, read left to right down two staggered columns, with the heading beside them. Levels are fixed
 // here, not read from the lesson (Adam picked the cards and their levels 12/02).
 type Level = "beginner" | "upper_beginner" | "lower_intermediate" | "intermediate" | "upper_intermediate" | "advanced";
 // `thumb` swaps in a site-only image for a lesson whose own thumbnail doesn't suit the card (same focus math applies).
 // `title` swaps in a site-only English title (other locales keep the lesson's own).
 // `focus_y` overrides a vertical thumbnail's saved focus (0 = top edge, 1 = bottom).
-const LADDER: { lesson_id: string; level: Level; thumb?: string; title?: string; focus_y?: number }[] = [
+// `tutor_slug` shows another tutor's name and photo on the card.
+const LADDER: { lesson_id: string; level: Level; thumb?: string; title?: string; focus_y?: number; tutor_slug?: string }[] = [
   // Hayden, Let's Take a Walk. Its thumbnail is the clip's first frame, with "Slow Korean Vlog" over it; this is
   // a clean frame ~2 s in, Hayden facing the camera (Adam 11/17).
   { lesson_id: "97c601b9-8aef-4bac-9660-255e4be267c2", level: "beginner", thumb: "/landing/ladder-hayden-walk.webp" },
@@ -18,11 +19,13 @@ const LADDER: { lesson_id: string; level: Level; thumb?: string; title?: string;
   // lower_intermediate; shown as Upper Beginner here.
   // Top-aligned so her friend's face isn't cut off.
   { lesson_id: "2e967257-d3b2-44b6-b9f9-1eee9321e0c8", level: "upper_beginner", focus_y: 0 }, // Mia, We Love Animals
-  // Grace's best thumbnail (Adam 12/02).
-  { lesson_id: "24af495d-1dca-4922-b7a2-36e3cdd7515b", level: "lower_intermediate" }, // Grace, Catching Up With A Friend
-  // Taehyun's newest (Adam 12/02). Its own title is "Using Please to Order Politely"; filmed in London.
+  // Middle left: the one card that isn't a portrait breaks up the faces. Mia's lesson, shown under Hansoo so the
+  // ladder doesn't carry two Mia cards (Adam 12/02).
+  { lesson_id: "44a2d5ab-2a1e-4632-9422-200540b4dd89", level: "lower_intermediate", tutor_slug: "korean-hansoo" }, // Rainy Day in Hanok
+  // Taehyun's newest, middle right (Adam 12/02). Its own title is "Using Please to Order Politely"; filmed in London.
   { lesson_id: "c7c229a3-b130-4dec-a727-1b47940e5382", level: "intermediate", title: "A Day in London with Me 🇬🇧" }, // Taehyun
-  { lesson_id: "44a2d5ab-2a1e-4632-9422-200540b4dd89", level: "upper_intermediate" }, // Mia, Rainy Day in Hanok
+  // Grace's best thumbnail, bottom left (Adam 12/02). The lesson is difficulty_level lower_intermediate.
+  { lesson_id: "24af495d-1dca-4922-b7a2-36e3cdd7515b", level: "upper_intermediate" }, // Grace, Catching Up With A Friend
   // The whole lesson, not one of its split parts ("How You're Listening Tonight" was a part) (Adam 12/02).
   { lesson_id: "203548ad-21af-4724-a70c-11b7d114f201", level: "advanced" }, // Didi, Late Night Talk And Advice
 ];
@@ -86,7 +89,7 @@ export default async function LessonLadder({ locale, tutors, ctaHref }: { locale
   // A failed fetch drops that card (a hiccup here shouldn't take the home page down with it).
   const cards = (
     await Promise.all(
-      LADDER.map(async ({ lesson_id, level, thumb, title, focus_y }) => {
+      LADDER.map(async ({ lesson_id, level, thumb, title, focus_y, tutor_slug }) => {
         const lesson = await fetchLessonMeta(lesson_id, locale).catch(() => null);
         if (!lesson) return null;
         return {
@@ -94,6 +97,7 @@ export default async function LessonLadder({ locale, tutors, ctaHref }: { locale
             ...lesson,
             ...(thumb && { thumbnail_url: thumb }),
             ...(focus_y != null && { thumbnail_focus_y: focus_y }),
+            ...(tutor_slug && { tutor_slug, tutor_name: "" }),
             ...(title && locale === "en" && { localized_title: title }),
           },
           level,
