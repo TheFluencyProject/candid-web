@@ -15,8 +15,10 @@ const LADDER: { lesson_id: string; level: Level; thumb?: string }[] = [
   // a clean frame ~2 s in, Hayden facing the camera (Adam 11/17).
   { lesson_id: "97c601b9-8aef-4bac-9660-255e4be267c2", level: "beginner", thumb: "/landing/ladder-hayden-walk.webp" },
   { lesson_id: "3db9ba64-ef93-4303-bd7c-da4a942dfea2", level: "upper_beginner" }, // Hansoo, Catching Up at a Cafe
+  { lesson_id: "1617cca3-9ca5-4307-a70d-e0f551134623", level: "upper_beginner" }, // Grace, Calling a Friend in Korean (Adam 12/02)
   { lesson_id: "44a2d5ab-2a1e-4632-9422-200540b4dd89", level: "lower_intermediate" }, // Mia, Rainy Day in Hanok
-  { lesson_id: "af576996-875e-44b0-b082-a1ed3f23ef4f", level: "intermediate" }, // Didi, Welcome to the Late-Night Show
+  // Same video and thumbnail as "How You're Listening Tonight", a better title (Adam 12/02).
+  { lesson_id: "56c290f8-6824-432c-b856-1bba66670d77", level: "intermediate" }, // Didi, Korean "Some" vs Western Dating
   { lesson_id: "f5f94e25-11e5-4280-9b58-0801affa42b1", level: "upper_intermediate" }, // Jinny, Why Koreans Visit Doctors So Often
 ];
 
