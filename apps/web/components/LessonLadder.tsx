@@ -19,9 +19,9 @@ const LADDER: { lesson_id: string; level: Level; thumb?: string; title?: string;
   // lower_intermediate; shown as Upper Beginner here.
   // Top-aligned so her friend's face isn't cut off.
   { lesson_id: "2e967257-d3b2-44b6-b9f9-1eee9321e0c8", level: "upper_beginner", focus_y: 0 }, // Mia, We Love Animals
-  // Middle left: the one card that isn't a portrait breaks up the faces. Mia's lesson, shown under Hansoo so the
+  // Middle left: the one card that isn't a portrait breaks up the faces. Mia's lesson, shown under Jinny so the
   // ladder doesn't carry two Mia cards (Adam 12/02).
-  { lesson_id: "44a2d5ab-2a1e-4632-9422-200540b4dd89", level: "lower_intermediate", tutor_slug: "korean-hansoo" }, // Rainy Day in Hanok
+  { lesson_id: "44a2d5ab-2a1e-4632-9422-200540b4dd89", level: "lower_intermediate", tutor_slug: "korean-jinnny" }, // Rainy Day in Hanok
   // Taehyun's newest, middle right (Adam 12/02). Its own title is "Using Please to Order Politely"; filmed in London.
   { lesson_id: "c7c229a3-b130-4dec-a727-1b47940e5382", level: "intermediate", title: "A Day in London with Me 🇬🇧" }, // Taehyun
   // Grace's best thumbnail, bottom left (Adam 12/02). The lesson is difficulty_level lower_intermediate.
