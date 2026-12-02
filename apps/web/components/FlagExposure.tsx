@@ -24,7 +24,8 @@ export function useFlagExposure(flag: string, variant: string | undefined, when:
 }
 
 // For server pages that render an arm and have no client component of their own to call the hook from.
-export default function FlagExposure({ flag, variant }: { flag: string; variant?: string }) {
-  useFlagExposure(flag, variant);
+// minWidth: only expose when the viewport is at least this wide at load (an arm that only shows on wide screens).
+export default function FlagExposure({ flag, variant, minWidth }: { flag: string; variant?: string; minWidth?: number }) {
+  useFlagExposure(flag, variant, minWidth ? () => window.matchMedia(`(min-width: ${minWidth}px)`).matches : undefined);
   return null;
 }

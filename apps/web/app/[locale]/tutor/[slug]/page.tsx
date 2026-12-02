@@ -17,12 +17,13 @@ import PhoneClipHero from "@/components/PhoneClipHero";
 import DesktopCTA from "@/components/DesktopCTA";
 import FlagExposure from "@/components/FlagExposure";
 import HowItWorksSections from "@/components/HowItWorksSections";
+import { lobster } from "@/lib/lobster";
 import { localizeLanguageName, localizeMapCountry, capitalize, withKoreanParticle, formatHeroTitle } from "@/lib/i18n-helpers";
 import { type Tutor, type TutorLanguageProficiency, type MarketingClip, fetchTutor, fetchMarketingClips } from "@/lib/api";
 import { isJoinForFreeContext, isCandidtutorsHost } from "@/lib/canonical-hosts";
 import { isLocale, routing, type Locale } from "@/i18n/routing";
 import { getDistinctId, getLocalePageFlags, previewArm } from "@/lib/posthog-server";
-import { TUTOR_SECTIONS_ARMS, TUTOR_SECTIONS_FLAG_KEY } from "@/lib/posthog-config";
+import { TUTOR_SECTIONS_ARMS, TUTOR_SECTIONS_FLAG_KEY, TUTOR_TITLE_ARMS, TUTOR_TITLE_FLAG_KEY } from "@/lib/posthog-config";
 
 function formatLanguages(languages: TutorLanguageProficiency[]): string {
   return languages
@@ -265,12 +266,15 @@ export default async function TutorPage({ params, searchParams }: Props) {
     );
   }
 
-  // tutor-page-sections (plan tutor-page-landing-sections-ab-2026-11-20): joincandid.co pages of Korean tutors only —
-  // the sections are all-Korean content. Custom-domain pages (and candidtutors.co, above) stay out: no arm, no exposure.
-  // The arm comes from the layout's cached read; ?sections=control|sections forces one on local + previews.
-  const sectionsArm = !join_for_free && tutor.teaching_language === "korean"
-    ? previewArm(sp.sections, TUTOR_SECTIONS_ARMS) ?? (await getLocalePageFlags(distinctId)).tutorSections
-    : undefined;
+  // tutor-page-sections (plan tutor-page-landing-sections-ab-2026-11-20) + tutor-page-hero-title (plan
+  // tutor-page-hero-title-ab-2026-12-02): joincandid.co pages of Korean tutors only — the sections are all-Korean content
+  // and home's title says Korean. Custom-domain pages (and candidtutors.co, above) stay out: no arm, no exposure.
+  // The arms come from the layout's cached read; ?sections= / ?title= force one on local + previews.
+  const tutorTestFlags = !join_for_free && tutor.teaching_language === "korean" ? await getLocalePageFlags(distinctId) : null;
+  const sectionsArm = tutorTestFlags ? previewArm(sp.sections, TUTOR_SECTIONS_ARMS) ?? tutorTestFlags.tutorSections : undefined;
+  const titleArm = tutorTestFlags ? previewArm(sp.title, TUTOR_TITLE_ARMS) ?? tutorTestFlags.tutorTitle : undefined;
+  // real_life arm: home's hero title ("Learn real-life Korean"), wide layout only.
+  const tHome = titleArm === "real_life" ? await getTranslations("home") : null;
 
   // joincandid.co / custom_domain full page. The clips row pulls from EVERY active tutor
   // teaching this language (not just this one) and alternates one-by-one, current first.
@@ -324,12 +328,32 @@ export default async function TutorPage({ params, searchParams }: Props) {
         <div className="mx-auto w-full max-w-6xl flex flex-col lg:flex-row lg:items-center lg:justify-center lg:gap-32">
           {/* Text column */}
           <div className="lg:max-w-xl">
-            <h1
-              className="hero-heading font-medium leading-[1.05] whitespace-pre-line text-[clamp(1.95rem,9vw,2.8rem)] lg:text-[3.15rem] mb-4 md:mb-5 animate-fade-in-up"
-              style={{ color: "#FFFFFF" }}
-            >
-              {heroTitle}
-            </h1>
+            {tHome ? (
+              // tutor-page-hero-title = real_life: below lg (phones, tablets) today's title; lg+ (the side-by-side hero)
+              // home's "Learn real-life Korean", "real-life" in Lobster like SimpleLanding. Both are in the HTML, so
+              // nothing flips on resize.
+              <>
+                <h1
+                  className="hero-heading font-medium leading-[1.05] whitespace-pre-line text-[clamp(1.95rem,9vw,2.8rem)] lg:text-[3.15rem] mb-4 md:mb-5 animate-fade-in-up lg:hidden"
+                  style={{ color: "#FFFFFF" }}
+                >
+                  {heroTitle}
+                </h1>
+                <h1
+                  className="hidden lg:block hero-heading font-medium leading-[1.05] whitespace-pre-line [text-wrap:balance] text-[clamp(1.95rem,9vw,2.8rem)] lg:text-[3.15rem] mb-4 md:mb-5 animate-fade-in-up"
+                  style={{ color: "#FFFFFF" }}
+                >
+                  {tHome.rich("hero_title", { cool: (chunks) => <span className={`pe-cool !font-normal ${lobster.className}`}>{chunks}</span> })}
+                </h1>
+              </>
+            ) : (
+              <h1
+                className="hero-heading font-medium leading-[1.05] whitespace-pre-line text-[clamp(1.95rem,9vw,2.8rem)] lg:text-[3.15rem] mb-4 md:mb-5 animate-fade-in-up"
+                style={{ color: "#FFFFFF" }}
+              >
+                {heroTitle}
+              </h1>
+            )}
             <p
               className="text-lg md:text-xl font-light leading-snug max-w-md animate-fade-in-up-delay-1"
               style={{ color: "rgba(255,255,255,0.8)" }}
@@ -433,6 +457,8 @@ export default async function TutorPage({ params, searchParams }: Props) {
              Their buttons keep this tutor's /download link, so installs stay theirs. ─── */}
       {sectionsArm === "sections" && <HowItWorksSections locale={locale} ctaHref={cta_href} />}
       <FlagExposure flag={TUTOR_SECTIONS_FLAG_KEY} variant={sectionsArm} />
+      {/* The title arm only shows at lg+, so only visitors that wide at load count. */}
+      <FlagExposure flag={TUTOR_TITLE_FLAG_KEY} variant={titleArm} minWidth={1024} />
 
       {/* ─── "Learn with {name} & other creators" — clips from every tutor of this
              language, alternating one-by-one (current tutor first). Min 3 to show. ─── */}
