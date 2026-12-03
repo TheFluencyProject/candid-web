@@ -41,7 +41,17 @@ const SHADES = ["#F7F7F6", "#E8E8E6", "#D9D9D7", "#CACAC8"];
 const STAR =
   '<svg class="ci-star" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" fill="#89FFB4" d="M10 0a10 10 0 1 1 0 20a10 10 0 1 1 0-20ZM10 4.2l1.75 3.55 3.9.57-2.83 2.76.67 3.9L10 13.14l-3.49 1.84.67-3.9L4.35 8.32l3.9-.57Z"/></svg>';
 
-const poster_url = (c: InputPhoneClip) => `https://image.mux.com/${c.mux_playback_id}/thumbnail.jpg?time=${c.start}&width=800`;
+// The peeked chip is tapped while it's being said: 0.3 s in, before the next chip starts.
+const tap_at = (c: InputPhoneClip) => {
+  const s0 = c.chips[c.peek[0]][1];
+  const next = c.chips[c.peek[0] + 1];
+  return Math.min(s0 + 0.3, next ? next[1] - 0.04 : c.end);
+};
+// Adam 12/03 (shorter attention spans): the video joins its line halfway to the tap, so the word is tapped
+// twice as soon. The chips still show the whole line.
+const play_from = (c: InputPhoneClip) => c.start + (tap_at(c) - c.start) / 2;
+
+const poster_url = (c: InputPhoneClip) => `https://image.mux.com/${c.mux_playback_id}/thumbnail.jpg?time=${play_from(c)}&width=800`;
 
 type Props = {
   tag: string;
@@ -104,7 +114,7 @@ export default function InputPhone({ tag, title, subtitle, seeMore, clips, seed,
       import("hls.js").then(({ default: HlsCtor }) => {
         if (!wanted[i] || hls[i] || v.getAttribute("src")) return;
         if (HlsCtor.isSupported()) {
-          const h = new HlsCtor({ startPosition: c.start, maxBufferLength: 8 });
+          const h = new HlsCtor({ startPosition: play_from(c), maxBufferLength: 8 });
           h.loadSource(src);
           h.attachMedia(v);
           hls[i] = h;
@@ -125,7 +135,7 @@ export default function InputPhone({ tag, title, subtitle, seeMore, clips, seed,
     };
     const park = (i: number) => {
       try {
-        vids[i].currentTime = clips[i].start;
+        vids[i].currentTime = play_from(clips[i]);
       } catch {
         /* not seekable yet */
       }
@@ -136,6 +146,7 @@ export default function InputPhone({ tag, title, subtitle, seeMore, clips, seed,
     let clip = clips[0];
     let vid = vids[0];
     let chips: HTMLSpanElement[] = [];
+    let from = 0;
     let tapV = 0;
     const rel = (r: DOMRect, p: DOMRect) => ({ l: r.left - p.left, t: r.top - p.top, w: r.width });
     const measure = () => {
@@ -211,10 +222,8 @@ export default function InputPhone({ tag, title, subtitle, seeMore, clips, seed,
       bg.textContent = clip.bubble[1];
       pw.textContent = clip.peek[1];
       pg.textContent = clip.peek[2];
-      // The peeked chip is tapped while it's being said: 0.3 s in, before the next chip starts.
-      const s0 = clip.chips[clip.peek[0]][1];
-      const next = clip.chips[clip.peek[0] + 1];
-      tapV = Math.min(s0 + 0.3, next ? next[1] - 0.04 : clip.end);
+      from = play_from(clip);
+      tapV = tap_at(clip);
       peek.classList.remove("ci-show", "ci-saved");
       measure();
     };
@@ -367,7 +376,7 @@ export default function InputPhone({ tag, title, subtitle, seeMore, clips, seed,
       const now = performance.now();
       lastFrame = now;
       let s = (now - phaseAt) / 1000;
-      let v = clip.start;
+      let v = from;
       if (phase === "intro" && s >= INTRO_S) {
         phase = "play";
         phaseAt += INTRO_S * 1000;
@@ -378,17 +387,17 @@ export default function InputPhone({ tag, title, subtitle, seeMore, clips, seed,
         // The video's own clock once its picture is really moving (so the chips match the lips). While it
         // buffers nothing is lit; only if it never plays (or posters only) does a wall clock take over.
         const hold = use_video ? HOLD_S : 0;
-        if (use_video && !videoStarted && !wallClock && !vid.paused && vid.currentTime > clip.start + 0.02) videoStarted = true;
+        if (use_video && !videoStarted && !wallClock && !vid.paused && vid.currentTime > from + 0.02) videoStarted = true;
         // Once the wall clock has taken over, it keeps the line: a stream that starts late would light the
         // chips from the top again. Its frame holds still instead.
         if (!videoStarted && !wallClock && s > hold) {
           wallClock = true;
           vid.pause();
         }
-        v = videoStarted ? vid.currentTime : clip.start - 0.01 + Math.max(0, s - hold);
+        v = videoStarted ? vid.currentTime : from - 0.01 + Math.max(0, s - hold);
         if (v >= tapV) {
           // Start the peek clock where the line crossed the tap.
-          const cross = videoStarted ? s : hold + (tapV - clip.start + 0.01);
+          const cross = videoStarted ? s : hold + (tapV - from + 0.01);
           phase = "peek";
           phaseAt += Math.min(s, cross) * 1000;
           s = (now - phaseAt) / 1000;
