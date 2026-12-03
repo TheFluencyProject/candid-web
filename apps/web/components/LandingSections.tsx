@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import TutorRoster from "@/components/TutorRoster";
-import LessonLadder from "@/components/LessonLadder";
+// import LessonLadder from "@/components/LessonLadder"; // lessons ladder hidden for now (below)
 import LessonPath, { type PathLesson } from "@/components/LessonPath";
 // import GardenGrow from "@/components/GardenGrow"; // garden section hidden for now (below)
 import PageEnding from "@/components/PageEnding";
@@ -178,14 +178,16 @@ export default async function LandingSections({ locale, clips, ctaHref }: Props)
 
   return (
     <>
-      {/* Section order (Adam 11/17): content → steps → listening → speaking → students → creators → garden → stickers.
+      {/* Section order (Adam 12/03): creators → steps → listening → speaking → students → garden → stickers.
           The listening (comprehensible input) section sits between the path and ShadowDeck. */}
-      <LessonLadder locale={locale} tutors={korean_tutors} ctaHref={ctaHref} />
+      <TutorRoster title={t("roster_title")} subtitle={t("roster_subtitle")} tutors={korean_tutors} />
+      {/* Lessons ladder ("High-quality content for Korean learners") hidden for now (Adam 12/03): its heading never
+          landed. To restore, uncomment this and its import (LessonLadder.tsx and its lessons_* copy are kept).
+      <LessonLadder locale={locale} tutors={korean_tutors} ctaHref={ctaHref} /> */}
       {path_lessons.length > 0 && <LessonPath title={t("path_title")} subtitle={t("path_subtitle")} ctaLabel={t("cta_learn")} ctaHref={ctaHref} tracking={tracking} lessons={path_lessons} />}
       <InputPhone ctaLabel={t("cta_learn")} ctaHref={ctaHref} tracking={tracking} tag={t("input_tag")} title={t("input_title")} subtitle={t("input_subtitle")} seeMore={t("input_see_more")} clips={input_clips} seed={[DECK_SEED[0], text_in(DECK_SEED[1], locale)]} />
       <ShadowDeck ctaLabel={t("cta_learn")} ctaHref={ctaHref} tracking={tracking} tag={t("shadow_tag")} title={t("shadow_title")} subtitle={t("shadow_subtitle")} clips={shadow_clips} />
       <ReviewCards />
-      <TutorRoster title={t("roster_title")} subtitle={t("roster_subtitle")} tutors={korean_tutors} />
       {/* Garden section hidden for now (Adam 11/19): it's confusing, and 2 of 2 viewers so far stopped halfway
           through it and scrolled back up. To restore, uncomment this and its import (GardenGrow.tsx + its CSS are kept).
       <GardenGrow title={t("garden_title")} units={Array.from({ length: 30 }, (_, i) => t("garden_unit", { count: i + 1 }))} /> */}
