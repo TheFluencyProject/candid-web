@@ -472,6 +472,9 @@ html {
 .ci-card.ci-back .ci-k, .ci-card.ci-back .ci-g { opacity: 0; }
 .ci-morph { position: absolute; z-index: 20; overflow: hidden; background: #F7F7F6; box-shadow: 0 10px 22px rgba(0,0,0,.45); }
 .ci-morph .ci-card { box-shadow: none; background: transparent; transition: none; opacity: 0; }
+/* the home hero's phone (CiPhone hero): its wrapper sets the width; clips crossfade over PhoneClipHero's 700 ms */
+.ci-phone.ci-hero { width: 100%; }
+.ci-hero .ci-vid, .ci-hero .ci-ghost, .ci-hero .ci-line, .ci-hero .ci-title { transition-duration: .7s; }
 @media (max-width: 859px) {
   .ci-grid { grid-template-columns: 1fr; justify-items: center; gap: 44px; padding: 56px 16px 64px; text-align: center; }
   .ci-copy h2 { font-size: 34px; }

@@ -18,7 +18,7 @@ const PLAYBACK_RATE = 0.8;
 // The crossfade between clips (Adam 11/17): it starts only once the current clip's line is done, and both
 // keep moving through it: the outgoing clip plays on past its end (caption fully lit) as it fades out, and
 // the next one plays from the moment it starts fading in. No hold, no still frames, no early cut.
-const FADE_MS = 700;
+export const FADE_MS = 700;
 
 // /iphone-frame.png is 1000x2034 with a transparent screen cut out at (101,84)-(1896,3973),
 // corner radius 250, on its 2000x4068 source. These place the live screen under that hole.
