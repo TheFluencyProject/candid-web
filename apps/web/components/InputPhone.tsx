@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type Hls from "hls.js";
 import { isRestrictedInAppBrowser } from "@/lib/platform";
-import { ACCENT, SCREEN_STYLE, StatusIcons, spaced_title } from "@/components/PhoneClipHero";
+import { ACCENT, FADE_MS, SCREEN_STYLE, StatusIcons, spaced_title } from "@/components/PhoneClipHero";
 import DownloadCta from "@/components/DownloadCta";
 
 // Home "Learn Korean through / Comprehensible Input" (mockup tmp/tutor-roster-mockups/section-ci.html,
@@ -13,6 +13,8 @@ import DownloadCta from "@/components/DownloadCta";
 // opens, its bookmark fills, the peek morphs into the new front card of the white word deck over the
 // phone's right edge, and the whole screen crossfades into the next clip. Geometry lives in globals.css
 // (.ci-*), in iOS points (--pt = 1/393 of the screen's width).
+// `CiPhone hero` is the home hero's phone (Adam 12/03, plan plans/landing-hero-ci-phone-2026-12-03.md): the same
+// screen with no tap, peek or deck. Each line plays start to end, then PhoneClipHero's crossfade.
 
 export type InputPhoneClip = {
   title: string;
@@ -50,8 +52,18 @@ const tap_at = (c: InputPhoneClip) => {
 // Adam 12/03 (shorter attention spans): the video joins its line halfway to the tap, so the word is tapped
 // twice as soon. The chips still show the whole line.
 const play_from = (c: InputPhoneClip) => c.start + (tap_at(c) - c.start) / 2;
+// The hero has no tap: it plays the whole line.
+const line_from = (c: InputPhoneClip, hero: boolean) => (hero ? c.start : play_from(c));
 
-const poster_url = (c: InputPhoneClip) => `https://image.mux.com/${c.mux_playback_id}/thumbnail.jpg?time=${play_from(c)}&width=800`;
+const poster_url = (c: InputPhoneClip, hero: boolean) => `https://image.mux.com/${c.mux_playback_id}/thumbnail.jpg?time=${line_from(c, hero)}&width=800`;
+
+type PhoneProps = {
+  clips: InputPhoneClip[];
+  label: string; // the phone's aria-label
+  hero?: boolean;
+  seed?: [string, string]; // the deck's front card before anything is saved (not in the hero)
+  seeMore?: string; // the peek's link (not in the hero)
+};
 
 type Props = {
   tag: string;
@@ -65,8 +77,8 @@ type Props = {
   tracking: string;
 };
 
-export default function InputPhone({ tag, title, subtitle, seeMore, clips, seed, ctaLabel, ctaHref, tracking }: Props) {
-  const sectionRef = useRef<HTMLElement>(null);
+export function CiPhone({ clips, label, hero = false, seed, seeMore }: PhoneProps) {
+  const phoneRef = useRef<HTMLDivElement>(null);
   const screenRef = useRef<HTMLDivElement>(null);
   const popRef = useRef<HTMLDivElement>(null);
   // Restricted in-app webviews force-fullscreen any playing <video>; there, only posters show.
@@ -74,7 +86,8 @@ export default function InputPhone({ tag, title, subtitle, seeMore, clips, seed,
   useEffect(() => setPosterOnly(isRestrictedInAppBrowser()), []);
 
   useEffect(() => {
-    const section = sectionRef.current;
+    const phone = phoneRef.current;
+    const section = phone?.closest("section") ?? phone;
     const screen = screenRef.current;
     const pop = popRef.current;
     if (!section || !screen || !pop || clips.length === 0) return;
@@ -89,6 +102,7 @@ export default function InputPhone({ tag, title, subtitle, seeMore, clips, seed,
     const cap = q<HTMLDivElement>(screen, ".ci-cap");
     const tr = q<HTMLDivElement>(screen, ".ci-tr");
     const ghostsScreen = q<HTMLDivElement>(screen, ".ci-ghosts");
+    // Not rendered in the hero: every use below sits behind `!hero`.
     const deckEl = q<HTMLDivElement>(pop, ".ci-deck");
     const tutor = q<HTMLDivElement>(pop, ".ci-tutor");
     const av = q<HTMLImageElement>(pop, ".ci-av");
@@ -100,6 +114,7 @@ export default function InputPhone({ tag, title, subtitle, seeMore, clips, seed,
     const ghostsPop = q<HTMLDivElement>(pop, ".ci-ghosts");
     const use_video = !posterOnly;
     const n = clips.length;
+    const swap_ms = hero ? FADE_MS : DUR_MS;
 
     // At most two streams: the clip on screen and the next one, parked on its line's start.
     const hls: (Hls | null)[] = clips.map(() => null);
@@ -114,7 +129,7 @@ export default function InputPhone({ tag, title, subtitle, seeMore, clips, seed,
       import("hls.js").then(({ default: HlsCtor }) => {
         if (!wanted[i] || hls[i] || v.getAttribute("src")) return;
         if (HlsCtor.isSupported()) {
-          const h = new HlsCtor({ startPosition: play_from(c), maxBufferLength: 8 });
+          const h = new HlsCtor({ startPosition: line_from(c, hero), maxBufferLength: 8 });
           h.loadSource(src);
           h.attachMedia(v);
           hls[i] = h;
@@ -135,7 +150,7 @@ export default function InputPhone({ tag, title, subtitle, seeMore, clips, seed,
     };
     const park = (i: number) => {
       try {
-        vids[i].currentTime = play_from(clips[i]);
+        vids[i].currentTime = line_from(clips[i], hero);
       } catch {
         /* not seekable yet */
       }
@@ -154,11 +169,12 @@ export default function InputPhone({ tag, title, subtitle, seeMore, clips, seed,
       const p = pop.getBoundingClientRect();
       const pt = p.width / 393;
       const c = rel(cap.getBoundingClientRect(), p);
-      const word = rel(chips[clip.peek[0]].getBoundingClientRect(), p);
-      const x = word.l + word.w / 2;
       // Bubble: avatar 23pt in, its bottom 17pt above the chips' top.
       tutor.style.left = `${23 * pt}px`;
       tutor.style.bottom = `${p.height - c.t + 17 * pt}px`;
+      if (hero) return;
+      const word = rel(chips[clip.peek[0]].getBoundingClientRect(), p);
+      const x = word.l + word.w / 2;
       // Peek: tail over the chip, kept on screen like the app; it grows from the tail.
       const width = 252 * pt;
       const left = Math.max(10 * pt, Math.min(x - 40 * pt, p.width - 10 * pt - width));
@@ -182,7 +198,7 @@ export default function InputPhone({ tag, title, subtitle, seeMore, clips, seed,
         setTimeout(() => {
           prev.classList.remove("ci-on");
           prev.pause();
-        }, DUR_MS + 60);
+        }, swap_ms + 60);
       } else {
         vids.forEach((v, k) => {
           v.classList.toggle("ci-on", k === i);
@@ -196,7 +212,7 @@ export default function InputPhone({ tag, title, subtitle, seeMore, clips, seed,
       const ni = (i + 1) % n;
       attach(ni);
       park(ni);
-      later(() => clips.forEach((_, k) => k !== idx && k !== (idx + 1) % n && detach(k)), DUR_MS + 200);
+      later(() => clips.forEach((_, k) => k !== idx && k !== (idx + 1) % n && detach(k)), swap_ms + 200);
 
       titleEl.textContent = spaced_title(clip.title);
       barsEl.replaceChildren(
@@ -220,11 +236,13 @@ export default function InputPhone({ tag, title, subtitle, seeMore, clips, seed,
       av.src = clip.avatar;
       bw.textContent = clip.bubble[0];
       bg.textContent = clip.bubble[1];
-      pw.textContent = clip.peek[1];
-      pg.textContent = clip.peek[2];
-      from = play_from(clip);
-      tapV = tap_at(clip);
-      peek.classList.remove("ci-show", "ci-saved");
+      from = line_from(clip, hero);
+      if (!hero) {
+        pw.textContent = clip.peek[1];
+        pg.textContent = clip.peek[2];
+        tapV = tap_at(clip);
+        peek.classList.remove("ci-show", "ci-saved");
+      }
       measure();
     };
 
@@ -285,13 +303,15 @@ export default function InputPhone({ tag, title, subtitle, seeMore, clips, seed,
         m.remove();
       }, DUR_MS + 30);
     };
-    deckEl.replaceChildren();
-    push("", "");
-    push("", "");
-    push(seed[0], seed[1]);
+    if (!hero && seed) {
+      deckEl.replaceChildren();
+      push("", "");
+      push("", "");
+      push(seed[0], seed[1]);
+    }
 
     // One loop: "intro" (black, first clip only) → "play" (the video's clock drives the chips) →
-    // "peek" (wall clock) → the next clip.
+    // "peek" (wall clock) → the next clip. The hero has no "peek": the line's end hands off to the next clip.
     type Phase = "intro" | "play" | "peek";
     let phase: Phase = "intro";
     let phaseAt = 0;
@@ -349,11 +369,12 @@ export default function InputPhone({ tag, title, subtitle, seeMore, clips, seed,
       gS.className = "ci-ghost";
       gS.append(ghostOf(dim), ghostOf(titleRow), ghostOf(lineEl));
       ghostsScreen.appendChild(gS);
+      // The hero's key-term bubble is still up when its line ends, so it fades out with the rest.
       const gP = document.createElement("div");
       gP.className = "ci-ghost";
-      gP.append(ghostOf(peek));
+      gP.append(ghostOf(hero ? tutor : peek));
       ghostsPop.appendChild(gP);
-      const fresh = [dim, peek, tutor, titleRow, lineEl];
+      const fresh = hero ? [dim, tutor, titleRow, lineEl] : [dim, peek, tutor, titleRow, lineEl];
       fresh.forEach((e) => e.classList.add("ci-fresh"));
       load((idx + 1) % n, true);
       dim.style.opacity = "0";
@@ -368,7 +389,7 @@ export default function InputPhone({ tag, title, subtitle, seeMore, clips, seed,
       later(() => {
         gS.remove();
         gP.remove();
-      }, DUR_MS + 100);
+      }, swap_ms + 100);
     };
 
     const frame = () => {
@@ -395,7 +416,13 @@ export default function InputPhone({ tag, title, subtitle, seeMore, clips, seed,
           vid.pause();
         }
         v = videoStarted ? vid.currentTime : from - 0.01 + Math.max(0, s - hold);
-        if (v >= tapV) {
+        if (hero) {
+          // Line done: the next clip fades in over this one, which plays on under the fade (PhoneClipHero's).
+          if (v >= clip.end) {
+            begin();
+            return;
+          }
+        } else if (v >= tapV) {
           // Start the peek clock where the line crossed the tap.
           const cross = videoStarted ? s : hold + (tapV - from + 0.01);
           phase = "peek";
@@ -415,9 +442,10 @@ export default function InputPhone({ tag, title, subtitle, seeMore, clips, seed,
       // The chip being said = the last chip that has started (gaps keep the previous one lit, as in the app).
       const lit = phase === "intro" ? -1 : clip.chips.reduce((k, [, cs], i) => (v >= cs ? i : k), -1);
       chips.forEach((el, i) => el.classList.toggle("ci-lit", i === lit));
-      const peekUp = phase === "peek";
       // The key-term bubble is up for the whole line; the app hides it under a peek.
       tutor.classList.toggle("ci-show", phase === "play" && s > 0.25);
+      if (hero) return;
+      const peekUp = phase === "peek";
       dim.style.opacity = peekUp ? "0.35" : "0";
       peek.classList.toggle("ci-show", peekUp);
       peek.classList.toggle("ci-saved", peekUp && s >= SAVE_AT);
@@ -453,6 +481,8 @@ export default function InputPhone({ tag, title, subtitle, seeMore, clips, seed,
       vids.forEach((v) => v.pause());
     };
 
+    // The hero is on the first screen: poster up and parked at once, so it never opens on the black rewind.
+    if (hero) prep();
     // Plays while any of the section is on screen (from its first edge); paused off screen.
     const io = new IntersectionObserver(([entry]) => (entry.isIntersecting ? start() : stop()), { threshold: 0 });
     io.observe(section);
@@ -480,12 +510,84 @@ export default function InputPhone({ tag, title, subtitle, seeMore, clips, seed,
       ghostsPop.replaceChildren();
       pop.querySelectorAll(".ci-morph").forEach((m) => m.remove());
     };
-  }, [clips, seed, posterOnly]);
+  }, [clips, seed, posterOnly, hero]);
 
   if (clips.length === 0) return null;
 
   return (
-    <section ref={sectionRef} className="ci-sec">
+    <div ref={phoneRef} className={hero ? "ci-phone ci-hero" : "ci-phone"} role="img" aria-label={label}>
+      <div ref={screenRef} className="ci-screen" style={SCREEN_STYLE}>
+        <div className="ci-vids">
+          {clips.map((c, k) => (
+            // The hero's first poster shows before hydration (it's the page's first screen).
+            <video key={c.mux_playback_id} className={hero && k === 0 ? "ci-vid ci-on ci-top" : "ci-vid"} muted playsInline preload="none" poster={poster_url(c, hero)} />
+          ))}
+        </div>
+        <div className="ci-scrim-top" />
+        <div className="ci-scrim-cap" />
+        <div className="ci-dim" />
+        <div className="ci-status">
+          <span>9:41</span>
+          <StatusIcons />
+        </div>
+        <div className="ci-title">
+          <div className="ci-row">
+            <span className="ci-name" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/switch.2.svg" alt="" className="ci-switch" />
+          </div>
+          <div className="ci-bars" />
+        </div>
+        <div className="ci-line">
+          <div className="ci-cap" />
+          <div className="ci-tr" />
+        </div>
+        <div className="ci-ghosts" />
+        <div className="ci-home" />
+        <div className="ci-black" style={hero ? { opacity: 0 } : undefined} />
+      </div>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/iphone-frame.png" alt="" draggable={false} className="ci-frame" />
+      <div ref={popRef} className="ci-pop">
+        {!hero && <div className="ci-deck" />}
+        <div className="ci-tutor">
+          <div className="ci-bub">
+            <div>
+              <b className="ci-bw" />
+              <span className="ci-bg" />
+            </div>
+          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="ci-av" src={clips[0].avatar} alt="" />
+        </div>
+        {!hero && (
+          <div className="ci-peek">
+            <div className="ci-prow">
+              <span className="ci-pw" />
+              <span className="ci-pg" />
+              <span className="ci-bm">
+                <svg className="ci-bm-empty" viewBox="0 0 15 18" aria-hidden>
+                  <path d="M2 1.8h11v14.4l-5.5-3.8L2 16.2Z" fill="none" stroke="rgba(0,0,0,.55)" strokeWidth="1.6" strokeLinejoin="round" />
+                </svg>
+                <svg className="ci-bm-fill" viewBox="0 0 15 18" aria-hidden>
+                  <path d="M2 1.8h11v14.4l-5.5-3.8L2 16.2Z" fill="#22A05A" stroke="#22A05A" strokeWidth="1.6" strokeLinejoin="round" />
+                </svg>
+              </span>
+            </div>
+            <div className="ci-more">{seeMore}</div>
+          </div>
+        )}
+        <div className="ci-ghosts" />
+      </div>
+    </div>
+  );
+}
+
+export default function InputPhone({ tag, title, subtitle, seeMore, clips, seed, ctaLabel, ctaHref, tracking }: Props) {
+  if (clips.length === 0) return null;
+
+  return (
+    <section className="ci-sec">
       <div className="ci-grid">
         <div className="ci-copy">
           {/* Adam 11/17: the term becomes a tag like Shadowing's; the title says what you get */}
@@ -502,68 +604,7 @@ export default function InputPhone({ tag, title, subtitle, seeMore, clips, seed,
           <DownloadCta label={ctaLabel} tracking={tracking} className="mt-6" href={ctaHref} />
         </div>
         <div className="ci-right">
-          <div className="ci-phone" role="img" aria-label={`${tag}: ${title}. ${subtitle}`}>
-            <div ref={screenRef} className="ci-screen" style={SCREEN_STYLE}>
-              <div className="ci-vids">
-                {clips.map((c) => (
-                  <video key={c.mux_playback_id} className="ci-vid" muted playsInline preload="none" poster={poster_url(c)} />
-                ))}
-              </div>
-              <div className="ci-scrim-top" />
-              <div className="ci-scrim-cap" />
-              <div className="ci-dim" />
-              <div className="ci-status">
-                <span>9:41</span>
-                <StatusIcons />
-              </div>
-              <div className="ci-title">
-                <div className="ci-row">
-                  <span className="ci-name" />
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/switch.2.svg" alt="" className="ci-switch" />
-                </div>
-                <div className="ci-bars" />
-              </div>
-              <div className="ci-line">
-                <div className="ci-cap" />
-                <div className="ci-tr" />
-              </div>
-              <div className="ci-ghosts" />
-              <div className="ci-home" />
-              <div className="ci-black" />
-            </div>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/iphone-frame.png" alt="" draggable={false} className="ci-frame" />
-            <div ref={popRef} className="ci-pop">
-              <div className="ci-deck" />
-              <div className="ci-tutor">
-                <div className="ci-bub">
-                  <div>
-                    <b className="ci-bw" />
-                    <span className="ci-bg" />
-                  </div>
-                </div>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img className="ci-av" src={clips[0].avatar} alt="" />
-              </div>
-              <div className="ci-peek">
-                <div className="ci-prow">
-                  <span className="ci-pw" />
-                  <span className="ci-pg" />
-                  <span className="ci-bm">
-                    <svg className="ci-bm-empty" viewBox="0 0 15 18" aria-hidden>
-                      <path d="M2 1.8h11v14.4l-5.5-3.8L2 16.2Z" fill="none" stroke="rgba(0,0,0,.55)" strokeWidth="1.6" strokeLinejoin="round" />
-                    </svg>
-                    <svg className="ci-bm-fill" viewBox="0 0 15 18" aria-hidden>
-                      <path d="M2 1.8h11v14.4l-5.5-3.8L2 16.2Z" fill="#22A05A" stroke="#22A05A" strokeWidth="1.6" strokeLinejoin="round" />
-                    </svg>
-                  </span>
-                </div>
-                <div className="ci-more">{seeMore}</div>
-              </div>
-              <div className="ci-ghosts" />
-            </div>
-          </div>
+          <CiPhone clips={clips} label={`${tag}: ${title}. ${subtitle}`} seed={seed} seeMore={seeMore} />
         </div>
       </div>
     </section>

@@ -119,6 +119,29 @@ export async function loadLandingClips(locale: string): Promise<MarketingClip[]>
   }
 }
 
+// The comprehensible-input section's four lines, in the page's language (home's hero phone plays them too).
+// Titles are fetched live (cached a week, like the path's); a failed fetch keeps the English title.
+export async function loadInputClips(locale: string): Promise<InputPhoneClip[]> {
+  return Promise.all(
+    INPUT_CLIPS.map(async (c) => {
+      const meta = await fetchLessonMeta(c.lesson_id, locale).catch(() => null);
+      return {
+        title: meta?.localized_title.replace(/\s*\n\s*/g, " ") || c.title,
+        mux_playback_id: c.mux_playback_id,
+        start: c.start,
+        end: c.end,
+        avatar: c.avatar,
+        bars: c.bars,
+        chips: c.chips,
+        star: c.star,
+        bubble: [c.bubble[0], text_in(c.bubble[1], locale)],
+        peek: [c.peek[0], c.peek[1], text_in(c.peek[2], locale)],
+        translation: text_in(c.translation, locale),
+      };
+    })
+  );
+}
+
 // clips: pass the ones the page already loaded (home's hero shows them too), else they're loaded here.
 // ctaHref: where the sections' download buttons go (default /download).
 type Props = { locale: string; clips?: MarketingClip[]; ctaHref?: string };
@@ -155,26 +178,7 @@ export default async function LandingSections({ locale, clips, ctaHref }: Props)
     .filter((c) => (c.word_level_captions?.length ?? 0) > 0 && c.text.replace(/\s/g, "").length <= SHADOW_MAX_CHARS)
     .slice(0, 5);
 
-  // The comprehensible-input section's four lines, in the page's language. Titles are fetched live (cached
-  // a week, like the path's); a failed fetch keeps the English title.
-  const input_clips: InputPhoneClip[] = await Promise.all(
-    INPUT_CLIPS.map(async (c) => {
-      const meta = await fetchLessonMeta(c.lesson_id, locale).catch(() => null);
-      return {
-        title: meta?.localized_title.replace(/\s*\n\s*/g, " ") || c.title,
-        mux_playback_id: c.mux_playback_id,
-        start: c.start,
-        end: c.end,
-        avatar: c.avatar,
-        bars: c.bars,
-        chips: c.chips,
-        star: c.star,
-        bubble: [c.bubble[0], text_in(c.bubble[1], locale)],
-        peek: [c.peek[0], c.peek[1], text_in(c.peek[2], locale)],
-        translation: text_in(c.translation, locale),
-      };
-    })
-  );
+  const input_clips = await loadInputClips(locale);
 
   return (
     <>

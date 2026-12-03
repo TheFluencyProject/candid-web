@@ -2,9 +2,11 @@ import { getTranslations } from "next-intl/server";
 // import { Link } from "@/i18n/routing"; // only used by the hidden teach CTA below
 import SiteFooter from "@/components/SiteFooter";
 import ScreenshotMarquee from "@/components/ScreenshotMarquee";
-import PhoneClipHero from "@/components/PhoneClipHero";
+// Old hero phone (the shadowing screen), kept for a switch back: uncomment this and its JSX below.
+// import PhoneClipHero from "@/components/PhoneClipHero";
+import { CiPhone } from "@/components/InputPhone";
 import { lobster } from "@/lib/lobster";
-import LandingSections, { loadLandingClips, shuffle } from "@/components/LandingSections";
+import LandingSections, { loadInputClips, loadLandingClips, shuffle } from "@/components/LandingSections";
 import ScrollNav from "@/components/ScrollNav";
 import { type Tutor, fetchTutor } from "@/lib/api";
 
@@ -54,9 +56,13 @@ export default async function SimpleLanding({ locale }: Props) {
     )
   );
 
-  // Live hero clips, shared with the sections below. None (a throw, or nothing starred) falls back
-  // to the static screenshot marquee — the hero is never blank.
+  // Live starred clips, for the sections below (and the old hero phone).
   const clips = await loadLandingClips(locale);
+  // The hero phone (Adam 12/03, plan plans/landing-hero-ci-phone-2026-12-03.md): the comprehensible-input
+  // section's lines, starting on its third so the two phones open on different lines.
+  const input_clips = await loadInputClips(locale);
+  // None left → the static screenshot marquee: the hero is never blank.
+  const hero_clips = [...input_clips.slice(2), ...input_clips.slice(0, 2)];
 
   return (
     <main className="text-white" style={{ backgroundColor: "#18181C" }}>
@@ -94,9 +100,10 @@ export default async function SimpleLanding({ locale }: Props) {
             </div>
           </div>
 
-          {clips.length > 0 ? (
+          {hero_clips.length > 0 ? (
             <div className="w-[min(300px,78vw)] min-[860px]:w-[var(--home-phone)]">
-              <PhoneClipHero clips={clips} alt={`${t.raw("hero_title").replace(/<\/?cool>/g, "")} ${t("hero_subtitle")}`} />
+              <CiPhone hero clips={hero_clips} label={`${t.raw("hero_title").replace(/<\/?cool>/g, "")} ${t("hero_subtitle")}`} />
+              {/* Old hero phone: <PhoneClipHero clips={clips} alt={`${t.raw("hero_title").replace(/<\/?cool>/g, "")} ${t("hero_subtitle")}`} /> */}
             </div>
           ) : (
             <div className="w-full min-[860px]:w-[420px] overflow-hidden">
