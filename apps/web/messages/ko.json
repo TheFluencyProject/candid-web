@@ -35,7 +35,7 @@
     "progress_title": "한국어 실력이 자라는 걸 지켜보세요",
     "progress_subtitle": "배운 단어는 하나하나 세어서 저장되니까, 얼마나 늘었는지 한눈에 볼 수 있어요.",
     "progress_screen_title": "나의 한국어 성장",
-    "progress_count": "단어 {n}개",
+    "progress_count": "{n}개",
     "progress_learning": "학습 중",
     "progress_known": "아는 단어",
     "progress_saved": "저장됨",
