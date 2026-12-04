@@ -186,7 +186,7 @@ export default async function LandingSections({ locale, clips, ctaHref }: Props)
   const input_clips = await loadInputClips(locale);
 
   // The Progress phone's numbers, months and dates in the page's locale, formatted here so SSR and hydration agree.
-  // progress_count is a template ("{n} words", "단어 {n}개"): the number rolls up on its own between its two halves.
+  // progress_count is a template ("{n} words", "{n}개"): the number rolls up on its own between its two halves.
   const [count_before, count_after] = (t.raw("progress_count") as string).split("{n}");
   const utc = (iso: string) => new Date(`${iso}T12:00:00Z`);
   const month_fmt = new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" });
