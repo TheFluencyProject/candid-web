@@ -106,7 +106,7 @@ export default function ProgressPhone({ tag, title, subtitle, ctaLabel, ctaHref,
               <div className="pg-num">
                 {before.trim() && <span className="pg-unit pg-pre">{before.trim()}</span>}
                 <span className="pg-n">{odo}</span>
-                {after.trim() && <span className={`pg-unit${/^\s/.test(after) ? " pg-post" : ""}`}>{after.trim()}</span>}
+                {after.trim() && <span className={`pg-unit${/^\s/.test(after) ? " pg-post" : " pg-tight"}`}>{after.trim()}</span>}
               </div>
             </div>
             <div className="pg-leg" style={{ left: u(CH.l), top: u(198), ...fadeIn(0.3) }}>

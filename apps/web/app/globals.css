@@ -428,6 +428,8 @@ html {
 .pg-unit { font-size: calc(19 * var(--pt)); font-weight: 700; color: rgba(255,255,255,.88); white-space: nowrap; }
 .pg-pre { margin-right: calc(8 * var(--pt)); }
 .pg-post { margin-left: calc(8 * var(--pt)); }
+/* a unit with no space before it ("1,706개", "1,706語"): a hair of room, so it doesn't touch the big number's last digit */
+.pg-tight { margin-left: calc(3 * var(--pt)); }
 /* odometer: each digit's 0–9 strip rolls up to it */
 .pg-od { display: inline-block; height: 1em; overflow: hidden; }
 .pg-ods { display: block; }
