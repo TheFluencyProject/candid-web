@@ -15,6 +15,7 @@ import { usePhoneClock } from "@/lib/use-phone-clock";
 
 const LOOP = 27; // 3 words × 3 roots × 3 s
 const SEG = LOOP / 3, ROOT = SEG / 3;
+const START = 1.5; // the loop's first frame: word 1, root 1 lit, its three words in
 const SP = ease("cubic-bezier(.34,1.56,.64,1)");
 const EO = ease("cubic-bezier(.2,.8,.2,1)");
 const EI = ease("cubic-bezier(.6,0,.9,.4)");
@@ -38,9 +39,11 @@ const seg = (k: number): [number, number, number, number] => { const s = k * SEG
 
 export default function HanjaPhone({ tag, title, subtitle, ctaLabel, ctaHref, tracking, words }: Props) {
   const phoneRef = useRef<HTMLDivElement>(null);
-  usePhoneClock(phoneRef, { runClass: "hj-run", loop: true, still: 1.5 }); // reduced motion: the first word, its first root lit
+  // The loop starts 1.5 s in (the first word, its first root lit, its words listed), so the sheet isn't half empty
+  // while it waits to be scrolled to; reduced motion holds that same frame (currentTime 0 = loop time START).
+  usePhoneClock(phoneRef, { runClass: "hj-run", loop: true, still: 0 });
 
-  const tl = new Timeline("hj", LOOP, true);
+  const tl = new Timeline("hj", LOOP, true, START);
   // In over [a0, a1], hold, out over [b0, b1]; a0 < 0 wraps the fade-in to the loop's end (the first word).
   const win = (a0: number, a1: number, b0: number, b1: number, offIn = "opacity:0", offOut = offIn, ein = "", eout = "") => {
     const st: Stop[] = a0 >= 0 ? [[a0, offIn + ein], [a1, ON], [b0, ON + eout], [b1, offOut]] : [[0, ON], [b0, ON + eout], [b1, offOut], [LOOP + a0, offIn + ein], [LOOP + a1, ON]];

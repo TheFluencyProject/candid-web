@@ -21,7 +21,8 @@ export class Timeline {
 
   // loop: repeats every `dur` s (stops clamped into it). Otherwise plays once over `dur` s and holds its last
   // frame; stops at or after `dur` (the mockups' loop-reset stops) are dropped, as once.html's tl() did.
-  constructor(private prefix: string, private dur: number, private loop: boolean) {}
+  // start: a loop's first frame, in s (a negative delay), so a phone that hasn't started yet holds a full frame.
+  constructor(private prefix: string, private dur: number, private loop: boolean, private start = 0) {}
 
   tl(stops: Stop[], timing = "cubic-bezier(.4,0,.2,1)"): CSSProperties {
     const D = this.dur;
@@ -31,7 +32,7 @@ export class Timeline {
     if (s[s.length - 1][0] < D) s.push([D, s[s.length - 1][1]]);
     const name = `${this.prefix}-k${this.n++}`;
     this.frames.push(`@keyframes ${name}{${s.map(([t, p]) => `${((t / D) * 100).toFixed(3)}%{${pt(p)}}`).join("")}}`);
-    return { animation: `${name} ${D}s ${timing} ${this.loop ? "infinite" : "1 both"}` };
+    return { animation: `${name} ${D}s ${timing}${this.start ? ` -${this.start}s` : ""} ${this.loop ? "infinite" : "1 both"}` };
   }
 
   css(): string {
