@@ -7,6 +7,11 @@ import PageEnding from "@/components/PageEnding";
 import ShadowDeck from "@/components/ShadowDeck";
 import InputPhone, { type InputPhoneClip } from "@/components/InputPhone";
 import { INPUT_CLIPS, DECK_SEED, text_in } from "@/lib/input-clips";
+import ProgressPhone from "@/components/ProgressPhone";
+import FocusModePhone from "@/components/FocusModePhone";
+import HanjaPhone, { type HanjaSheetWord } from "@/components/HanjaPhone";
+import { MONTH_TICKS, SAVED, WORD_COUNT } from "@/lib/progress-curve";
+import { HANJA_WORDS } from "@/lib/hanja-words";
 import ReviewCards from "@/components/ReviewCards";
 import { type Tutor, type TutorCard, type MarketingClip, type LessonMeta, fetchTutor, fetchTutors, fetchMarketingClips, fetchLessonMeta } from "@/lib/api";
 import { cover_position_x } from "@/lib/clip-crop";
@@ -180,6 +185,21 @@ export default async function LandingSections({ locale, clips, ctaHref }: Props)
 
   const input_clips = await loadInputClips(locale);
 
+  // The Progress phone's numbers, months and dates in the page's locale, formatted here so SSR and hydration agree.
+  // progress_count is a template ("{n} words", "단어 {n}개"): the number rolls up on its own between its two halves.
+  const [count_before, count_after] = (t.raw("progress_count") as string).split("{n}");
+  const utc = (iso: string) => new Date(`${iso}T12:00:00Z`);
+  const month_fmt = new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" });
+  const day_fmt = new Intl.DateTimeFormat(locale, { month: "numeric", day: "numeric", timeZone: "UTC" });
+  const hanja_words: HanjaSheetWord[] = HANJA_WORDS.map((w) => ({
+    ko: w.ko,
+    emoji: w.emoji,
+    gloss: text_in(w.gloss, locale),
+    img: w.img,
+    pos: w.pos,
+    roots: w.roots.map((r) => ({ syl: r.syl, meaning: text_in(r.meaning, locale), title: t("hanja_words_with", { syllable: r.syl }), words: r.words.map(([l, g]): [string, string] => [l, text_in(g, locale)]) })),
+  }));
+
   return (
     <>
       {/* Section order (Adam 12/03): creators → steps → listening → speaking → students → garden → stickers.
@@ -191,6 +211,24 @@ export default async function LandingSections({ locale, clips, ctaHref }: Props)
       {path_lessons.length > 0 && <LessonPath title={t("path_title")} subtitle={t("path_subtitle")} ctaLabel={t("cta_learn")} ctaHref={ctaHref} tracking={tracking} lessons={path_lessons} />}
       <InputPhone ctaLabel={t("cta_learn")} ctaHref={ctaHref} tracking={tracking} tag={t("input_tag")} title={t("input_title")} subtitle={t("input_subtitle")} seeMore={t("input_see_more")} clips={input_clips} seed={[DECK_SEED[0], text_in(DECK_SEED[1], locale)]} />
       <ShadowDeck ctaLabel={t("cta_learn")} ctaHref={ctaHref} tracking={tracking} tag={t("shadow_tag")} title={t("shadow_title")} subtitle={t("shadow_subtitle")} clips={shadow_clips} />
+      {/* Adam 12/04: after Shadowing, "progress, focus mode, hanja" (plan landing-progress-focus-hanja-sections-2026-12-04) */}
+      <ProgressPhone
+        ctaLabel={t("cta_learn")}
+        ctaHref={ctaHref}
+        tracking={tracking}
+        tag={t("progress_tag")}
+        title={t("progress_title")}
+        subtitle={t("progress_subtitle")}
+        screenTitle={t("progress_screen_title")}
+        learning={t("progress_learning")}
+        known={t("progress_known")}
+        saved={t("progress_saved")}
+        count={[count_before ?? "", new Intl.NumberFormat(locale).format(WORD_COUNT), count_after ?? ""]}
+        months={MONTH_TICKS.map(([, m]) => month_fmt.format(utc(`2026-${String(m).padStart(2, "0")}-15`)))}
+        rows={SAVED.map((r) => ({ ko: r.ko, emoji: r.emoji, gloss: text_in(r.gloss, locale), date: day_fmt.format(utc(r.date)) }))}
+      />
+      <FocusModePhone ctaLabel={t("cta_learn")} ctaHref={ctaHref} tracking={tracking} tag={t("focus_tag")} title={t("focus_title")} subtitle={t("focus_subtitle")} />
+      <HanjaPhone ctaLabel={t("cta_learn")} ctaHref={ctaHref} tracking={tracking} tag={t("hanja_tag")} title={t("hanja_title")} subtitle={t("hanja_subtitle")} words={hanja_words} />
       <ReviewCards />
       {/* Garden section hidden for now (Adam 11/19): it's confusing, and 2 of 2 viewers so far stopped halfway
           through it and scrolled back up. To restore, uncomment this and its import (GardenGrow.tsx + its CSS are kept).
