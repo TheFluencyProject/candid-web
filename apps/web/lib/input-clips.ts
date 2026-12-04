@@ -8,7 +8,7 @@
 
 import type { Locale } from "@/i18n/routing";
 
-type Text = { en: string } & Partial<Record<Locale, string>>;
+export type Text = { en: string } & Partial<Record<Locale, string>>;
 
 export type InputClip = {
   lesson_id: string; // its localized title is fetched live; `title` is the fallback
