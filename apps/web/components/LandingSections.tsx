@@ -221,7 +221,7 @@ export default async function LandingSections({ locale, clips, ctaHref }: Props)
         screenTitle={t("progress_screen_title")}
         learning={t("progress_learning")}
         known={t("progress_known")}
-        saved={t("progress_saved")}
+        saved={t("progress_due_next")}
         count={[count_before ?? "", new Intl.NumberFormat(locale).format(WORD_COUNT), count_after ?? ""]}
         months={MONTH_TICKS.map(([, m]) => month_fmt.format(utc(`2026-${String(m).padStart(2, "0")}-15`)))}
         rows={SAVED.map((r) => ({ ko: r.ko, emoji: r.emoji, gloss: text_in(r.gloss, locale), date: day_fmt.format(utc(r.date)) }))}

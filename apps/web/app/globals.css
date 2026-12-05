@@ -392,14 +392,18 @@ html {
 /* Copy, grid and tag = ShadowDeck's (.sd-sec, .sd-copy, .sd-tag, .sd-sub). Phones alternate after Shadowing's (left):
    Progress right, Focus Mode left, Hanja right. Inside each phone, --pt = one iOS point of the 393pt screen, so every
    size and position is the mockup's (tmp/mesh-mockups: vocab-growth W1, focus-mode Y2, hanja W1). */
-.pg-sec, .hj-grid { grid-template-columns: 1fr var(--home-phone); }
+/* Hanja's phone + word sheet run 15% smaller than the other home phones (Adam 12/05: "this whole image on the right is too large … 10 or 20% smaller") */
+.hj-sec { --hj-phone: calc(var(--home-phone) * .85); }
+.pg-sec { grid-template-columns: 1fr var(--home-phone); }
+.hj-grid { grid-template-columns: 1fr var(--hj-phone); }
 .hj-sec { overflow-x: clip; } /* the word sheet sticks out past the phone */
 /* the sheet sticks out .13 × the phone past it: keep the page's 32px gutter past the sheet on 860–1220px screens too,
    where the grid has no side margin (it used to sit 11px from the screen edge there) */
-.hj-grid { padding-right: max(calc(var(--home-phone) * .14 + 8px), calc(var(--home-phone) * .14 + 32px - max(0px, (100vw - 1160px) / 2))); }
+.hj-grid { padding-right: max(calc(var(--hj-phone) * .14 + 8px), calc(var(--hj-phone) * .14 + 32px - max(0px, (100vw - 1160px) / 2))); }
 /* never break a Korean word mid-syllable ("뿌 / 리부터"); ja/zh opt back out in the :lang rule at the top */
 .pg-sec .sd-copy, .fm-sec .sd-copy, .hj-grid .sd-copy { word-break: keep-all; }
 .pg-phone-wrap, .fm-phone-wrap, .hj-phone-wrap { width: var(--home-phone); justify-self: center; }
+.hj-phone-wrap { width: var(--hj-phone); }
 .fm-phone-wrap { order: -1; }
 .pg-phone, .fm-phone, .hj-phone { position: relative; width: 100%; aspect-ratio: 1000 / 2034; user-select: none; text-align: left; }
 .pg-screen, .fm-screen, .hj-screen, .hj-pop { position: absolute; container-type: inline-size; color: #fff; font-weight: 400; line-height: normal; }

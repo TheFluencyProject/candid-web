@@ -15,11 +15,12 @@ export const WORD_COUNT = 1706;
 // Each month's first week: [point index, month (1-12)]. Labels are formatted in the page's locale.
 export const MONTH_TICKS: [number, number][] = [[0, 5], [3, 6], [8, 7], [12, 8], [17, 9], [21, 10], [25, 11]];
 
-// The "Saved" list: the mockup's first five LIST words (dev Candex emoji + meaning), newest first. Dates illustrative.
+// "Due next" (Adam 12/05: "DUE NEXT instead of SAVED … a couple harder words than just those super easy words"):
+// soonest first, a mix of easy and harder words.
 export const SAVED: { ko: string; emoji: string; date: string; gloss: Text }[] = [
-  { ko: "지하철", emoji: "🚇", date: "2026-11-30", gloss: { en: "subway", de: "U-Bahn", es: "metro", fr: "métro", id: "kereta bawah tanah", it: "metropolitana", ja: "地下鉄", ru: "метро", th: "รถไฟใต้ดิน", vi: "tàu điện ngầm", zh: "地铁", "zh-Hant": "地鐵" } },
-  { ko: "바다", emoji: "🌊", date: "2026-11-30", gloss: { en: "ocean", de: "Meer", es: "mar", fr: "mer", id: "laut", it: "mare", ja: "海", ru: "море", th: "ทะเล", vi: "biển", zh: "大海", "zh-Hant": "大海" } },
-  { ko: "사진", emoji: "📸", date: "2026-11-29", gloss: { en: "photo", de: "Foto", es: "foto", fr: "photo", id: "foto", it: "foto", ja: "写真", ru: "фото", th: "รูปถ่าย", vi: "ảnh", zh: "照片", "zh-Hant": "照片" } },
-  { ko: "기차", emoji: "🚂", date: "2026-11-28", gloss: { en: "train", de: "Zug", es: "tren", fr: "train", id: "kereta", it: "treno", ja: "汽車", ru: "поезд", th: "รถไฟ", vi: "tàu hỏa", zh: "火车", "zh-Hant": "火車" } },
-  { ko: "카페", emoji: "☕", date: "2026-11-27", gloss: { en: "cafe", de: "Café", es: "cafetería", fr: "café", id: "kafe", it: "bar", ja: "カフェ", ru: "кафе", th: "คาเฟ่", vi: "quán cà phê", zh: "咖啡馆", "zh-Hant": "咖啡廳" } },
+  { ko: "분위기", emoji: "✨", date: "2026-12-06", gloss: { en: "atmosphere", de: "Atmosphäre", es: "ambiente", fr: "ambiance", id: "suasana", it: "atmosfera", ja: "雰囲気", ru: "атмосфера", th: "บรรยากาศ", vi: "bầu không khí", zh: "气氛", "zh-Hant": "氣氛" } },
+  { ko: "지하철", emoji: "🚇", date: "2026-12-06", gloss: { en: "subway", de: "U-Bahn", es: "metro", fr: "métro", id: "kereta bawah tanah", it: "metropolitana", ja: "地下鉄", ru: "метро", th: "รถไฟใต้ดิน", vi: "tàu điện ngầm", zh: "地铁", "zh-Hant": "地鐵" } },
+  { ko: "설레다", emoji: "💓", date: "2026-12-07", gloss: { en: "to feel excited", de: "aufgeregt sein", es: "emocionarse", fr: "être tout excité", id: "berdebar-debar", it: "emozionarsi", ja: "ときめく", ru: "трепетать", th: "ใจเต้น", vi: "háo hức", zh: "心动", "zh-Hant": "心動" } },
+  { ko: "바다", emoji: "🌊", date: "2026-12-08", gloss: { en: "ocean", de: "Meer", es: "mar", fr: "mer", id: "laut", it: "mare", ja: "海", ru: "море", th: "ทะเล", vi: "biển", zh: "大海", "zh-Hant": "大海" } },
+  { ko: "어색하다", emoji: "😅", date: "2026-12-09", gloss: { en: "to be awkward", de: "verlegen sein", es: "ser incómodo", fr: "être gênant", id: "canggung", it: "essere imbarazzante", ja: "気まずい", ru: "неловко", th: "อึดอัด", vi: "ngượng ngùng", zh: "尴尬", "zh-Hant": "尷尬" } },
 ];

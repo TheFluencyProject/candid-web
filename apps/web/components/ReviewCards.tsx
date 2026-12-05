@@ -18,7 +18,7 @@ function Stars() {
   return (
     <div className="flex gap-0.5 text-[#89FFB4]" aria-label="5 stars">
       {Array.from({ length: 5 }, (_, i) => (
-        <svg key={i} viewBox="0 0 20 20" className="h-3.5 w-3.5 fill-current" aria-hidden>
+        <svg key={i} viewBox="0 0 20 20" className="h-4 w-4 md:h-[18px] md:w-[18px] fill-current" aria-hidden>
           <path d="M10 1.5l2.6 5.3 5.9.9-4.25 4.1 1 5.85L10 14.9l-5.25 2.75 1-5.85L1.5 7.7l5.9-.9z" />
         </svg>
       ))}
@@ -28,20 +28,21 @@ function Stars() {
 
 async function reviewCards() {
   const t = await getTranslations("home");
+  // Cards, quote text, stars and padding ~20% bigger than before (Adam 12/05: "the student feedback could be a little bit bigger … the text").
   // Solid gray, not white/60: an alpha color fades emoji too. #A7A7A9 is what white/60
   // rendered as on this card (white/5 over #18181C), so the text itself looks the same.
   return REVIEWS.map((r) => (
     <figure
       key={r.id}
-      className="flex h-full flex-col rounded-[18px] border border-white/[0.08] bg-white/[0.05] p-[18px]"
+      className="flex h-full flex-col rounded-[18px] md:rounded-[22px] border border-white/[0.08] bg-white/[0.05] p-[20px] md:p-[24px]"
     >
       <Stars />
-      <blockquote className="mt-2 text-[17px] md:text-lg leading-snug text-[#A7A7A9]">
+      <blockquote className="mt-2 md:mt-3 text-[18px] md:text-[21px] leading-snug text-[#A7A7A9]">
         {t.rich(`reviews.${r.id}`, {
           b: (chunks) => <strong className="font-medium text-white">{chunks}</strong>,
         })}
       </blockquote>
-      <figcaption className="mt-auto pt-2 text-right text-[17px] md:text-lg leading-snug text-[#A7A7A9]">{r.name}</figcaption>
+      <figcaption className="mt-auto pt-2 md:pt-3 text-right text-[18px] md:text-[21px] leading-snug text-[#A7A7A9]">{r.name}</figcaption>
     </figure>
   ));
 }
