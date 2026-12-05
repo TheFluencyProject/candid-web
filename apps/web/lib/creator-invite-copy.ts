@@ -175,7 +175,7 @@ export const CREATOR_INVITE_COPY = {
 // sentence (the "we'd like to personally extend an invite" line still shows).
 export const CREATOR_INVITE_PARTNERS: Partial<Record<string, InviteCopy>> = {
   korean: {
-    en: "Candid has partnered with some of the top Korean language creators, such as Grace Sooda on Instagram ({grace}, 300k) and Didi on YouTube ({didi}, 200k).",
+    en: "Candid has partnered with the top Korean language creators, such as Grace Sooda on Instagram ({grace}, 300k) and Didi on YouTube ({didi}, 200k).",
     ko: "Candid는 인스타그램의 Grace Sooda({grace}, 30만), 유튜브의 Didi({didi}, 20만) 같은 최고의 한국어 크리에이터들과 함께하고 있어요.",
   },
 };
@@ -186,7 +186,7 @@ export const CREATOR_INVITE_PARTNERS: Partial<Record<string, InviteCopy>> = {
 // `try_app` under the feedback screenshots.
 export const CREATOR_INVITE_NON_KOREAN = {
   launch: [
-    { en: "We originally built Candid to support Korean creators & learners. We’ve partnered with the majority of the top Korean language creators, such as Grace Sooda ({grace}, 300k), Taehyun Woo ({taehyun}, 100k), and Didi ({didi_instagram}, 200k)." },
+    { en: "We originally built Candid to support Korean creators & learners. We’ve partnered with the top Korean language creators, such as Grace Sooda ({grace}, 300k), Taehyun Woo ({taehyun}, 100k), and Didi ({didi_instagram}, 200k)." },
     { en: "We’re excited that Candid now fully supports {language} creators & learners as well. We’re now looking to partner with our early {language} creators, and we’d like to personally extend an invite to you." },
   ],
   try_app_title: { en: "📱 Try the app" },
