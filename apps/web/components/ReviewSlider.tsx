@@ -211,7 +211,7 @@ export default function ReviewSlider({ cards }: { cards: ReactNode[] }) {
             <div
               key={k}
               onClick={() => k !== pos && setPos(k)}
-              className={`w-[280px] md:w-[400px] shrink-0 ${instant ? "" : "transition-all duration-700"} ${
+              className={`w-[300px] md:w-[480px] shrink-0 ${instant ? "" : "transition-all duration-700"} ${
                 k === pos ? "opacity-100" : "opacity-30 scale-[0.94] cursor-pointer hover:opacity-50"
               }`}
               aria-hidden={k !== pos}
