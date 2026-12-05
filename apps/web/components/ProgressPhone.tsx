@@ -16,7 +16,7 @@ const K = 0.75; // every beat below runs at 0.75× its mockup time (Adam 12/05: 
 const DUR = 3.2 * K; // the last beat (Known's end dot) lands at 2.9 × K s
 const EO = ease("cubic-bezier(.2,.8,.2,1)");
 const GOLD = "#FFEC73"; // the app's VocabStanding.learning (rgb 1 / .925 / .45); also this section's tag + Try button (Adam 12/05)
-const DRAW_A = 0.45, DRAW_D = 2.3; // the lines draw on over this
+const DRAW_A = 0.15, DRAW_D = 2.3; // the lines draw on over this (start right away: Adam 12/05 "starts too slow")
 const CH = { top: 228, l: 22, w: 349, h: 210 }; // the chart's box
 const LIST_TOP = CH.top + CH.h + 26 + 46; // month axis, then a 46u gap before SAVED
 
@@ -48,7 +48,7 @@ export default function ProgressPhone({ tag, title, subtitle, ctaLabel, ctaHref,
   const phoneRef = useRef<HTMLDivElement>(null);
   const numRef = useRef<HTMLSpanElement>(null);
   const goldRef = useRef<SVGPathElement>(null);
-  usePhoneClock(phoneRef, { runClass: "pg-run", loop: false, still: DUR });
+  usePhoneClock(phoneRef, { runClass: "pg-run", loop: false, still: DUR, threshold: 0.2 }); // the phone is tall: start once a fifth is in view
 
   // The counter counts 0 → the total with the gold line: each frame it reads how much of the line is drawn and shows
   // the words at that point of the curve (Adam 12/05: "it doesn't actually count up from 1 to 1,706"). The server
@@ -106,24 +106,24 @@ export default function ProgressPhone({ tag, title, subtitle, ctaLabel, ctaHref,
               <span>9:41</span>
               <StatusIcons />
             </div>
-            <div style={fadeIn(0.1)}>
+            <div style={fadeIn(0)}>
               {/* title only: no back / more buttons (Adam 12/05: "remove the top left and right button") */}
               <div className="pg-hdr">
                 <span className="pg-ht">{screenTitle}</span>
               </div>
             </div>
-            <div className="pg-ctr" style={{ top: u(116), ...rise(0.25, 10) }}>
+            <div className="pg-ctr" style={{ top: u(116), ...rise(0.05, 10) }}>
               <div className="pg-num">
                 {before.trim() && <span className="pg-unit pg-pre">{before.trim()}</span>}
                 <span ref={numRef} className="pg-n">{num}</span>
                 {after.trim() && <span className={`pg-unit${/^\s/.test(after) ? " pg-post" : " pg-tight"}`}>{after.trim()}</span>}
               </div>
             </div>
-            <div className="pg-leg" style={{ left: u(CH.l), top: u(198), ...fadeIn(0.3) }}>
+            <div className="pg-leg" style={{ left: u(CH.l), top: u(198), ...fadeIn(0.05) }}>
               <span style={{ ["--c" as string]: GOLD }}><i />{learning}</span>
               <span style={{ ["--c" as string]: ACCENT }}><i />{known}</span>
             </div>
-            <div className="pg-chart" style={{ left: u(CH.l), top: u(CH.top), width: u(CH.w), height: u(CH.h), ...fadeIn(0.3) }}>
+            <div className="pg-chart" style={{ left: u(CH.l), top: u(CH.top), width: u(CH.w), height: u(CH.h), ...fadeIn(0, 0.2) }}>
               <svg viewBox={`0 0 ${CH.w} ${CH.h}`} preserveAspectRatio="none" aria-hidden>
                 <defs>
                   {series.map((s) => (
@@ -143,14 +143,14 @@ export default function ProgressPhone({ tag, title, subtitle, ctaLabel, ctaHref,
                   return (
                     <g key={s.key}>
                       <path d={`${d} L${CH.w} ${CH.h} L0 ${CH.h} Z`} fill={`url(#pg-g${s.key})`} style={fadeIn(DRAW_A + DRAW_D * 0.55, 0.8)} />
-                      <path ref={s.key === "L" ? goldRef : undefined} d={d} pathLength={1} fill="none" stroke={s.color} strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round" style={{ strokeDasharray: "1 1", ...at([[DRAW_A, "stroke-dashoffset:1"], [DRAW_A + DRAW_D, "stroke-dashoffset:0"]], "cubic-bezier(.45,.05,.35,1)") }} />
+                      <path ref={s.key === "L" ? goldRef : undefined} d={d} pathLength={1} fill="none" stroke={s.color} strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round" style={{ strokeDasharray: "1 1", ...at([[DRAW_A, "stroke-dashoffset:1"], [DRAW_A + DRAW_D, "stroke-dashoffset:0"]], "cubic-bezier(.25,.7,.35,1)") }} />
                       <circle cx={ex.toFixed(1)} cy={ey.toFixed(1)} r="4.8" fill={s.color} style={fadeIn(DRAW_A + DRAW_D - 0.1, 0.25)} />
                     </g>
                   );
                 })}
               </svg>
             </div>
-            <div className="pg-months" style={{ left: u(CH.l), top: u(CH.top + CH.h + 10), width: u(CH.w), ...fadeIn(0.4) }}>
+            <div className="pg-months" style={{ left: u(CH.l), top: u(CH.top + CH.h + 10), width: u(CH.w), ...fadeIn(0.1) }}>
               {MONTH_TICKS.map(([i], k) => (
                 <span key={i} style={{ left: `${((i / (LEARNING.length - 1)) * 100).toFixed(1)}%` }}>{months[k]}</span>
               ))}

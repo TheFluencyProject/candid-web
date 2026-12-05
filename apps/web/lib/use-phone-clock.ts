@@ -4,7 +4,8 @@ import { useEffect, type RefObject } from "react";
 // pops in mid-beat. Until then globals.css holds every track paused on its first frame.
 // loop: false = plays once and holds its last frame. loop: true = runs only while on screen.
 // still: the time (s) shown instead under prefers-reduced-motion.
-export function usePhoneClock(ref: RefObject<HTMLElement | null>, { runClass, loop, still }: { runClass: string; loop: boolean; still: number }) {
+// threshold: how much of the phone must be on screen to start (default half).
+export function usePhoneClock(ref: RefObject<HTMLElement | null>, { runClass, loop, still, threshold = 0.5 }: { runClass: string; loop: boolean; still: number; threshold?: number }) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -33,11 +34,11 @@ export function usePhoneClock(ref: RefObject<HTMLElement | null>, { runClass, lo
       loaded = true;
       sync();
     });
-    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }, { threshold: 0.5 });
+    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }, { threshold });
     io.observe(el);
     return () => {
       alive = false;
       io.disconnect();
     };
-  }, [ref, runClass, loop, still]);
+  }, [ref, runClass, loop, still, threshold]);
 }
