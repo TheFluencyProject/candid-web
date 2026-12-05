@@ -126,6 +126,11 @@ export function CiPhone({ clips, label, hero = false, seed, seeMore }: PhoneProp
       v.muted = true; // iOS: set imperatively, the prop doesn't reliably reach the element
       const c = clips[i];
       const src = `https://stream.mux.com/${c.mux_playback_id}.m3u8?max_resolution=720p`;
+      // The loop can call play() before hls.js has loaded and given this video a source; attaching the
+      // source cancels that play, so the clip on screen starts again once its stream is ready.
+      const resume = () => {
+        if (v === vid && running && phase === "play" && !wallClock) play();
+      };
       import("hls.js").then(({ default: HlsCtor }) => {
         if (!wanted[i] || hls[i] || v.getAttribute("src")) return;
         if (HlsCtor.isSupported()) {
@@ -133,9 +138,17 @@ export function CiPhone({ clips, label, hero = false, seed, seeMore }: PhoneProp
           h.loadSource(src);
           h.attachMedia(v);
           hls[i] = h;
+          v.addEventListener("loadedmetadata", resume, { once: true });
         } else if (v.canPlayType("application/vnd.apple.mpegurl")) {
           v.src = src;
-          v.addEventListener("loadedmetadata", () => park(i), { once: true });
+          v.addEventListener(
+            "loadedmetadata",
+            () => {
+              park(i);
+              resume();
+            },
+            { once: true }
+          );
         }
       });
     };
