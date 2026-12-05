@@ -76,8 +76,8 @@ export const CREATOR_INVITE_COPY = {
   },
   // `conversion` and `feedback_intro` render as two bullets under `positive_signs`.
   conversion: {
-    en: "9% of students who study in the app end up paying for a membership, higher than the industry average.",
-    ko: "앱에서 공부하는 학생의 9%가 유료 멤버십에 가입해요. 업계 평균보다 높은 수치예요.",
+    en: "Roughly 10% of students who study in the app end up paying for a membership, higher than the industry average.",
+    ko: "앱에서 공부하는 학생의 약 10%가 유료 멤버십에 가입해요. 업계 평균보다 높은 수치예요.",
   },
   feedback_intro: {
     en: "Below are a few messages we’ve received from our students about their love for the app:",
