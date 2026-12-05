@@ -335,18 +335,18 @@ html {
 .sd-status { position: absolute; inset: 0 0 auto 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; padding: 2.4cqw 8cqw 0 7.8cqw; font-size: 3.5cqw; font-weight: 600; line-height: 1; color: #fff; }
 .sd-status svg { height: 2.3cqw; }
 .sd-bar { position: absolute; z-index: 2; left: 12cqw; right: 12cqw; top: 13cqw; height: 1.4cqw; border-radius: 1cqw; background: rgba(255,255,255,.18); overflow: hidden; }
-.sd-bar i { display: block; height: 100%; width: var(--w, 40%); background: #62B984; border-radius: inherit; transition: width .6s ease; }
+.sd-bar i { display: block; height: 100%; width: var(--w, 40%); background: var(--a-deep, #62B984); border-radius: inherit; transition: width .6s ease; }
 .sd-home { position: absolute; z-index: 2; left: 50%; bottom: 1.6cqw; width: 30cqw; height: 1cqw; transform: translateX(-50%); border-radius: 1cqw; background: rgba(255,255,255,.55); }
 /* replay + record under the card */
 .sd-controls { position: absolute; z-index: 2; left: 0; right: 0; top: 165cqw; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
 .sd-replay { justify-self: end; margin-right: 6cqw; width: 12.4cqw; height: 12.4cqw; border-radius: 50%; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.06); display: grid; place-items: center; }
 .sd-replay svg { width: 5.2cqw; stroke: rgba(255,255,255,.55); }
-.sd-rec { position: relative; width: 17.5cqw; height: 17.5cqw; border-radius: 50%; background: #62B984; display: grid; place-items: center; }
+.sd-rec { position: relative; width: 17.5cqw; height: 17.5cqw; border-radius: 50%; background: var(--a-deep, #62B984); display: grid; place-items: center; }
 .sd-sq { width: 4.6cqw; height: 4.6cqw; border-radius: .9cqw; background: #141414; transform: scale(0); transition: transform .25s ease; }
 .sd-mic { position: absolute; width: 6.6cqw; fill: #141414; transition: opacity .2s ease, transform .25s ease; }
 .sd-rec.sd-rec-on .sd-sq { transform: scale(1); }
 .sd-rec.sd-rec-on .sd-mic { opacity: 0; transform: scale(.4); }
-.sd-rec::before, .sd-rec::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: .7cqw solid #62B984; opacity: 0; }
+.sd-rec::before, .sd-rec::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: .7cqw solid var(--a-deep, #62B984); opacity: 0; }
 .sd-rec.sd-rec-on::before { animation: sd-ring 2.8s ease-out infinite; }
 .sd-rec.sd-rec-on::after { animation: sd-ring 2.8s ease-out 1.4s infinite; }
 @keyframes sd-ring { from { transform: scale(1); opacity: .7; } to { transform: scale(1.55); opacity: 0; } }
@@ -376,11 +376,11 @@ html {
 .sd-cap { position: absolute; left: 6cqw; right: 6cqw; bottom: 8cqw; text-align: center; color: #fff; }
 .sd-ko { margin: 0; font-size: 12cqw; font-weight: 700; line-height: 1.12; letter-spacing: -.01em; word-break: keep-all; }
 .sd-w { position: relative; display: inline-block; }
-.sd-dim { color: #89FFB4; opacity: .5; }
-.sd-lit { position: absolute; inset: 0; color: #89FFB4; clip-path: inset(0 calc((1 - var(--f, 0)) * 100%) 0 0); }
+.sd-dim { color: var(--a, #89FFB4); opacity: .5; }
+.sd-lit { position: absolute; inset: 0; color: var(--a, #89FFB4); clip-path: inset(0 calc((1 - var(--f, 0)) * 100%) 0 0); }
 /* the app's hidden-word cover (WordFlowView: BlurView, blur 14pt, corner 6pt), accent-tinted: snaps on,
    fades off in 0.25s once the tutor reaches the word (never fades in: a part-opaque blur shows the word) */
-.sd-cover { position: absolute; inset: -.2cqw -.9cqw; border-radius: 1.5cqw; background: rgba(137,255,180,.35); -webkit-backdrop-filter: blur(3.4cqw); backdrop-filter: blur(3.4cqw); }
+.sd-cover { position: absolute; inset: -.2cqw -.9cqw; border-radius: 1.5cqw; background: color-mix(in srgb, var(--a, #89FFB4) 35%, transparent); -webkit-backdrop-filter: blur(3.4cqw); backdrop-filter: blur(3.4cqw); }
 .sd-cover.sd-off { opacity: 0; transition: opacity .25s ease-out; }
 .sd-en { margin: 3.4cqw 0 0; font-size: 5cqw; line-height: 1.3; color: rgba(255,255,255,.82); }
 @media (max-width: 859px) {

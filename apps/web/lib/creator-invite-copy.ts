@@ -60,8 +60,8 @@ export const CREATOR_INVITE_COPY = {
       ko: "💪 영상을 짧고 체계적인 레슨으로 나눠, 매일 10분 공부하는 습관을 만들어 줘요",
     },
     {
-      en: "📝 Includes a variety of helpful language learning features, such as: shadowing practice, vocab review, looking up & saving words, listening in the background",
-      ko: "📝 섀도잉 연습, 단어 복습, 단어 찾기와 저장, 백그라운드 듣기 같은 다양한 언어 학습 기능이 있어요",
+      en: "📝 Includes a variety of helpful language learning features, such as: looking up & saving words, shadowing, vocab review, listening in the background, & more",
+      ko: "📝 단어 찾기와 저장, 섀도잉, 단어 복습, 백그라운드 듣기 등 다양한 언어 학습 기능이 있어요",
     },
     {
       en: "😄 Makes learning more fun with gamified features like streaks, widgets, & stickers",
@@ -76,8 +76,8 @@ export const CREATOR_INVITE_COPY = {
   },
   // `conversion` and `feedback_intro` render as two bullets under `positive_signs`.
   conversion: {
-    en: "9% of students who study in the app end up paying for a membership, higher than the industry average.",
-    ko: "앱에서 공부하는 학생의 9%가 유료 멤버십에 가입해요. 업계 평균보다 높은 수치예요.",
+    en: "Roughly 10% of students who study in the app end up paying for a membership, higher than the industry average.",
+    ko: "앱에서 공부하는 학생의 약 10%가 유료 멤버십에 가입해요. 업계 평균보다 높은 수치예요.",
   },
   feedback_intro: {
     en: "Below are a few messages we’ve received from our students about their love for the app:",
@@ -108,8 +108,8 @@ export const CREATOR_INVITE_COPY = {
     ko: "그 외에는 최소 업로드 횟수 같은 추가 조건이 전혀 없어요. Candid는 크리에이터님을 위한 도구라서, 많이 활용하실수록 더 많은 혜택을 누리실 수 있어요.",
   },
   our_team: {
-    en: "We handle the rest. Our team will keep improving the app with new features, smoother onboarding, bug fixes, and more, so students have a great experience. You get the benefit of all of it, and can simply focus on creating great content.",
-    ko: "나머지는 저희가 맡을게요. 저희 팀은 새로운 기능, 더 매끄러운 온보딩, 버그 수정 등으로 학생들이 즐겁게 공부할 수 있도록 앱을 계속 발전시킬 거예요. 크리에이터님은 그 혜택을 모두 누리시면서, 좋은 콘텐츠를 만드는 데만 집중하시면 돼요.",
+    en: "We handle all the rest. Our team will keep improving the app with new features, bug fixes, and more so students have a great experience. You benefit from all of this work and can focus on creating great content.",
+    ko: "나머지는 모두 저희가 맡을게요. 저희 팀은 새로운 기능, 버그 수정 등으로 학생들이 즐겁게 공부할 수 있도록 앱을 계속 발전시킬 거예요. 크리에이터님은 이 모든 노력의 혜택을 누리시면서, 좋은 콘텐츠를 만드는 데만 집중하시면 돼요.",
   },
 
   how_you_make_money: { en: "💰 How you make money", ko: "💰 수익을 얻는 방법" },
@@ -175,7 +175,7 @@ export const CREATOR_INVITE_COPY = {
 // sentence (the "we'd like to personally extend an invite" line still shows).
 export const CREATOR_INVITE_PARTNERS: Partial<Record<string, InviteCopy>> = {
   korean: {
-    en: "Candid has partnered with some of the top Korean language creators, such as Grace Sooda on Instagram ({grace}, 300k) and Didi on YouTube ({didi}, 200k).",
+    en: "Candid has partnered with the top Korean language creators, such as Grace Sooda on Instagram ({grace}, 300k) and Didi on YouTube ({didi}, 200k).",
     ko: "Candid는 인스타그램의 Grace Sooda({grace}, 30만), 유튜브의 Didi({didi}, 20만) 같은 최고의 한국어 크리에이터들과 함께하고 있어요.",
   },
 };
@@ -186,7 +186,7 @@ export const CREATOR_INVITE_PARTNERS: Partial<Record<string, InviteCopy>> = {
 // `try_app` under the feedback screenshots.
 export const CREATOR_INVITE_NON_KOREAN = {
   launch: [
-    { en: "We originally built Candid to support Korean creators & learners. We’ve partnered with the majority of the top Korean language creators, such as Grace Sooda ({grace}, 300k), Taehyun Woo ({taehyun}, 100k), and Didi ({didi_instagram}, 200k)." },
+    { en: "We originally built Candid to support Korean creators & learners. We’ve partnered with the top Korean language creators, such as Grace Sooda ({grace}, 300k), Taehyun Woo ({taehyun}, 100k), and Didi ({didi_instagram}, 200k)." },
     { en: "We’re excited that Candid now fully supports {language} creators & learners as well. We’re now looking to partner with our early {language} creators, and we’d like to personally extend an invite to you." },
   ],
   try_app_title: { en: "📱 Try the app" },

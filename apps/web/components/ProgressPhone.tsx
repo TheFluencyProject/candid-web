@@ -15,7 +15,7 @@ import { KNOWN, LEARNING, MONTH_TICKS } from "@/lib/progress-curve";
 const K = 0.75; // every beat below runs at 0.75× its mockup time (Adam 12/05: "should all happen a bit faster")
 const DUR = 3.2 * K; // the last beat (Known's end dot) lands at 2.9 × K s
 const EO = ease("cubic-bezier(.2,.8,.2,1)");
-const GOLD = "#FFEC73"; // the app's VocabStanding.learning (rgb 1 / .925 / .45)
+const GOLD = "#FFEC73"; // the app's VocabStanding.learning (rgb 1 / .925 / .45); also this section's tag + Try button (Adam 12/05)
 const DRAW_A = 0.45, DRAW_D = 2.3; // the lines draw on over this
 const CH = { top: 228, l: 22, w: 349, h: 210 }; // the chart's box
 const LIST_TOP = CH.top + CH.h + 26 + 46; // month axis, then a 46u gap before SAVED
@@ -88,7 +88,7 @@ export default function ProgressPhone({ tag, title, subtitle, ctaLabel, ctaHref,
   return (
     <section className="sd-sec pg-sec">
       <div className="sd-copy">
-        <span className="sd-tag" style={{ ["--a" as string]: ACCENT }}>
+        <span className="sd-tag" style={{ ["--a" as string]: GOLD }}>
           {/* Phosphor chart-line-up (fill) */}
           <svg viewBox="0 0 256 256" aria-hidden>
             <path d="M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32Zm-21.66,61.66-48,48a8,8,0,0,1-11.32,0L104,118.63l-26.34,26.34a8,8,0,0,1-11.32-11.31l32-32a8,8,0,0,1,11.32,0L133,124.69l42.34-42.35a8,8,0,0,1,11.32,11.32Z" />
@@ -97,7 +97,7 @@ export default function ProgressPhone({ tag, title, subtitle, ctaLabel, ctaHref,
         </span>
         <h2>{title}</h2>
         <p className="sd-sub">{subtitle}</p>
-        <DownloadCta label={ctaLabel} tracking={tracking} className="mt-6" href={ctaHref} />
+        <DownloadCta label={ctaLabel} tracking={tracking} className="mt-6" href={ctaHref} color={GOLD} />
       </div>
       <div className="pg-phone-wrap">
         <div ref={phoneRef} className="pg-phone" role="img" aria-label={`${tag}: ${title}. ${subtitle}`}>
