@@ -147,20 +147,16 @@ export const CREATOR_INVITE_COPY = {
     },
   ],
 
-  // Adam's text word for word (2026-11-29), every teaching language.
+  // Adam's text word for word (2026-11-29; bio rewritten 2026-12-05), every teaching language.
   team: { en: "👋 Team", ko: "👋 팀 소개" },
   team_items: [
     {
-      en: "Adam is the founder & CEO of Candid. He has been working full-time on Candid with other engineers & designers since early 2025. Adam has been studying Korean for 7 years, and he is also a creator on Instagram ({adam_instagram}) where he uploads vlogs of making friends in Korea.",
-      ko: "Adam은 Candid의 창업자이자 CEO예요. 2025년 초부터 다른 엔지니어, 디자이너들과 함께 Candid에 전념하고 있어요. Adam은 7년째 한국어를 공부하고 있고, 인스타그램({adam_instagram})에서 한국에서 친구를 사귀는 브이로그를 올리는 크리에이터이기도 해요.",
+      en: "Adam is the founder & CEO of Candid. Adam has been studying Korean for 7 years, and he is also a creator on Instagram ({adam_instagram}). Before Candid, Adam was the first employee at a startup called 222 ({startup_222}), where he built the app & helped them grow internationally.",
+      ko: "Adam은 Candid의 창업자이자 CEO예요. Adam은 7년째 한국어를 공부하고 있고, 인스타그램({adam_instagram})에서 활동하는 크리에이터이기도 해요. Candid 이전에는 222({startup_222})라는 스타트업의 첫 번째 직원으로, 앱을 직접 만들고 해외로 성장하는 데 함께했어요.",
     },
     {
-      en: "Before Candid, Adam was the first employee at 222 ({startup_222})—a startup connecting strangers for dinner. Adam designed & built the app & helped them grow from 1 city to 20 cities around the world.",
-      ko: "Candid 이전에 Adam은 낯선 사람들을 저녁 식사 자리로 연결해 주는 스타트업 222({startup_222})의 첫 번째 직원이었어요. 앱을 직접 디자인하고 개발했고, 1개 도시에서 전 세계 20개 도시로 성장하는 데 함께했어요.",
-    },
-    {
-      en: "Adam was inspired to build Candid because he personally learned Korean this way—by listening to a lot of podcasts from Korean creators. As an app designer, he thought there could be a better way to study with this content than YouTube & Instagram. And as a creator himself, he wanted to make a tool to help other creators earn money through their content.",
-      ko: "Adam이 Candid를 만들게 된 건, 직접 이런 방식으로 한국어를 배웠기 때문이에요. 한국 크리에이터들의 팟캐스트를 정말 많이 들으면서요. 앱 디자이너로서, 유튜브나 인스타그램보다 이런 콘텐츠로 더 잘 공부할 수 있는 방법이 있을 거라고 생각했어요. 그리고 본인도 크리에이터로서, 다른 크리에이터들이 자신의 콘텐츠로 수익을 낼 수 있도록 돕는 도구를 만들고 싶었어요.",
+      en: "Adam was inspired to build Candid because he personally learned Korean through podcasts & vlogs from creators. As an app developer, he thought there could be a better way to study than YouTube/Instagram. And as a creator, he wanted to help himself & other creators earn money through their content.",
+      ko: "Adam이 Candid를 만들게 된 건, 크리에이터들의 팟캐스트와 브이로그로 직접 한국어를 배웠기 때문이에요. 앱 개발자로서, 유튜브나 인스타그램보다 더 좋은 공부 방법이 있을 거라고 생각했어요. 그리고 크리에이터로서, 자신과 다른 크리에이터들이 콘텐츠로 수익을 낼 수 있도록 돕고 싶었어요.",
     },
   ],
 
