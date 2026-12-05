@@ -15,7 +15,6 @@ import { usePhoneClock } from "@/lib/use-phone-clock";
 const ONE = 4.5;
 const F0 = 0.5, F1 = 1.7, TC = 1.75, TU = 2.55; // ring fills 1.2 s → flip to the check → apps unlock 0.8 s later
 const RY = 370, AY = 540, CS = 108; // ring/Candid center, apps row center, Candid size
-const SP2 = ease("cubic-bezier(.3,1.9,.5,1)");
 const EO = ease("cubic-bezier(.2,.8,.2,1)");
 const EI = ease("cubic-bezier(.6,0,.9,.4)");
 const GRAY = "filter:grayscale(1) brightness(.42)";
@@ -76,10 +75,10 @@ export default function FocusModePhone({ tag, title, subtitle, ctaLabel, ctaHref
                 </svg>
               </span>
             </span>
-            {/* the three apps: gray + lock, then color, the lock opens, a small hop */}
+            {/* the three apps: gray + lock, then color and the lock opens; no size change (Adam 12/05) */}
             {APPS.map((n, i) => (
               <span key={n} className="fm-ap" style={{ left: u(x0 + i * (s + gap)), top: u(AY - s / 2), ["--s" as string]: u(s) }}>
-                <span className="fm-api" style={tl.tl([[TU, `transform:scale(1)${SP2}`], [TU + 0.22, "transform:scale(1.12)"], [TU + 0.6, "transform:scale(1)"]])}>
+                <span className="fm-api">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={`/landing/focus/${n}.webp`} alt="" draggable={false} style={tl.tl([[TU, GRAY], [TU + 0.3, "filter:grayscale(0) brightness(1)"]])} />
                   <i className="fm-bd">

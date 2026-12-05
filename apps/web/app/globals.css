@@ -430,11 +430,6 @@ html {
 .pg-post { margin-left: calc(8 * var(--pt)); }
 /* a unit with no space before it ("1,706개", "1,706語"): a hair of room, so it doesn't touch the big number's last digit */
 .pg-tight { margin-left: calc(3 * var(--pt)); }
-/* odometer: each digit's 0–9 strip rolls up to it */
-.pg-od { display: inline-block; height: 1em; overflow: hidden; }
-.pg-ods { display: block; }
-.pg-ods b { display: block; height: 1em; line-height: 1; font-weight: inherit; }
-.pg-oc { display: inline-block; line-height: 1; }
 .pg-leg { position: absolute; display: flex; gap: calc(16 * var(--pt)); z-index: 4; }
 .pg-leg span { display: inline-flex; align-items: center; gap: calc(7 * var(--pt)); font-size: calc(14 * var(--pt)); font-weight: 600; color: var(--c); }
 .pg-leg i { width: calc(9 * var(--pt)); height: calc(9 * var(--pt)); border-radius: 50%; background: var(--c); }
@@ -475,10 +470,10 @@ html {
 .hj-sct { position: absolute; inset: 0 0 auto 0; height: calc(180 * var(--pt)); background: linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,.2), transparent); }
 .hj-dim { position: absolute; inset: 0; background: #000; opacity: .5; }
 .hj-pop { left: 5.05%; top: 2.065%; width: 89.75%; height: 95.6%; z-index: 6; pointer-events: none; }
-.hj-z { position: absolute; inset: 0; transform-origin: 50% 100%; transform: scale(1.14); }
+.hj-z { position: absolute; inset: 0; transform-origin: 50% 100%; transform: scale(1); } /* was 1.14: "the overlay … still too large" (Adam 12/05) */
 .hj-slab { position: absolute; left: calc(-46 * var(--pt)); right: calc(-46 * var(--pt)); bottom: calc(34 * var(--pt)); display: flex; flex-direction: column; align-items: center; text-align: center; padding: calc(70 * var(--pt)) calc(26 * var(--pt)) calc(30 * var(--pt)); border-radius: calc(34 * var(--pt)); background: rgba(30,29,28,.94); -webkit-backdrop-filter: blur(calc(26 * var(--pt))); backdrop-filter: blur(calc(26 * var(--pt))); box-shadow: 0 calc(-10 * var(--pt)) calc(50 * var(--pt)) rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.1); }
 /* the emoji sits half over the sheet's top edge, still (Adam: "dont want the emoji moving there") */
-.hj-bem { position: absolute; left: 50%; top: calc(-96 * var(--pt)); width: calc(180 * var(--pt)); margin-left: calc(-90 * var(--pt)); text-align: center; font-size: calc(128 * var(--pt)); line-height: 1; filter: drop-shadow(0 calc(14 * var(--pt)) calc(20 * var(--pt)) rgba(0,0,0,.5)); }
+.hj-bem { position: absolute; left: 50%; top: calc(-84 * var(--pt)); width: calc(180 * var(--pt)); margin-left: calc(-90 * var(--pt)); text-align: center; font-size: calc(112 * var(--pt)); line-height: 1; filter: drop-shadow(0 calc(14 * var(--pt)) calc(20 * var(--pt)) rgba(0,0,0,.5)); }
 .hj-st { display: grid; justify-items: center; align-self: stretch; }
 .hj-st > * { grid-area: 1 / 1; }
 .hj-bs { margin-top: calc(26 * var(--pt)); }

@@ -1,13 +1,13 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { ACCENT, SCREEN_STYLE, StatusIcons } from "@/components/PhoneClipHero";
 import DownloadCta from "@/components/DownloadCta";
 import { Timeline, ease, u } from "@/lib/keyframes";
 import { usePhoneClock } from "@/lib/use-phone-clock";
 import { KNOWN, LEARNING, MONTH_TICKS } from "@/lib/progress-curve";
 
-// Home "Progress": the app's growth screen. A counter rolls up, the Learning (gold) and Known (mint) lines draw on over
+// Home "Progress": the app's growth screen. A counter ticks up with the gold line's head, the Learning (gold) and Known (mint) lines draw on over
 // soft fills, the Saved words land under them. Mockup tmp/mesh-mockups/vocab-growth/bars.html W1 (?ctx=W1), plan
 // plans/landing-progress-focus-hanja-sections-2026-12-04.md. Plays once when scrolled to and holds (Q3).
 // Positions are the mockup's, in iOS points (u) of the 393pt screen; classes are .pg-* in globals.css.
@@ -43,27 +43,40 @@ const pts = (vals: number[]) => vals.map((v, i): [number, number] => [(i / (vals
 const line = (p: [number, number][]) => "M" + p.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(" L");
 
 export default function ProgressPhone({ tag, title, subtitle, ctaLabel, ctaHref, tracking, screenTitle, learning, known, saved, count, months, rows }: Props) {
+  const [before, num, after] = count;
   const phoneRef = useRef<HTMLDivElement>(null);
+  const numRef = useRef<HTMLSpanElement>(null);
+  const goldRef = useRef<SVGPathElement>(null);
   usePhoneClock(phoneRef, { runClass: "pg-run", loop: false, still: DUR });
+
+  // The counter counts 0 → the total with the gold line: each frame it reads how much of the line is drawn and shows
+  // the words at that point of the curve (Adam 12/05: "it doesn't actually count up from 1 to 1,706"). The server
+  // renders the final number, so it is right without JS; the locale's grouping mark is taken from it ("1,706", "1.706").
+  useEffect(() => {
+    const phone = phoneRef.current, n = numRef.current, path = goldRef.current;
+    if (!phone || !n || !path) return;
+    const total = +num.replace(/\D/g, "");
+    const sep = num.replace(/\d/g, "");
+    const fmt = (k: number) => (sep ? String(k).replace(/\B(?=(\d{3})+(?!\d))/g, sep) : String(k));
+    const len = path.getTotalLength();
+    const y0 = path.getPointAtLength(0).y, y1 = path.getPointAtLength(len).y;
+    let raf = 0;
+    const tick = () => {
+      const drawn = 1 - parseFloat(getComputedStyle(path).strokeDashoffset);
+      const y = path.getPointAtLength(Math.max(0, Math.min(1, drawn)) * len).y;
+      n.textContent = fmt(Math.round((total * (y0 - y)) / (y0 - y1)));
+      if (drawn < 1 && phone.classList.contains("pg-run")) raf = requestAnimationFrame(tick);
+    };
+    const mo = new MutationObserver(() => { cancelAnimationFrame(raf); tick(); });
+    mo.observe(phone, { attributes: true, attributeFilter: ["class"] });
+    tick();
+    return () => { mo.disconnect(); cancelAnimationFrame(raf); };
+  }, [num]);
 
   const tl = new Timeline("pg", DUR, false);
   const fadeIn = (a: number, d = 0.3) => tl.tl([[a, "opacity:0"], [a + d, "opacity:1"]]);
   const rise = (a: number, dy: number) => tl.tl([[a, `opacity:0;transform:translateY(${dy}u)${EO}`], [a + 0.45, "opacity:1;transform:none"]]);
 
-  // Odometer: each digit's strip (0–9 twice) rolls up to it; the leftmost digit lands last.
-  const [before, num, after] = count;
-  const last = num.length - 1;
-  const odo = [...num].map((ch, i) =>
-    /\d/.test(ch) ? (
-      <span key={i} className="pg-od">
-        <span className="pg-ods" style={tl.tl([[0.45, `transform:translateY(0)${EO}`], [0.45 + 1.7 + (last - i) * 0.06, `transform:translateY(-${10 + +ch}em)`]])}>
-          {Array.from({ length: 20 }, (_, j) => <b key={j}>{j % 10}</b>)}
-        </span>
-      </span>
-    ) : (
-      <span key={i} className="pg-oc">{ch}</span>
-    )
-  );
 
   const series = [
     { key: "L", vals: LEARNING, color: GOLD },
@@ -100,7 +113,7 @@ export default function ProgressPhone({ tag, title, subtitle, ctaLabel, ctaHref,
             <div className="pg-ctr" style={{ top: u(116), ...rise(0.25, 10) }}>
               <div className="pg-num">
                 {before.trim() && <span className="pg-unit pg-pre">{before.trim()}</span>}
-                <span className="pg-n">{odo}</span>
+                <span ref={numRef} className="pg-n">{num}</span>
                 {after.trim() && <span className={`pg-unit${/^\s/.test(after) ? " pg-post" : " pg-tight"}`}>{after.trim()}</span>}
               </div>
             </div>
@@ -128,7 +141,7 @@ export default function ProgressPhone({ tag, title, subtitle, ctaLabel, ctaHref,
                   return (
                     <g key={s.key}>
                       <path d={`${d} L${CH.w} ${CH.h} L0 ${CH.h} Z`} fill={`url(#pg-g${s.key})`} style={fadeIn(DRAW_A + DRAW_D * 0.55, 0.8)} />
-                      <path d={d} pathLength={1} fill="none" stroke={s.color} strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round" style={{ strokeDasharray: "1 1", ...tl.tl([[DRAW_A, "stroke-dashoffset:1"], [DRAW_A + DRAW_D, "stroke-dashoffset:0"]], "cubic-bezier(.45,.05,.35,1)") }} />
+                      <path ref={s.key === "L" ? goldRef : undefined} d={d} pathLength={1} fill="none" stroke={s.color} strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round" style={{ strokeDasharray: "1 1", ...tl.tl([[DRAW_A, "stroke-dashoffset:1"], [DRAW_A + DRAW_D, "stroke-dashoffset:0"]], "cubic-bezier(.45,.05,.35,1)") }} />
                       <circle cx={ex.toFixed(1)} cy={ey.toFixed(1)} r="4.8" fill={s.color} style={fadeIn(DRAW_A + DRAW_D - 0.1, 0.25)} />
                     </g>
                   );
