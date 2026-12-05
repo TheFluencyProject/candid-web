@@ -160,7 +160,8 @@ export default async function LessonPage({
   const ctaLabel = copy.cta(lesson.tutor_name || "Candid");
   // Every arm (Adam 11/30): the home screen's pinned top bar — wordmark + its "Try for free" pill, here to this
   // lesson's download link; the pill shows once the hero's own button has gone under the bar, at every width
-  // (desktop too, Adam 12/01: otherwise the two buttons compete).
+  // (desktop too, Adam 12/01: otherwise the two buttons compete). Path arm, phones: no pill at all, the floating
+  // Study card is the button (Adam 12/05).
   const nav = (
     <ScrollNav
       ctaLabel={(await getTranslations("home"))("cta_learn")}
@@ -168,6 +169,7 @@ export default async function LessonPage({
       href={downloadHref}
       heroCtaId={HERO_CTA_ID}
       heroGateAll
+      phoneOff={!!pathArm}
     />
   );
   // Tutor row ("Grace · Lower Intermediate"), every width.
