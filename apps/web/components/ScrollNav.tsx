@@ -13,16 +13,18 @@ import Image from "next/image";
 // No ctaLabel = wordmark only; the pill's effects below all return early without it. The lesson page passes its own
 // download link (`href`) and hero button id (`heroCtaId`), and keeps the pill in every arm (Adam 11/30). `heroGateAll`
 // hides the pill at every width (not just phones) until the hero's button has gone under the bar, so the two don't
-// compete (lesson page, Adam 12/01).
+// compete (lesson page, Adam 12/01). `pillDesktopOnly` drops the pill below 1024px, where the lesson page's floating
+// Study card takes its place (path arm, Adam 12/04: two Try buttons on screen at once).
 // How far below the bar a section's top may still be when the bar takes its color: "basically at the top".
 const TOP_SLACK = 0.15;
 
-export default function ScrollNav({ ctaLabel, tracking = "", href = "/download", heroCtaId = "hero-cta", heroGateAll = false }: {
+export default function ScrollNav({ ctaLabel, tracking = "", href = "/download", heroCtaId = "hero-cta", heroGateAll = false, pillDesktopOnly = false }: {
   ctaLabel?: string;
   tracking?: string;
   href?: string;
   heroCtaId?: string;
   heroGateAll?: boolean;
+  pillDesktopOnly?: boolean;
 }) {
   const pillRef = useRef<HTMLAnchorElement>(null);
   const bgRef = useRef<HTMLDivElement>(null);
@@ -106,7 +108,7 @@ export default function ScrollNav({ ctaLabel, tracking = "", href = "/download",
         </a>
         {/* Plain <a> to /download (or the lesson's /download/{slug}), same as the hero CTA (middleware redirect, unprefixed only). */}
         {ctaLabel && (
-          <span ref={wrapRef} className={`nav-pill flex${heroGateAll ? " nav-pill-gate-all" : ""}`}>
+          <span ref={wrapRef} className={`nav-pill flex${heroGateAll ? " nav-pill-gate-all" : ""}${pillDesktopOnly ? " nav-pill-lg-only" : ""}`}>
             <a
               ref={pillRef}
               href={href}

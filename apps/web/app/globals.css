@@ -38,6 +38,8 @@ body {
 @media (max-width: 859px) { .nav-pill:not(.nav-pill-on) { opacity: 0; visibility: hidden; } }
 /* Lesson page (Adam 12/01): every width waits for the hero's button, so the two Try buttons never compete. */
 .nav-pill-gate-all:not(.nav-pill-on) { opacity: 0; visibility: hidden; }
+/* Lesson page, path arm (Adam 12/04): below 1024px the floating Study card (.lpp-bar) is the Try button, so the bar's goes. */
+@media (max-width: 1023px) { .nav-pill-lg-only { display: none; } }
 .cta-3d:active { transform: translateY(4px); box-shadow: 0 0 0 transparent; transition-duration: .08s; }
 /* --cta is a registered color so it can blend: the sticker-circle button (and the top bar while it's the one on screen)
    drifts through the 5 sticker outline colors, going round the circle, 6s each (Adam 11/17: "quite a slow animation").
