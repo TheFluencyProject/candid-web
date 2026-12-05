@@ -60,8 +60,8 @@ export const CREATOR_INVITE_COPY = {
       ko: "💪 영상을 짧고 체계적인 레슨으로 나눠, 매일 10분 공부하는 습관을 만들어 줘요",
     },
     {
-      en: "📝 Includes a variety of helpful language learning features, such as: shadowing practice, vocab review, looking up & saving words, listening in the background",
-      ko: "📝 섀도잉 연습, 단어 복습, 단어 찾기와 저장, 백그라운드 듣기 같은 다양한 언어 학습 기능이 있어요",
+      en: "📝 Includes a variety of helpful language learning features, such as: looking up & saving words, shadowing, vocab review, listening in the background, & more",
+      ko: "📝 단어 찾기와 저장, 섀도잉, 단어 복습, 백그라운드 듣기 등 다양한 언어 학습 기능이 있어요",
     },
     {
       en: "😄 Makes learning more fun with gamified features like streaks, widgets, & stickers",
@@ -76,8 +76,8 @@ export const CREATOR_INVITE_COPY = {
   },
   // `conversion` and `feedback_intro` render as two bullets under `positive_signs`.
   conversion: {
-    en: "9% of students who study in the app end up paying for a membership, higher than the industry average.",
-    ko: "앱에서 공부하는 학생의 9%가 유료 멤버십에 가입해요. 업계 평균보다 높은 수치예요.",
+    en: "Roughly 10% of students who study in the app end up paying for a membership, higher than the industry average.",
+    ko: "앱에서 공부하는 학생의 약 10%가 유료 멤버십에 가입해요. 업계 평균보다 높은 수치예요.",
   },
   feedback_intro: {
     en: "Below are a few messages we’ve received from our students about their love for the app:",
