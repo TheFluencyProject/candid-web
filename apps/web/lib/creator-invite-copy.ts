@@ -122,8 +122,8 @@ export const CREATOR_INVITE_COPY = {
     ko: "크리에이터님이 앱에 초대한 학생이 구독하면, 그 학생이 구독을 유지하는 동안 구독료의 상당한 비율을 받으시게 돼요.",
   },
   other_students: {
-    en: "Even for students you didn’t personally invite into the app, you’ll still earn money. A smaller proportion of their subscription is shared in a pool with all Candid creators based on who the student studied with.",
-    ko: "직접 초대하지 않은 학생에게서도 수익이 생겨요. 그 학생들의 구독료 중 더 작은 비율이 모든 Candid 크리에이터가 함께하는 풀(pool)에 모이고, 학생이 누구의 콘텐츠로 공부했는지에 따라 나눠 지급돼요.",
+    en: "Even for students you didn’t personally invite into the app, you’ll still earn money. A smaller proportion of each student’s subscription is shared in a pool with Candid creators based on who the student studied with.",
+    ko: "직접 초대하지 않은 학생에게서도 수익이 생겨요. 각 학생의 구독료 중 더 작은 비율이 Candid 크리에이터들이 함께하는 풀(pool)에 모이고, 학생이 누구의 콘텐츠로 공부했는지에 따라 나눠 지급돼요.",
   },
 
   early_creators: {
