@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { ACCENT, SCREEN_STYLE, StatusIcons } from "@/components/PhoneClipHero";
 import DownloadCta from "@/components/DownloadCta";
-import { Timeline, ease, u } from "@/lib/keyframes";
+import { Timeline, ease, u, type Stop } from "@/lib/keyframes";
 import { usePhoneClock } from "@/lib/use-phone-clock";
 import { KNOWN, LEARNING, MONTH_TICKS } from "@/lib/progress-curve";
 
@@ -12,7 +12,8 @@ import { KNOWN, LEARNING, MONTH_TICKS } from "@/lib/progress-curve";
 // plans/landing-progress-focus-hanja-sections-2026-12-04.md. Plays once when scrolled to and holds (Q3).
 // Positions are the mockup's, in iOS points (u) of the 393pt screen; classes are .pg-* in globals.css.
 
-const DUR = 3.2; // the last beat (Known's end dot) lands at 2.9 s
+const K = 0.75; // every beat below runs at 0.75× its mockup time (Adam 12/05: "should all happen a bit faster")
+const DUR = 3.2 * K; // the last beat (Known's end dot) lands at 2.9 × K s
 const EO = ease("cubic-bezier(.2,.8,.2,1)");
 const GOLD = "#FFEC73"; // the app's VocabStanding.learning (rgb 1 / .925 / .45)
 const DRAW_A = 0.45, DRAW_D = 2.3; // the lines draw on over this
@@ -74,8 +75,9 @@ export default function ProgressPhone({ tag, title, subtitle, ctaLabel, ctaHref,
   }, [num]);
 
   const tl = new Timeline("pg", DUR, false);
-  const fadeIn = (a: number, d = 0.3) => tl.tl([[a, "opacity:0"], [a + d, "opacity:1"]]);
-  const rise = (a: number, dy: number) => tl.tl([[a, `opacity:0;transform:translateY(${dy}u)${EO}`], [a + 0.45, "opacity:1;transform:none"]]);
+  const at = (stops: Stop[], timing?: string) => tl.tl(stops.map(([t, p]): Stop => [t * K, p]), timing);
+  const fadeIn = (a: number, d = 0.3) => at([[a, "opacity:0"], [a + d, "opacity:1"]]);
+  const rise = (a: number, dy: number) => at([[a, `opacity:0;transform:translateY(${dy}u)${EO}`], [a + 0.45, "opacity:1;transform:none"]]);
 
 
   const series = [
@@ -141,7 +143,7 @@ export default function ProgressPhone({ tag, title, subtitle, ctaLabel, ctaHref,
                   return (
                     <g key={s.key}>
                       <path d={`${d} L${CH.w} ${CH.h} L0 ${CH.h} Z`} fill={`url(#pg-g${s.key})`} style={fadeIn(DRAW_A + DRAW_D * 0.55, 0.8)} />
-                      <path ref={s.key === "L" ? goldRef : undefined} d={d} pathLength={1} fill="none" stroke={s.color} strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round" style={{ strokeDasharray: "1 1", ...tl.tl([[DRAW_A, "stroke-dashoffset:1"], [DRAW_A + DRAW_D, "stroke-dashoffset:0"]], "cubic-bezier(.45,.05,.35,1)") }} />
+                      <path ref={s.key === "L" ? goldRef : undefined} d={d} pathLength={1} fill="none" stroke={s.color} strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round" style={{ strokeDasharray: "1 1", ...at([[DRAW_A, "stroke-dashoffset:1"], [DRAW_A + DRAW_D, "stroke-dashoffset:0"]], "cubic-bezier(.45,.05,.35,1)") }} />
                       <circle cx={ex.toFixed(1)} cy={ey.toFixed(1)} r="4.8" fill={s.color} style={fadeIn(DRAW_A + DRAW_D - 0.1, 0.25)} />
                     </g>
                   );
