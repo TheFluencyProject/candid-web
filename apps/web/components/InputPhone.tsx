@@ -455,8 +455,9 @@ export function CiPhone({ clips, label, hero = false, seed, seeMore }: PhoneProp
       // The chip being said = the last chip that has started (gaps keep the previous one lit, as in the app).
       const lit = phase === "intro" ? -1 : clip.chips.reduce((k, [, cs], i) => (v >= cs ? i : k), -1);
       chips.forEach((el, i) => el.classList.toggle("ci-lit", i === lit));
-      // The key-term bubble is up for the whole line; the app hides it under a peek.
-      tutor.classList.toggle("ci-show", phase === "play" && s > 0.25);
+      // The key-term bubble is up for the whole line; the app hides it under a peek. In the hero it appears as
+      // its word starts being said (Adam 12/05: "appear right as they start to say it").
+      tutor.classList.toggle("ci-show", phase === "play" && (hero ? v >= clip.chips[clip.star][1] : s > 0.25));
       if (hero) return;
       const peekUp = phase === "peek";
       dim.style.opacity = peekUp ? "0.35" : "0";
