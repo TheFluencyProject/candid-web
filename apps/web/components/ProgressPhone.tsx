@@ -43,6 +43,7 @@ const pts = (vals: number[]) => vals.map((v, i): [number, number] => [(i / (vals
 const line = (p: [number, number][]) => "M" + p.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(" L");
 
 export default function ProgressPhone({ tag, title, subtitle, ctaLabel, ctaHref, tracking, screenTitle, learning, known, saved, count, months, rows }: Props) {
+  const [before, num, after] = count;
   const phoneRef = useRef<HTMLDivElement>(null);
   const numRef = useRef<HTMLSpanElement>(null);
   const goldRef = useRef<SVGPathElement>(null);
@@ -76,7 +77,6 @@ export default function ProgressPhone({ tag, title, subtitle, ctaLabel, ctaHref,
   const fadeIn = (a: number, d = 0.3) => tl.tl([[a, "opacity:0"], [a + d, "opacity:1"]]);
   const rise = (a: number, dy: number) => tl.tl([[a, `opacity:0;transform:translateY(${dy}u)${EO}`], [a + 0.45, "opacity:1;transform:none"]]);
 
-  const [before, num, after] = count;
 
   const series = [
     { key: "L", vals: LEARNING, color: GOLD },
