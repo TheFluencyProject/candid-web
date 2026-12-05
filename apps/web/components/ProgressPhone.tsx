@@ -92,14 +92,9 @@ export default function ProgressPhone({ tag, title, subtitle, ctaLabel, ctaHref,
               <StatusIcons />
             </div>
             <div style={fadeIn(0.1)}>
+              {/* title only: no back / more buttons (Adam 12/05: "remove the top left and right button") */}
               <div className="pg-hdr">
-                <span className="pg-cbtn">
-                  <svg viewBox="0 0 10 18" aria-hidden><path d="M8.5 1.5L1.5 9l7 7.5" stroke="currentColor" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                </span>
                 <span className="pg-ht">{screenTitle}</span>
-                <span className="pg-cbtn pg-r">
-                  <svg viewBox="0 0 24 6" aria-hidden><circle cx="3" cy="3" r="2.6" fill="currentColor" /><circle cx="12" cy="3" r="2.6" fill="currentColor" /><circle cx="21" cy="3" r="2.6" fill="currentColor" /></svg>
-                </span>
               </div>
             </div>
             <div className="pg-ctr" style={{ top: u(116), ...rise(0.25, 10) }}>
