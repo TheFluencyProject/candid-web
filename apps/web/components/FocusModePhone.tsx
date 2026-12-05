@@ -1,12 +1,15 @@
 "use client";
 
 import { useRef } from "react";
-import { ACCENT, SCREEN_STYLE, StatusIcons } from "@/components/PhoneClipHero";
+import { SCREEN_STYLE, StatusIcons } from "@/components/PhoneClipHero";
+
+// Each landing section has its own accent (Adam 12/05): Focus Mode is purple, on its tag, Try button and in its phone.
+const PURPLE = "#C9B8FF";
 import DownloadCta from "@/components/DownloadCta";
 import { Timeline, ease, u } from "@/lib/keyframes";
 import { usePhoneClock } from "@/lib/use-phone-clock";
 
-// Home "Focus Mode": a mint ring fills around the Candid icon, the icon flips over to a mint circle with a check,
+// Home "Focus Mode": a ring (the section color) fills around the Candid icon, the icon flips over to a filled circle with a check,
 // then TikTok, Candy Crush and Tinder unlock. Mockup tmp/mesh-mockups/focus-mode/once.html Y2 (?ctx=Y2, gx.js),
 // plan plans/landing-progress-focus-hanja-sections-2026-12-04.md. Plays ONCE when scrolled to and holds the last
 // frame (Adam 12/04: "it shouldn't repeat endlessly, it should just do it once and be done"). No replay.
@@ -36,7 +39,7 @@ export default function FocusModePhone({ tag, title, subtitle, ctaLabel, ctaHref
   return (
     <section className="sd-sec fm-sec">
       <div className="sd-copy">
-        <span className="sd-tag" style={{ ["--a" as string]: ACCENT }}>
+        <span className="sd-tag" style={{ ["--a" as string]: PURPLE }}>
           {/* Phosphor shield (fill) */}
           <svg viewBox="0 0 256 256" aria-hidden>
             <path d="M224,56v56c0,52.72-25.52,84.67-46.93,102.19-23.06,18.86-46,25.27-47,25.53a8,8,0,0,1-4.2,0c-1-.26-23.91-6.67-47-25.53C57.52,196.67,32,164.72,32,112V56A16,16,0,0,1,48,40H208A16,16,0,0,1,224,56Z" />
@@ -45,11 +48,11 @@ export default function FocusModePhone({ tag, title, subtitle, ctaLabel, ctaHref
         </span>
         <h2>{title}</h2>
         <p className="sd-sub">{subtitle}</p>
-        <DownloadCta label={ctaLabel} tracking={tracking} className="mt-6" href={ctaHref} />
+        <DownloadCta label={ctaLabel} tracking={tracking} className="mt-6" href={ctaHref} color={PURPLE} />
       </div>
       <div className="fm-phone-wrap">
         <div ref={phoneRef} className="fm-phone" role="img" aria-label={`${tag}: ${title}. ${subtitle}`}>
-          <div className="fm-screen" style={{ ...SCREEN_STYLE, ["--a" as string]: ACCENT }}>
+          <div className="fm-screen" style={{ ...SCREEN_STYLE, ["--a" as string]: PURPLE }}>
             <div className="fm-bg" />
             {/* the ring fills, then fades as Candid flips */}
             <span className="fm-layer" style={{ transformOrigin: `${u(196.5)} ${u(RY)}`, ...tl.tl([[TC - 0.05, "opacity:1"], [TC + 0.2, "opacity:0"]]) }}>
@@ -67,7 +70,7 @@ export default function FocusModePhone({ tag, title, subtitle, ctaLabel, ctaHref
                 </span>
               </span>
             </span>
-            {/* …and its back face, a mint circle, turns in and a check draws on (12/04: "a circle not square") */}
+            {/* …and its back face, a filled circle, turns in and a check draws on (12/04: "a circle not square") */}
             <span className="fm-tile" style={{ left: u(196.5 - CS / 2), top: u(RY - CS / 2), width: u(CS), height: u(CS), ...tl.tl([[TC + 0.2, `${FLIP(-90)};opacity:0`], [TC + 0.21, `${FLIP(-90)};opacity:1${EO}`], [TC + 0.5, `${FLIP(0)};opacity:1`]]) }}>
               <span className="fm-chk">
                 <svg viewBox="0 0 30 30" aria-hidden>

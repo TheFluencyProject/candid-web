@@ -6,7 +6,12 @@ import type Hls from "hls.js";
 import type { MarketingClip } from "@/lib/api";
 import { isRestrictedInAppBrowser } from "@/lib/platform";
 import { cover_position_x } from "@/lib/clip-crop";
-import { ACCENT, SCREEN_STYLE, StatusIcons } from "@/components/PhoneClipHero";
+import { SCREEN_STYLE, StatusIcons } from "@/components/PhoneClipHero";
+
+// Each landing section has its own accent (Adam 12/05: "a dif color for each one"): Shadowing is sky blue, on its tag,
+// Try button and in its phone (word pill, karaoke, cover, bar, record button). DEEP = the darker shade the green #62B984 was.
+const COLOR = "#A4D8FE";
+const DEEP = "#6FA9DC";
 import DownloadCta from "@/components/DownloadCta";
 
 // Home "Speak Korean like a native would": App Store screenshot 4 brought to life (mockup
@@ -263,10 +268,10 @@ export default function ShadowDeck({ tag, title, subtitle, clips, ctaLabel, ctaH
   if (clips.length < 2) return null;
 
   return (
-    <section ref={sectionRef} className="sd-sec">
+    <section ref={sectionRef} className="sd-sec" style={{ ["--a" as string]: COLOR, ["--a-deep" as string]: DEEP }}>
       <div className="sd-copy">
         {/* Adam 11/17: a small tag naming the feature: accent text on a faint accent fill. */}
-        <span className="sd-tag" style={{ ["--a" as string]: ACCENT }}>
+        <span className="sd-tag">
           {/* Phosphor microphone (fill), same as the path's speak coin */}
           <svg viewBox="0 0 256 256" aria-hidden>
             <path d="M80,128V64a48,48,0,0,1,96,0v64a48,48,0,0,1-96,0Zm128,0a8,8,0,0,0-16,0,64,64,0,0,1-128,0,8,8,0,0,0-16,0,80.11,80.11,0,0,0,72,79.6V240a8,8,0,0,0,16,0V207.6A80.11,80.11,0,0,0,208,128Z" />
@@ -275,8 +280,8 @@ export default function ShadowDeck({ tag, title, subtitle, clips, ctaLabel, ctaH
         </span>
         <h2>{title}</h2>
         <p className="sd-sub">{subtitle}</p>
-        {/* Adam 11/17: a Try button here too, mint */}
-        <DownloadCta label={ctaLabel} tracking={tracking} className="mt-6" href={ctaHref} />
+        {/* Adam 11/17: a Try button here too, in the section's color (12/05) */}
+        <DownloadCta label={ctaLabel} tracking={tracking} className="mt-6" href={ctaHref} color={COLOR} />
       </div>
       <div className="sd-phone-wrap">
         <div className="sd-phone" role="img" aria-label={`${title}. ${subtitle}`}>
@@ -331,7 +336,7 @@ export default function ShadowDeck({ tag, title, subtitle, clips, ctaLabel, ctaH
                   />
                   <video muted playsInline preload="none" />
                   <div className="sd-scrim" />
-                  <div className="sd-pill" style={{ backgroundColor: ACCENT }}>
+                  <div className="sd-pill" style={{ backgroundColor: COLOR }}>
                     <span className="sd-pill-txt">{t("speak_now")}</span>
                     {/* the app's LessonModeTopPill .success: bold black checkmark, same pill height */}
                     <svg className="sd-pill-chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
