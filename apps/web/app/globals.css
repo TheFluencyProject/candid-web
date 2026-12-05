@@ -430,11 +430,6 @@ html {
 .pg-post { margin-left: calc(8 * var(--pt)); }
 /* a unit with no space before it ("1,706개", "1,706語"): a hair of room, so it doesn't touch the big number's last digit */
 .pg-tight { margin-left: calc(3 * var(--pt)); }
-/* odometer: each digit's 0–9 strip rolls up to it */
-.pg-od { display: inline-block; height: 1em; overflow: hidden; }
-.pg-ods { display: block; }
-.pg-ods b { display: block; height: 1em; line-height: 1; font-weight: inherit; }
-.pg-oc { display: inline-block; line-height: 1; }
 .pg-leg { position: absolute; display: flex; gap: calc(16 * var(--pt)); z-index: 4; }
 .pg-leg span { display: inline-flex; align-items: center; gap: calc(7 * var(--pt)); font-size: calc(14 * var(--pt)); font-weight: 600; color: var(--c); }
 .pg-leg i { width: calc(9 * var(--pt)); height: calc(9 * var(--pt)); border-radius: 50%; background: var(--c); }
