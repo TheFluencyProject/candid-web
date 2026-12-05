@@ -1,7 +1,10 @@
 "use client";
 
 import { useRef } from "react";
-import { ACCENT, SCREEN_STYLE, StatusIcons } from "@/components/PhoneClipHero";
+import { SCREEN_STYLE, StatusIcons } from "@/components/PhoneClipHero";
+
+// Each landing section has its own accent (Adam 12/05): Hanja is orange, on its tag, Try button and in its phone.
+const ORANGE = "#FFC48A";
 import DownloadCta from "@/components/DownloadCta";
 import { Timeline, ease, u, type Stop } from "@/lib/keyframes";
 import { usePhoneClock } from "@/lib/use-phone-clock";
@@ -55,17 +58,17 @@ export default function HanjaPhone({ tag, title, subtitle, ctaLabel, ctaHref, tr
     <section className="hj-sec">
       <div className="sd-sec hj-grid">
         <div className="sd-copy">
-          <span className="sd-tag" style={{ ["--a" as string]: ACCENT }}>
+          <span className="sd-tag" style={{ ["--a" as string]: ORANGE }}>
             {/* 字 (character), bold sans (pick K2): the tag's icon, the one character the site draws */}
             <span className="hj-gl" aria-hidden>字</span>
             {tag}
           </span>
           <h2>{title}</h2>
           <p className="sd-sub">{subtitle}</p>
-          <DownloadCta label={ctaLabel} tracking={tracking} className="mt-6" href={ctaHref} />
+          <DownloadCta label={ctaLabel} tracking={tracking} className="mt-6" href={ctaHref} color={ORANGE} />
         </div>
         <div className="hj-phone-wrap">
-          <div ref={phoneRef} className="hj-phone" role="img" aria-label={`${tag}: ${title}. ${subtitle}`} style={{ ["--a" as string]: ACCENT }}>
+          <div ref={phoneRef} className="hj-phone" role="img" aria-label={`${tag}: ${title}. ${subtitle}`} style={{ ["--a" as string]: ORANGE }}>
             <div className="hj-screen" style={SCREEN_STYLE}>
               {/* each line's paused frame: the first always under, each later one fades in over it */}
               {words.map((w, k) => {
