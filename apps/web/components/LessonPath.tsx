@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef } from "react";
 import DownloadCta from "@/components/DownloadCta";
 
 // "Your path to conversational fluency" (mockup P1, Adam 11/11–11/17): the app's own lesson path (LessonHubPath:
-// coins with a 3D lip on the wave, a sticker beside each indent, gray until earned) for three real lessons. The
+// coins with a 3D lip on the wave, a sticker beside each indent, gray until earned) for two real lessons. The
 // heading pins while the path scrolls up past it with the page, and a coin flips to its lesson's color the moment
 // its centre passes a line a bit below mid-screen (a lesson's sticker colors in with its Play coin). Scrolling back up never un-lights one.
 // No pulse, no labels, no transitions.

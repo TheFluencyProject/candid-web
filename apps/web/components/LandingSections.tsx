@@ -64,14 +64,13 @@ async function load_korean_tutors(locale: string): Promise<TutorCard[]> {
   }
 }
 
-// The path section's three real lessons (Didi, Hayden, Grace: Adam's picks 11/17), each in its own lesson accent
+// The path section's two real lessons (Didi, Hayden: Adam's picks 11/17; Grace dropped 12/05, the section ran too tall), each in its own lesson accent
 // with one of its own stickers beside its indent coin (public/landing/path-<id>-{locked,accent}.webp, w × h).
 // `title_id`: a part of a split video shows its full lesson's title, not the part's (Adam 11/18).
 // `title_en`: Adam's own wording + Title Case for the English page (11/18); other locales keep the fetched title.
 const PATH_LESSONS: { lesson_id: string; title_id?: string; title_en?: string; accent: string; sticker: PathLesson["sticker"] }[] = [
   { lesson_id: "b66d4cb2-701f-43fb-b9b4-a10ec5ffa75e", title_id: "976b8bd3-087c-43bf-9e37-376f71dee399", title_en: "Korean Superstitions 🧿", accent: "#3ADAFF", sticker: { id: "didi-scary", w: 280, h: 205 } }, // Didi, 무서운 이야기 Part 7
   { lesson_id: "9a2983f0-f768-49d7-8bce-7a73b92bcecc", title_id: "87641d82-ac46-48e5-8de1-1ed0b3e6edac", title_en: "Tour My Home With Me 🏠", accent: "#C8C5F0", sticker: { id: "hayden-home1", w: 280, h: 218 } }, // Hayden, Tour my Home Part 1
-  { lesson_id: "09f99480-beb1-4269-8bf1-208f8d340dd0", accent: "#FDC39C", sticker: { id: "grace-kimchi", w: 173, h: 280 } }, // Grace, Making Kimchi
 ];
 
 // Fisher–Yates. Runs server-side (the route is dynamic — page.tsx reads
