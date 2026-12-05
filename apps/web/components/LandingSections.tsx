@@ -73,6 +73,18 @@ const PATH_LESSONS: { lesson_id: string; title_id?: string; title_en?: string; a
   { lesson_id: "9a2983f0-f768-49d7-8bce-7a73b92bcecc", title_id: "87641d82-ac46-48e5-8de1-1ed0b3e6edac", title_en: "Tour My Home With Me 🏠", accent: "#C8C5F0", sticker: { id: "hayden-home1", w: 280, h: 218 } }, // Hayden, Tour my Home Part 1
 ];
 
+// The shadowing section's clips (caption segment ids), picked by hand (Adam 12/05): a creator starring a clip
+// no longer puts it on the home page (Dora's bed-making line did). These were the ones playing before 11/19.
+const SHADOW_CLIP_IDS = [
+  "834256e6-1c61-4f46-acf6-575fb1ca9e5c", // Mia: 오늘은 비가 많이 많이 왔어요.
+  "4c0b53e7-fd5c-4675-ac66-17ed87d731f0", // Hayden: 이 공간은 거실이에요.
+  "e33d5229-7671-4992-9e2f-f75a79181d30", // Hayden: 오늘은 한국이 이겼으면 좋겠다.
+  "e4149ca4-2915-4b6d-91aa-27ac65c7d973", // Grace: 만들기도 엄청 쉬워요.
+  "e03d9a05-0e5f-408d-a0f2-c7abb68a1397", // Grace: 밥 먹고 카페 갈래?
+  "773fd649-216c-4fb9-ab10-bdae5f7b707b", // Grace: 메뉴도 엄청 다양하고 사람도 많고
+  "ae43d8c6-1f1a-4bb7-8f77-8fb1ad12d9b4", // Hansoo: 여기 마이클 잭슨의 노래도 있네요.
+];
+
 // Fisher–Yates. Runs server-side (the route is dynamic — page.tsx reads
 // headers()), so the order is fixed before hydration — no SSR/client mismatch.
 export function shuffle<T>(arr: T[]): T[] {
@@ -174,11 +186,12 @@ export default async function LandingSections({ locale, clips, ctaHref }: Props)
     )
   ).filter((l): l is PathLesson => l !== null);
 
-  // The shadowing section's cards: the same starred clips, starting halfway through so its phone
-  // never opens on the hero's clip. Only lines with word timings (karaoke + the hidden word) that fit
-  // the card in two rows; a handful is plenty for the loop. Fewer than 2 hides the section.
+  // The shadowing section's cards: only the hand-picked SHADOW_CLIP_IDS among the starred clips, starting
+  // halfway through so its phone never opens on the hero's clip. Only lines with word timings (karaoke + the
+  // hidden word) that fit the card in two rows; a handful is plenty for the loop. Fewer than 2 hides the section.
   const SHADOW_MAX_CHARS = 15; // Korean characters, spaces not counted: 17 already wraps to 3 rows
   const shadow_clips = [...all_clips.slice(Math.floor(all_clips.length / 2)), ...all_clips.slice(0, Math.floor(all_clips.length / 2))]
+    .filter((c) => SHADOW_CLIP_IDS.includes(c.caption_segment_id))
     .filter((c) => (c.word_level_captions?.length ?? 0) > 0 && c.text.replace(/\s/g, "").length <= SHADOW_MAX_CHARS)
     .slice(0, 5);
 
