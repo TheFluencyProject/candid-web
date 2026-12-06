@@ -7,8 +7,8 @@ import ReviewSlider from "@/components/ReviewSlider";
 // ORDER = SHOW ORDER, strongest sell first. The slider starts at the top of this list.
 const REVIEWS = [
   { id: "madina_new", name: "Madina" }, // my favorite way to learn Korean — always first
-  { id: "mank", name: "m-ank" }, // App Store 12/06: deleted two other language apps for this one
   { id: "luke", name: "Luke" }, // best Korean app, better than Duolingo + Memrise
+  { id: "mank", name: "m-ank" }, // App Store 12/06: deleted two other language apps for this one
   { id: "moi", name: "Moi" }, // stands out vs bunpo + TTMIK
   { id: "camille", name: "Camille" }, // Korean Mode lock = accountability
   { id: "madina", name: "Madina" }, // natural and enjoyable
