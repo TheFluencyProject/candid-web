@@ -39,7 +39,7 @@ const SHARE_DESCRIPTIONS: Record<Locale, string> = {
 // so there's no translation context here — keep the little UI copy in a local map.
 // scanLabel/inlineLabel are the desktop-cta-qr morph/inline arms' copy; that test is en only, so other locales fall back to en.
 const COPY: Record<Locale, { cta: (name: string) => string; qrTitle: string; scanLabel?: string; inlineLabel?: string; privacy: string; terms: string }> = {
-  en: { cta: (name) => `Study with ${name}`, qrTitle: "Download Candid to get started", scanLabel: "SCAN TO GET STARTED", inlineLabel: "Scan to study for free", privacy: "Privacy", terms: "Terms" },
+  en: { cta: (name) => `Study with ${name}`, qrTitle: "Download Candid to get started", scanLabel: "SCAN TO GET STARTED", inlineLabel: "Scan to get started", privacy: "Privacy", terms: "Terms" },
   ko: { cta: (name) => `${name}와 공부하기`, qrTitle: "Candid 다운로드하고 시작하기", privacy: "개인정보", terms: "이용약관" },
   ja: { cta: (name) => `${name}と勉強する`, qrTitle: "Candidをダウンロードしてはじめよう", privacy: "プライバシー", terms: "利用規約" },
   zh: { cta: (name) => `和${name}一起学习`, qrTitle: "下载 Candid，马上开始", privacy: "隐私", terms: "条款" },
@@ -158,7 +158,7 @@ export default async function LessonPage({
   const pathCopy = pathArm ? ((await getMessages()).lesson_path as LessonPathCopy) : null;
   const downloadHref = `/download/${lesson.tutor_slug}?l=${lesson.lesson_id}`;
   const ctaLabel = copy.cta(lesson.tutor_name || "Candid");
-  // Every arm (Adam 11/30): the home screen's pinned top bar — wordmark + its "Try for free" pill, here to this
+  // Every arm (Adam 11/30): the home screen's pinned top bar — wordmark + its "Get started" pill, here to this
   // lesson's download link; the pill shows once the hero's own button has gone under the bar, at every width
   // (desktop too, Adam 12/01: otherwise the two buttons compete).
   const nav = (

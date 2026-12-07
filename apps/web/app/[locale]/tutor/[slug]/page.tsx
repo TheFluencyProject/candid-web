@@ -448,7 +448,7 @@ export default async function TutorPage({ params, searchParams }: Props) {
 
       {/* ─── tutor-page-sections arm: the "How Candid works" divider + home sections in place of the creators row.
              Their buttons keep this tutor's /download link, so installs stay theirs. ─── */}
-      {sectionsArm === "sections" && <HowItWorksSections locale={locale} ctaHref={cta_href} />}
+      {sectionsArm === "sections" && <HowItWorksSections locale={locale} ctaHref={cta_href} ctaLabel={t("get_started")} />}
       <FlagExposure flag={TUTOR_SECTIONS_FLAG_KEY} variant={sectionsArm} />
       {/* The title arm only shows at lg+, so only visitors that wide at load count. */}
       <FlagExposure flag={TUTOR_TITLE_FLAG_KEY} variant={titleArm} minWidth={1024} />

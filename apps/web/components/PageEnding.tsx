@@ -17,7 +17,7 @@ const STICKERS: [string, number, number, number, number, number][] = [
   ["end-ellie-05-c2dd94", 7.7, 10.0, 109, -2, 3.1],
 ];
 
-export default async function PageEnding({ tracking, ctaHref }: { tracking: string; ctaHref?: string }) {
+export default async function PageEnding({ tracking, ctaHref, ctaLabel }: { tracking: string; ctaHref?: string; ctaLabel?: string }) {
   const t = await getTranslations("home");
   return (
     // One screen under the top bar, the line centered (Adam 11/17).
@@ -32,7 +32,7 @@ export default async function PageEnding({ tracking, ctaHref }: { tracking: stri
               wm: () => <img className="pe-wm" src="/wordmark-white.svg" alt="Candid" />,
             })}
           </h2>
-          <DownloadCta label={t("cta_learn")} tracking={tracking} className="mt-6 cta-cycle" href={ctaHref} />
+          <DownloadCta label={ctaLabel ?? t("cta_learn")} tracking={tracking} className="mt-6 cta-cycle" href={ctaHref} />
         </div>
         {STICKERS.map(([file, x, y, h, r, d]) => (
           <div key={file} className="pe-p" style={{ left: `${x}%`, top: `${y}%` }}>
