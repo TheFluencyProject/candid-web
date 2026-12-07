@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import Image from "next/image";
 
-// Fixed top bar (wordmark + Try for free), visible from the first frame (Adam 11/17: it used to slide in only
+// Fixed top bar (wordmark + Get started), visible from the first frame (Adam 11/17: it used to slide in only
 // once the hero's own CTA had scrolled off), so a download button is always one tap away. Phones hide its button until the
 // hero's has scrolled under the bar (Adam 11/18, below).
 // Its button takes the color of the Try button ([data-primary-cta]) of the section at the top of the page: it only
