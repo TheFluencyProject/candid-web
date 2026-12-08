@@ -6,7 +6,7 @@ import LandingSections from "@/components/LandingSections";
 // Rendered by the lesson page (lesson-page-sections) and tutor pages (tutor-page-sections) in their sections arm.
 // ctaHref: where the sections' download buttons go (the page's own /download/<slug> link).
 // ctaLabel: tutor pages pass their "TRY FOR FREE"; lesson pages keep the home sections' "GET STARTED".
-export default async function HowItWorksSections({ locale, ctaHref, ctaLabel }: { locale: string; ctaHref: string; ctaLabel?: string }) {
+export default async function HowItWorksSections({ locale, ctaHref, ctaLabel, share }: { locale: string; ctaHref: string; ctaLabel?: string; share: "lesson" | "tutor" }) {
   const tHome = await getTranslations("home");
   return (
     // Options 6 + 9 combined (Adam 11/17): the caps label in an outlined pill sitting on a gray hairline; below the
@@ -25,7 +25,7 @@ export default async function HowItWorksSections({ locale, ctaHref, ctaLabel }: 
         </h2>
       </div>
       <NextIntlClientProvider>
-        <LandingSections locale={locale} ctaHref={ctaHref} ctaLabel={ctaLabel} />
+        <LandingSections locale={locale} ctaHref={ctaHref} ctaLabel={ctaLabel} share={share} />
       </NextIntlClientProvider>
     </div>
   );
