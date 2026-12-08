@@ -290,7 +290,7 @@ export default async function LessonPage({
 
       {/* lesson-page-sections test arm: the home page's sections under the first screen, so the heading
           only shows once the visitor scrolls. Their buttons keep this lesson's download link. */}
-      {sectionsVariant === "sections" && <HowItWorksSections locale={locale} ctaHref={downloadHref} />}
+      {sectionsVariant === "sections" && <HowItWorksSections locale={locale} ctaHref={downloadHref} share="lesson" />}
       <FlagExposure flag={LESSON_SECTIONS_FLAG_KEY} variant={sectionsVariant} />
       <FlagExposure flag={LESSON_HERO_FLAG_KEY} variant={path ? heroVariant : undefined} />
 

@@ -161,9 +161,11 @@ export async function loadInputClips(locale: string): Promise<InputPhoneClip[]> 
 // clips: pass the ones the page already loaded (home's hero shows them too), else they're loaded here.
 // ctaHref: where the sections' download buttons go (default /download).
 // ctaLabel: the buttons' label — tutor pages pass their own "TRY FOR FREE"; home + lesson pages say "GET STARTED" (cta_learn).
-type Props = { locale: string; clips?: MarketingClip[]; ctaHref?: string; ctaLabel?: string };
+// share: under a lesson or tutor page (Adam 12/08) — the steps path goes after the phone sections; lesson pages' visitors
+// already watch vlogs, so the listening + shadowing sections pitch saving words and speaking instead of "in context".
+type Props = { locale: string; clips?: MarketingClip[]; ctaHref?: string; ctaLabel?: string; share?: "lesson" | "tutor" };
 
-export default async function LandingSections({ locale, clips, ctaHref, ctaLabel: ctaLabelProp }: Props) {
+export default async function LandingSections({ locale, clips, ctaHref, ctaLabel: ctaLabelProp, share }: Props) {
   const t = await getTranslations("home");
   const ctaLabel = ctaLabelProp ?? t("cta_learn");
   // tracking-wide was tuned for the uppercase Latin labels; it just looks loose on Hangul.
@@ -214,6 +216,9 @@ export default async function LandingSections({ locale, clips, ctaHref, ctaLabel
     roots: w.roots.map((r) => ({ syl: r.syl, meaning: text_in(r.meaning, locale), title: t("hanja_words_with", { syllable: r.syl }), words: r.words.map(([l, g]): [string, string] => [l, text_in(g, locale)]) })),
   }));
 
+  const lesson_copy = share === "lesson";
+  const path = path_lessons.length > 0 && <LessonPath title={t("path_title")} subtitle={t("path_subtitle")} ctaLabel={ctaLabel} ctaHref={ctaHref} tracking={tracking} lessons={path_lessons} />;
+
   return (
     <>
       {/* Section order (Adam 12/03): creators → steps → listening → speaking → students → garden → stickers.
@@ -222,9 +227,9 @@ export default async function LandingSections({ locale, clips, ctaHref, ctaLabel
       {/* Lessons ladder ("High-quality content for Korean learners") hidden for now (Adam 12/03): its heading never
           landed. To restore, uncomment this and its import (LessonLadder.tsx and its lessons_* copy are kept).
       <LessonLadder locale={locale} tutors={korean_tutors} ctaHref={ctaHref} /> */}
-      {path_lessons.length > 0 && <LessonPath title={t("path_title")} subtitle={t("path_subtitle")} ctaLabel={ctaLabel} ctaHref={ctaHref} tracking={tracking} lessons={path_lessons} />}
-      <InputPhone ctaLabel={ctaLabel} ctaHref={ctaHref} tracking={tracking} tag={t("input_tag")} title={t("input_title")} subtitle={t("input_subtitle")} seeMore={t("input_see_more")} clips={input_clips} seed={[DECK_SEED[0], text_in(DECK_SEED[1], locale)]} />
-      <ShadowDeck ctaLabel={ctaLabel} ctaHref={ctaHref} tracking={tracking} tag={t("shadow_tag")} title={t("shadow_title")} subtitle={t("shadow_subtitle")} clips={shadow_clips} />
+      {!share && path}
+      <InputPhone ctaLabel={ctaLabel} ctaHref={ctaHref} tracking={tracking} tag={t(lesson_copy ? "input_tag_lesson" : "input_tag")} title={t(lesson_copy ? "input_title_lesson" : "input_title")} subtitle={t(lesson_copy ? "input_subtitle_lesson" : "input_subtitle")} seeMore={t("input_see_more")} clips={input_clips} seed={[DECK_SEED[0], text_in(DECK_SEED[1], locale)]} />
+      <ShadowDeck ctaLabel={ctaLabel} ctaHref={ctaHref} tracking={tracking} tag={t("shadow_tag")} title={t(lesson_copy ? "shadow_title_lesson" : "shadow_title")} subtitle={t(lesson_copy ? "shadow_subtitle_lesson" : "shadow_subtitle")} clips={shadow_clips} />
       {/* Adam 12/04: after Shadowing, "progress, focus mode, hanja" (plan landing-progress-focus-hanja-sections-2026-12-04) */}
       <ProgressPhone
         ctaLabel={ctaLabel}
@@ -243,6 +248,7 @@ export default async function LandingSections({ locale, clips, ctaHref, ctaLabel
       />
       <FocusModePhone ctaLabel={ctaLabel} ctaHref={ctaHref} tracking={tracking} tag={t("focus_tag")} title={t("focus_title")} subtitle={t("focus_subtitle")} />
       <HanjaPhone ctaLabel={ctaLabel} ctaHref={ctaHref} tracking={tracking} tag={t("hanja_tag")} title={t("hanja_title")} subtitle={t("hanja_subtitle")} words={hanja_words} />
+      {share && path}
       <ReviewCards />
       {/* Garden section hidden for now (Adam 11/19): it's confusing, and 2 of 2 viewers so far stopped halfway
           through it and scrolled back up. To restore, uncomment this and its import (GardenGrow.tsx + its CSS are kept).
