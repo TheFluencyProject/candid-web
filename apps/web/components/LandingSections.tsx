@@ -162,7 +162,7 @@ export async function loadInputClips(locale: string): Promise<InputPhoneClip[]> 
 // ctaHref: where the sections' download buttons go (default /download).
 // ctaLabel: the buttons' label — tutor pages pass their own "TRY FOR FREE"; home + lesson pages say "GET STARTED" (cta_learn).
 // share: under a lesson or tutor page (Adam 12/08) — the steps path goes after the phone sections; lesson pages' visitors
-// already watch vlogs, so the listening + shadowing sections pitch saving words and speaking instead of "in context".
+// already watch vlogs, so the listening + shadowing section titles pitch saving words and speaking instead of "in context" (subtitles stay home's).
 type Props = { locale: string; clips?: MarketingClip[]; ctaHref?: string; ctaLabel?: string; share?: "lesson" | "tutor" };
 
 export default async function LandingSections({ locale, clips, ctaHref, ctaLabel: ctaLabelProp, share }: Props) {
@@ -228,8 +228,8 @@ export default async function LandingSections({ locale, clips, ctaHref, ctaLabel
           landed. To restore, uncomment this and its import (LessonLadder.tsx and its lessons_* copy are kept).
       <LessonLadder locale={locale} tutors={korean_tutors} ctaHref={ctaHref} /> */}
       {!share && path}
-      <InputPhone ctaLabel={ctaLabel} ctaHref={ctaHref} tracking={tracking} tag={t(lesson_copy ? "input_tag_lesson" : "input_tag")} title={t(lesson_copy ? "input_title_lesson" : "input_title")} subtitle={t(lesson_copy ? "input_subtitle_lesson" : "input_subtitle")} seeMore={t("input_see_more")} clips={input_clips} seed={[DECK_SEED[0], text_in(DECK_SEED[1], locale)]} />
-      <ShadowDeck ctaLabel={ctaLabel} ctaHref={ctaHref} tracking={tracking} tag={t("shadow_tag")} title={t(lesson_copy ? "shadow_title_lesson" : "shadow_title")} subtitle={t(lesson_copy ? "shadow_subtitle_lesson" : "shadow_subtitle")} clips={shadow_clips} />
+      <InputPhone ctaLabel={ctaLabel} ctaHref={ctaHref} tracking={tracking} tag={t(lesson_copy ? "input_tag_lesson" : "input_tag")} title={t(lesson_copy ? "input_title_lesson" : "input_title")} subtitle={t("input_subtitle")} seeMore={t("input_see_more")} clips={input_clips} seed={[DECK_SEED[0], text_in(DECK_SEED[1], locale)]} />
+      <ShadowDeck ctaLabel={ctaLabel} ctaHref={ctaHref} tracking={tracking} tag={t("shadow_tag")} title={t(lesson_copy ? "shadow_title_lesson" : "shadow_title")} subtitle={t("shadow_subtitle")} clips={shadow_clips} />
       {/* Adam 12/04: after Shadowing, "progress, focus mode, hanja" (plan landing-progress-focus-hanja-sections-2026-12-04) */}
       <ProgressPhone
         ctaLabel={ctaLabel}
