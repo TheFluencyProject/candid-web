@@ -172,7 +172,10 @@ export default async function CreatorInvitePage({ params }: Props) {
 
         <h2 className={h2}>{t(COPY.youre_invited)}</h2>
         {non_korean ? (
-          NON_KOREAN.launch.map((item, i) => <p key={i} className={p}>{t_en(item)}</p>)
+          <>
+            {NON_KOREAN.launch.map((item, i) => <p key={i} className={p}>{t_en(item)}</p>)}
+            {invite.teaching_language === "english" && <p className={p}>{t_en(NON_KOREAN.english_launch)}</p>}
+          </>
         ) : (
           <>
             {partners && <p className={p}>{t(partners)}</p>}
