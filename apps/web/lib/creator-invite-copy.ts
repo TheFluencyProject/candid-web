@@ -185,6 +185,8 @@ export const CREATOR_INVITE_NON_KOREAN = {
     { en: "We originally built Candid to support Korean creators & learners. We’ve partnered with the top Korean language creators, such as Grace Sooda ({grace}, 300k), Taehyun Woo ({taehyun}, 100k), and Didi ({didi_instagram}, 200k)." },
     { en: "We’re excited that Candid now fully supports {language} creators & learners as well. We’re now looking to partner with our early {language} creators, and we’d like to personally extend an invite to you." },
   ],
+  // English creators only (Adam's text, 2026-12-10): the last line of the page, under `launch`.
+  english_launch: { en: "We’re going to launch the English side of the app this January, after we finalize our partnerships with our early creators." },
   try_app_title: { en: "📱 Try the app" },
   try_app: [
     { en: "You can download the app {app_here} to look around. For now Candid is fully built out for Korean, so that’s the side you’ll see." },
