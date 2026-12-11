@@ -1,0 +1,34 @@
+# Runs scripts/seo-check.mjs after every Vercel deploy (plan site-seo-geo-2026-12-11, 7.7 item 4).
+# Previews are checked as previews (noindex expected); production is checked on joincandid.co + candidtutors.co.
+# No secret lives here. If preview protection is ever turned on, add a repo secret
+# VERCEL_AUTOMATION_BYPASS_SECRET in GitHub settings; it is passed through as SEO_CHECK_BYPASS.
+name: seo-check
+
+on: deployment_status
+
+permissions:
+  contents: read
+
+jobs:
+  seo-check:
+    if: github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.deployment.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check the deployed site
+        env:
+          SEO_CHECK_BYPASS: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+          DEPLOY_ENV: ${{ github.event.deployment.environment }}
+          DEPLOY_URL: ${{ github.event.deployment_status.environment_url }}
+        run: |
+          if [ "$DEPLOY_ENV" = "Production" ]; then
+            node --test-reporter=spec scripts/seo-check.mjs https://joincandid.co --expect=production --tutors=https://candidtutors.co
+          else
+            node --test-reporter=spec scripts/seo-check.mjs "$DEPLOY_URL" --expect=preview
+          fi
