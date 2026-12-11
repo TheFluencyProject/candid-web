@@ -138,9 +138,8 @@ export interface LessonMeta {
   duration_seconds?: number | null;
   published_at?: string | null;
   updated_at?: string | null;
-  shadowing_count?: number | null;
-  vocab_count?: number | null;
-  has_quiz?: boolean | null;
+  shadowing_expression_count?: number | null;
+  vocab_word_count?: number | null;
 }
 
 // Returns null only for genuine 404 ("no such lesson"). Transient failures
@@ -344,12 +343,15 @@ export async function submit_match_request(payload: MatchRequestPayload): Promis
 
 export interface SitemapTutor {
   slug: string;
+  name?: string | null;
   teaching_language: string;
+  profile_picture_url?: string | null;
+  large_profile_picture_url?: string | null;
   updated_at?: string | null;
 }
 
 export interface SitemapLesson {
-  lesson_id: string;
+  id: string;
   tutor_slug: string;
   teaching_language: string;
   updated_at?: string | null;
@@ -380,7 +382,7 @@ export async function fetchSitemapData(): Promise<SitemapData | null> {
 }
 
 // Languages that have public creators today (the creator row's languages). Used to list creators when
-// /public/sitemap isn't live, and for their photos either way.
+// /public/sitemap isn't live.
 const CREATOR_LANGUAGES = ["korean", "english", "chinese"];
 
 /** Every public creator with a photo, by language, from the creator row's own route (GET /public/tutors). */

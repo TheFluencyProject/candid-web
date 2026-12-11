@@ -95,9 +95,9 @@ async function searchDescription(lesson: LessonMeta, path: LessonPathData | null
   if (locale === "ko") return line;
   const nodes = path?.units.flatMap((u) => u.nodes) ?? [];
   const sum = (kind: string) => nodes.filter((n) => n.kind === kind).reduce((total, n) => total + (n.goal ?? 0), 0);
-  const expressions = lesson.shadowing_count ?? sum("speak");
-  const words = lesson.vocab_count ?? sum("vocab");
-  const quiz = lesson.has_quiz ?? nodes.some((n) => n.kind === "quiz");
+  const expressions = lesson.shadowing_expression_count ?? sum("speak");
+  const words = lesson.vocab_word_count ?? sum("vocab");
+  const quiz = nodes.some((n) => n.kind === "quiz");
   const band = lesson.difficulty_band ? BAND_LABELS[locale][lesson.difficulty_band] : null;
   const parts = [
     band,
