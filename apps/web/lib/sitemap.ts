@@ -1,6 +1,6 @@
 import "server-only";
 import { routing, type Locale } from "@/i18n/routing";
-import { fetchPublicCreators, fetchSitemapData } from "./api";
+import { fetchPublicCreators, fetchSitemapData, type SitemapTutor } from "./api";
 import { absoluteUrl, alternatesFor, indexedLocalesFor } from "./seo-rules";
 
 // The site's indexable addresses (plan site-seo-geo 7.2, 7.3, 7.4 item 2). Every address is built from the main
@@ -40,14 +40,10 @@ export function pageEntries(): SitemapEntry[] {
 
 export async function creatorEntries(): Promise<SitemapEntry[]> {
   const data = await fetchSitemapData().catch(() => null);
-  const photos = await fetchPublicCreators(data ? data.tutors.map((t) => t.teaching_language) : undefined);
-  const photoBySlug = new Map(photos.map((p) => [p.slug, p.large_profile_picture_url ?? p.profile_picture_url]));
   // The backend's list when it's live; until then the creator row's own list (no last-changed date).
-  const creators = data
-    ? data.tutors
-    : photos.map((p) => ({ slug: p.slug, teaching_language: p.teaching_language, updated_at: null }));
+  const creators: SitemapTutor[] = data ? data.tutors : await fetchPublicCreators();
   return creators.flatMap((c) => {
-    const photo = photoBySlug.get(c.slug);
+    const photo = c.large_profile_picture_url ?? c.profile_picture_url;
     return entries(`/tutor/${c.slug}`, indexedLocalesFor(c.teaching_language), {
       ...(c.updated_at ? { lastModified: c.updated_at } : {}),
       ...(photo ? { image: { url: photo } } : {}),
@@ -60,7 +56,7 @@ export async function lessonEntries(): Promise<SitemapEntry[]> {
   const data = await fetchSitemapData().catch(() => null);
   if (!data) return [];
   return data.lessons.flatMap((l) =>
-    entries(`/lesson/${l.lesson_id}`, indexedLocalesFor(l.teaching_language), {
+    entries(`/lesson/${l.id}`, indexedLocalesFor(l.teaching_language), {
       ...(l.updated_at ? { lastModified: l.updated_at } : {}),
       ...(l.thumbnail_url ? { image: { url: l.thumbnail_url, ...(l.title ? { title: l.title } : {}) } } : {}),
     }),
