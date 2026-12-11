@@ -117,6 +117,11 @@ export const CREATOR_INVITE_COPY = {
     en: "With Candid, you’ll earn money through a revenue share.",
     ko: "Candid에서는 수익 배분 방식으로 수익을 얻으시게 돼요.",
   },
+  // Adam's text (2026-12-11): most creators say another app like this has already reached out.
+  other_apps: {
+    en: "Most other apps that allow students to watch content do not pay creators from in-app subscriptions. Candid believes sharing revenue with creators is more creator-friendly.",
+    ko: "학생들이 콘텐츠를 볼 수 있는 다른 앱들은 대부분 인앱 구독 수익을 크리에이터에게 지급하지 않아요. Candid는 크리에이터와 수익을 나누는 것이 더 크리에이터 친화적인 방식이라고 믿어요.",
+  },
   invited_students: {
     en: "When a student that you invited into the app subscribes, you earn a significant proportion of their subscription for as long as they’re subscribed.",
     ko: "크리에이터님이 앱에 초대한 학생이 구독하면, 그 학생이 구독을 유지하는 동안 구독료의 상당한 비율을 받으시게 돼요.",
