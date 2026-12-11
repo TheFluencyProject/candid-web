@@ -189,6 +189,32 @@ export async function fetchLessonPath(id: string, locale: string): Promise<Lesso
   }
 }
 
+// The lesson page's "In this lesson" block (GET /public/lessons/:id/preview, plan site-seo-geo §8 V3): key words,
+// the first lines and three more lessons at the same level, in the page's language. Indexable lessons only.
+export interface LessonPreviewData {
+  key_words: { text: string; meaning: string }[];
+  // translation: null on a page in the lesson's own language.
+  lines: { text: string; translation: string | null }[];
+  // The level the suggestions share; null = same language, any level.
+  more_lessons_band: string | null;
+  more_lessons: { id: string; title: string; tutor_name: string; tutor_slug: string; thumbnail_url: string | null }[];
+}
+
+// An extra, like the path: any failure (404 for a lesson that isn't indexable or until the route reaches prod,
+// timeout, 5xx) → null, and the page simply has no block.
+export async function fetchLessonPreview(id: string, locale: string): Promise<LessonPreviewData | null> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/public/lessons/${id}/preview?locale=${locale}`, {
+      next: { revalidate: 3600 },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
 // ── Marketing clips (joincandid.co hero) ─────────────────────────────
 
 export interface WordLevelCaption {

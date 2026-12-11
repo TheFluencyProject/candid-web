@@ -11,12 +11,21 @@ import LessonPagePath, { type LessonPathCopy } from "@/components/LessonPagePath
 import LessonThumb from "@/components/LessonThumb";
 import ScrollNav from "@/components/ScrollNav";
 import JsonLd from "@/components/JsonLd";
-import { fetchLessonMeta, fetchLessonPath, fetchTutor, type LessonMeta, type LessonPathData } from "@/lib/api";
+import LessonInThisLesson, { type LessonInThisLessonProps } from "@/components/LessonInThisLesson";
+import {
+  fetchLessonMeta,
+  fetchLessonPath,
+  fetchLessonPreview,
+  fetchTutor,
+  type LessonMeta,
+  type LessonPathData,
+  type LessonPreviewData,
+} from "@/lib/api";
 import { alignLessonPath } from "@/lib/lesson-path-align";
 import { localizeLanguageName } from "@/lib/i18n-helpers";
 import { getDistinctId, getLessonPageFlags, isStableArmRequest, previewArm } from "@/lib/posthog-server";
 import { lessonLocale } from "@/lib/seo-metadata";
-import { alternatesFor, indexedLocalesFor } from "@/lib/seo-rules";
+import { alternatesFor, indexedLocalesFor, localizedPath } from "@/lib/seo-rules";
 import { lessonData } from "@/lib/structured-data";
 import { LESSON_HERO_ARMS, LESSON_HERO_FLAG_KEY, QR_CARD_ARMS, LESSON_SECTIONS_ARMS, LESSON_SECTIONS_FLAG_KEY } from "@/lib/posthog-config";
 import type { Locale } from "@/i18n/routing";
@@ -40,20 +49,21 @@ const SHARE_DESCRIPTIONS: Record<Locale, string> = {
 // This route lives OUTSIDE the [locale] group (excluded from the next-intl matcher),
 // so there's no translation context here — keep the little UI copy in a local map.
 // scanLabel/inlineLabel are the desktop-cta-qr morph/inline arms' copy; that test is en only, so other locales fall back to en.
-const COPY: Record<Locale, { cta: (name: string) => string; qrTitle: string; scanLabel?: string; inlineLabel?: string; privacy: string; terms: string }> = {
-  en: { cta: (name) => `Study with ${name}`, qrTitle: "Download Candid to get started", scanLabel: "SCAN TO GET STARTED", inlineLabel: "Scan to get started", privacy: "Privacy", terms: "Terms" },
-  ko: { cta: (name) => `${name}와 공부하기`, qrTitle: "Candid 다운로드하고 시작하기", privacy: "개인정보", terms: "이용약관" },
-  ja: { cta: (name) => `${name}と勉強する`, qrTitle: "Candidをダウンロードしてはじめよう", privacy: "プライバシー", terms: "利用規約" },
-  zh: { cta: (name) => `和${name}一起学习`, qrTitle: "下载 Candid，马上开始", privacy: "隐私", terms: "条款" },
-  "zh-Hant": { cta: (name) => `和${name}一起學習`, qrTitle: "下載 Candid，馬上開始", privacy: "隱私權", terms: "條款" },
-  es: { cta: (name) => `Estudia con ${name}`, qrTitle: "Descarga Candid para empezar", privacy: "Privacidad", terms: "Términos" },
-  ru: { cta: (name) => `Учиться с ${name}`, qrTitle: "Скачай Candid, чтобы начать", privacy: "Конфиденциальность", terms: "Условия" },
-  fr: { cta: (name) => `Étudie avec ${name}`, qrTitle: "Télécharge Candid pour commencer", privacy: "Confidentialité", terms: "Conditions" },
-  vi: { cta: (name) => `Học cùng ${name}`, qrTitle: "Tải Candid để bắt đầu", privacy: "Quyền riêng tư", terms: "Điều khoản" },
-  th: { cta: (name) => `เรียนกับ ${name}`, qrTitle: "ดาวน์โหลด Candid เพื่อเริ่มต้น", privacy: "ความเป็นส่วนตัว", terms: "ข้อกำหนด" },
-  id: { cta: (name) => `Belajar bareng ${name}`, qrTitle: "Unduh Candid untuk mulai", privacy: "Privasi", terms: "Ketentuan" },
-  de: { cta: (name) => `Lerne mit ${name}`, qrTitle: "Lade Candid, um loszulegen", privacy: "Datenschutz", terms: "Bedingungen" },
-  it: { cta: (name) => `Studia con ${name}`, qrTitle: "Scarica Candid per iniziare", privacy: "Privacy", terms: "Termini" },
+// inThisLesson: the "In this lesson" block's heading (plan site-seo-geo §3 V3, Adam's words; the rest translate it).
+const COPY: Record<Locale, { cta: (name: string) => string; qrTitle: string; scanLabel?: string; inlineLabel?: string; privacy: string; terms: string; inThisLesson: string }> = {
+  en: { cta: (name) => `Study with ${name}`, qrTitle: "Download Candid to get started", scanLabel: "SCAN TO GET STARTED", inlineLabel: "Scan to get started", privacy: "Privacy", terms: "Terms", inThisLesson: "In this lesson" },
+  ko: { cta: (name) => `${name}와 공부하기`, qrTitle: "Candid 다운로드하고 시작하기", privacy: "개인정보", terms: "이용약관", inThisLesson: "레슨 내용" },
+  ja: { cta: (name) => `${name}と勉強する`, qrTitle: "Candidをダウンロードしてはじめよう", privacy: "プライバシー", terms: "利用規約", inThisLesson: "このレッスンの内容" },
+  zh: { cta: (name) => `和${name}一起学习`, qrTitle: "下载 Candid，马上开始", privacy: "隐私", terms: "条款", inThisLesson: "本课内容" },
+  "zh-Hant": { cta: (name) => `和${name}一起學習`, qrTitle: "下載 Candid，馬上開始", privacy: "隱私權", terms: "條款", inThisLesson: "本課內容" },
+  es: { cta: (name) => `Estudia con ${name}`, qrTitle: "Descarga Candid para empezar", privacy: "Privacidad", terms: "Términos", inThisLesson: "En esta lección" },
+  ru: { cta: (name) => `Учиться с ${name}`, qrTitle: "Скачай Candid, чтобы начать", privacy: "Конфиденциальность", terms: "Условия", inThisLesson: "В этом уроке" },
+  fr: { cta: (name) => `Étudie avec ${name}`, qrTitle: "Télécharge Candid pour commencer", privacy: "Confidentialité", terms: "Conditions", inThisLesson: "Dans cette leçon" },
+  vi: { cta: (name) => `Học cùng ${name}`, qrTitle: "Tải Candid để bắt đầu", privacy: "Quyền riêng tư", terms: "Điều khoản", inThisLesson: "Trong bài học này" },
+  th: { cta: (name) => `เรียนกับ ${name}`, qrTitle: "ดาวน์โหลด Candid เพื่อเริ่มต้น", privacy: "ความเป็นส่วนตัว", terms: "ข้อกำหนด", inThisLesson: "ในบทเรียนนี้" },
+  id: { cta: (name) => `Belajar bareng ${name}`, qrTitle: "Unduh Candid untuk mulai", privacy: "Privasi", terms: "Ketentuan", inThisLesson: "Di pelajaran ini" },
+  de: { cta: (name) => `Lerne mit ${name}`, qrTitle: "Lade Candid, um loszulegen", privacy: "Datenschutz", terms: "Bedingungen", inThisLesson: "In dieser Lektion" },
+  it: { cta: (name) => `Studia con ${name}`, qrTitle: "Scarica Candid per iniziare", privacy: "Privacy", terms: "Termini", inThisLesson: "In questa lezione" },
 };
 
 // Band labels match the app's Answers.xcstrings wording, in every site locale.
@@ -115,6 +125,50 @@ function indexedLocales(lesson: LessonMeta): Locale[] {
   return lesson.indexable === false ? [] : indexedLocalesFor(lesson.teaching_language);
 }
 
+// The "In this lesson" block (plan site-seo-geo §8 V3): the backend's key words, lines and more lessons, plus the
+// lesson's level, length and parts. Every label but the heading is copy the site already has.
+async function inThisLessonProps(
+  lesson: LessonMeta,
+  path: LessonPathData | null,
+  preview: LessonPreviewData,
+  locale: Locale,
+): Promise<LessonInThisLessonProps> {
+  const [tPath, tTutor, tHome] = await Promise.all([
+    getTranslations({ locale, namespace: "lesson_path" }),
+    getTranslations({ locale, namespace: "tutor" }),
+    getTranslations({ locale, namespace: "home" }),
+  ]);
+  const language = localizeLanguageName(lesson.teaching_language, locale);
+  // "Upper Beginner Korean", or the language alone without a level.
+  const levelOf = (band: string | null | undefined) => {
+    const label = band ? BAND_LABELS[locale][band] : null;
+    return label ? `${label} ${language}` : language;
+  };
+  const seconds = lesson.duration_seconds ?? path?.units.reduce((total, unit) => total + unit.watch_seconds, 0) ?? 0;
+  // The runtime's own words for "12 minutes" in each language.
+  const length = seconds > 0
+    ? new Intl.NumberFormat(locale, { style: "unit", unit: "minute", unitDisplay: "long" }).format(Math.max(1, Math.round(seconds / 60)))
+    : null;
+  return {
+    heading: COPY[locale].inThisLesson,
+    facts: [levelOf(lesson.difficulty_band), length].filter(Boolean).join(" · "),
+    parts: (path?.units ?? []).map((unit, i) => [tPath("part", { count: i + 1 }), unit.title].filter(Boolean).join(" · ")),
+    vocabularyHeading: tHome("input_tag_lesson"),
+    keyWords: preview.key_words,
+    lines: preview.lines,
+    creator: lesson.tutor_slug && lesson.tutor_name
+      ? { href: localizedPath(locale, `/tutor/${lesson.tutor_slug}`), label: tTutor("hero_title", { language, name: lesson.tutor_name }) }
+      : null,
+    moreHeading: levelOf(preview.more_lessons_band),
+    moreLessons: preview.more_lessons.map((more) => ({
+      href: localizedPath(locale, `/lesson/${more.id}`),
+      title: more.title,
+      tutorName: more.tutor_name,
+      thumbnailUrl: more.thumbnail_url,
+    })),
+  };
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -171,15 +225,19 @@ export default async function LessonPage({
   const lesson = await fetchLessonMeta(id, locale);
   if (!lesson) notFound();
 
-  const [tutor, path] = await Promise.all([
+  const [tutor, path, preview] = await Promise.all([
     // Tutor branding is best-effort: a hiccup fetching the tutor must not crash the
     // lesson page, so fall back to no-branding (null) rather than letting fetchTutor throw.
     lesson.tutor_slug ? fetchTutor(lesson.tutor_slug, locale).catch(() => null) : null,
     // Fetched in both hero arms (never throws; null = no path), so the hero test only counts lessons that have one.
     fetchLessonPath(lesson.lesson_id, locale),
+    // "In this lesson", every arm and every crawler (never throws; null = indexable lessons only, or the route isn't
+    // live yet → no block).
+    fetchLessonPreview(lesson.lesson_id, locale),
   ]);
 
   const copy = COPY[locale];
+  const inThisLesson = preview ? await inThisLessonProps(lesson, path, preview, locale) : null;
   // No desktop-cta-qr here any more (Adam 11/18: only the QR test below): the Study button is always the pill.
   const distinctId = await getDistinctId();
   const query = await searchParams;
@@ -344,6 +402,9 @@ export default async function LessonPage({
       {sectionsVariant === "sections" && <HowItWorksSections locale={locale} ctaHref={downloadHref} share="lesson" />}
       <FlagExposure flag={LESSON_SECTIONS_FLAG_KEY} variant={stableArms ? undefined : sectionsVariant} />
       <FlagExposure flag={LESSON_HERO_FLAG_KEY} variant={path && !stableArms ? heroVariant : undefined} />
+
+      {/* "In this lesson": the same in every arm, under the first screen (and under the sections arm's sections). */}
+      {inThisLesson && <LessonInThisLesson {...inThisLesson} />}
 
       {/* Path arm, phones: room for the floating Study card under the last line. */}
       <footer
