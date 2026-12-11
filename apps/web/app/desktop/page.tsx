@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import { MAC_DOWNLOAD_URL } from "@/lib/platform";
-import { pickLocale } from "@/lib/i18n-helpers";
 import type { Locale } from "@/i18n/routing";
+import JsonLd from "@/components/JsonLd";
+import { SITE_URL } from "@/lib/seo-rules";
+import { macData } from "@/lib/structured-data";
+import { desktopLocale } from "@/lib/seo-metadata";
+
 
 const COPY: Record<Locale, { title: string; intro: string; button: string; hint: string }> = {
   en: {
@@ -87,22 +90,26 @@ const COPY: Record<Locale, { title: string; intro: string; button: string; hint:
 };
 
 export async function generateMetadata(): Promise<Metadata> {
+  // Indexed, English (plan site-seo-geo 7.2). The description is the page's own intro line, in the page's language.
   return {
     metadataBase: new URL("https://joincandid.co"),
     title: "Candid for Mac",
-    description: "Download Candid for macOS — lessons, videos, and speaking practice on your desktop.",
+    description: COPY[await desktopLocale()].intro,
+    alternates: { canonical: `${SITE_URL}/desktop` },
   };
 }
 
 export default async function DesktopLanding() {
   // Outside /[locale], so the header is read here instead of by the middleware.
-  const copy = COPY[pickLocale((await headers()).get("accept-language"))];
+  const locale = await desktopLocale();
+  const copy = COPY[locale];
 
   return (
     <main
       className="min-h-screen flex flex-col items-center justify-center text-center px-6 py-12"
       style={{ backgroundColor: "#18181C", color: "#FFFFFF" }}
     >
+      <JsonLd data={macData(locale, { name: copy.title, description: copy.intro })} />
       <h1 className="text-4xl font-semibold mb-4">{copy.title}</h1>
       <p className="text-base mb-10 max-w-md" style={{ color: "rgba(255,255,255,0.6)" }}>
         {copy.intro}

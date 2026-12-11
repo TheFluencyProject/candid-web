@@ -211,6 +211,8 @@ export function StatusIcons() {
 
 // Off for now (Adam 10/31): the lone speed button reads more like shadowing. Kept to try again.
 const SHOWS_BUTTON_ROW = false;
+// Korean caption text is marked lang="ko" inside other-language pages (plan site-seo-geo 7.4 item 12).
+const HANGUL = /[\uac00-\ud7a3]/;
 
 // Watch's collapsed bottom sheet (iOS VideoOverlayBar, isInSheetSmallState): speed · rewind ·
 // pause · listen mode · captions, evenly spread in 55pt cells on a floating dark glass (the sheet's
@@ -523,7 +525,7 @@ function ClipLayer({ clip, role, handsOff, posterOnly, onScreen, onEnd }: LayerP
             {t("speak_now")}
           </span>
         </div>
-        <p className="text-[11.5cqw] font-bold leading-[1.13] tracking-[-0.01em]">
+        <p className="text-[11.5cqw] font-bold leading-[1.13] tracking-[-0.01em]" lang={HANGUL.test(clip.text) ? "ko" : undefined}>
           {words && words.length > 0 ? (
             words.map((w, i) => {
               const next = words[i + 1];
@@ -534,7 +536,8 @@ function ClipLayer({ clip, role, handsOff, posterOnly, onScreen, onEnd }: LayerP
                 <Fragment key={i}>
                   <span className="relative inline-block align-baseline">
                     <span style={{ color: ACCENT, opacity: 0.5 }}>{w.text}</span>
-                    <span aria-hidden className="absolute inset-0" style={{ color: ACCENT, clipPath: `inset(0 ${(1 - fill) * 100}% 0 0)` }}>{w.text}</span>
+                    {/* Drawn from an attribute so the page's text says each word once (crawlers). */}
+                    <span aria-hidden data-text={w.text} className="absolute inset-0 before:content-[attr(data-text)]" style={{ color: ACCENT, clipPath: `inset(0 ${(1 - fill) * 100}% 0 0)` }} />
                   </span>
                   {i < words.length - 1 ? " " : ""}
                 </Fragment>

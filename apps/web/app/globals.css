@@ -378,6 +378,7 @@ html {
 .sd-w { position: relative; display: inline-block; }
 .sd-dim { color: var(--a, #89FFB4); opacity: .5; }
 .sd-lit { position: absolute; inset: 0; color: var(--a, #89FFB4); clip-path: inset(0 calc((1 - var(--f, 0)) * 100%) 0 0); }
+.sd-lit::before { content: attr(data-text); }
 /* the app's hidden-word cover (WordFlowView: BlurView, blur 14pt, corner 6pt), accent-tinted: snaps on,
    fades off in 0.25s once the tutor reaches the word (never fades in: a part-opaque blur shows the word) */
 .sd-cover { position: absolute; inset: -.2cqw -.9cqw; border-radius: 1.5cqw; background: color-mix(in srgb, var(--a, #89FFB4) 35%, transparent); -webkit-backdrop-filter: blur(3.4cqw); backdrop-filter: blur(3.4cqw); }

@@ -8,6 +8,7 @@ import { resolve_tutor_by_host, resolve_tutor_by_username, resolve_lesson_by_han
 import { isCanonicalHost } from "./lib/canonical-hosts";
 import { pickLocale } from "./lib/i18n-helpers";
 import { POSTHOG_ASSETS_HOST, POSTHOG_HOST, POSTHOG_PROXY_PATH } from "./lib/posthog-config";
+import { LESSON_LOCALE_HEADER, STABLE_ARMS_HEADER, campaignStoreUrl, isStableArmRequest, namesALanguage } from "./lib/seo-rules";
 
 const intlMiddleware = createMiddleware(routing);
 
@@ -78,16 +79,38 @@ function resolveAppStoreRedirect(
 // One store hop. Android can't install from the App Store, so it lands on our page with the waitlist
 // form open (lib/platform androidWaitlistPath). Always 307 for Android: the same URL sends everyone
 // else to the store (some at 308), and a cached hop would pin the wrong destination.
+// `campaign` is the App Store campaign tag (ct): which page the tap came from. It and the provider ID (pt) are only
+// added once APP_STORE_PROVIDER_ID is set in Vercel (plan site-seo-geo 7.4 item 18); until then the link is unchanged.
 function storeRedirect(
   request: NextRequest,
   appStoreUrl: string,
   status: number,
   android: Parameters<typeof androidWaitlistPath>[0],
+  campaign: string,
 ): NextResponse {
   if (isAndroidUserAgent(request.headers.get("user-agent") ?? "")) {
     return NextResponse.redirect(new URL(androidWaitlistPath(android), request.url), { status: 307 });
   }
-  return NextResponse.redirect(appStoreUrl, { status });
+  return NextResponse.redirect(campaignStoreUrl(appStoreUrl, campaign, process.env.APP_STORE_PROVIDER_ID), { status });
+}
+
+// Lesson pages exist at /lesson/{id} (English) and /{locale}/lesson/{id}; the route itself lives outside [locale].
+const LESSON_PATH = /^\/lesson\/([^/]+)$/;
+const LOCALIZED_LESSON_PATH = new RegExp(`^/(${routing.locales.filter((l) => l !== routing.defaultLocale).join("|")})/lesson/([^/]+)$`);
+
+// Lesson address for a locale: English has no prefix (plan site-seo-geo 7.1).
+function lessonPath(locale: Locale, lesson_id: string): string {
+  return locale === routing.defaultLocale ? `/lesson/${lesson_id}` : `/${locale}/lesson/${lesson_id}`;
+}
+
+// Googlebot is documented to send no Accept-Language; the others are not. One line per crawler request, read
+// after a week (plan site-seo-geo 7.4 item 17). Only UAs that say they're a bot, so people never log.
+const CRAWLER_UA = /bot|crawler|spider|slurp|yeti|daum|bingpreview|facebookexternalhit|meta-externalagent|perplexity|chatgpt|claude|gptbot|ccbot|bytespider|applebot|duckassist|amazonbot|google-extended|googleother|mistral|cohere/i;
+function logCrawler(request: NextRequest): void {
+  const ua = request.headers.get("user-agent") ?? "";
+  if (!CRAWLER_UA.test(ua)) return;
+  const accept_language = request.headers.get("accept-language");
+  console.log(`[crawler] ${JSON.stringify({ ua: ua.slice(0, 160), path: request.nextUrl.pathname, accept_language: accept_language ?? null, cookie: request.cookies.has(DISTINCT_ID_COOKIE) })}`);
 }
 
 // iPhone iOS major from the UA ("iPhone OS 18_5" → 18), or 0 when not an iPhone.
@@ -136,6 +159,48 @@ export default async function middleware(request: NextRequest, event: NextFetchE
     return NextResponse.rewrite(new URL(upstream_path + request.nextUrl.search, upstream));
   }
 
+  // ── Crawler rule for tests (plan site-seo-geo 7.4 item 9) ──
+  // Decided here, before candid_did is minted below: once it's minted the page can't tell a new visitor from the
+  // cookie. Always overwritten, so a request can't bring its own.
+  logCrawler(request);
+  const stable_arms = isStableArmRequest({
+    hasVisitorCookie: request.cookies.has(DISTINCT_ID_COOKIE),
+    acceptLanguage: request.headers.get("accept-language"),
+  });
+  request.headers.delete(STABLE_ARMS_HEADER);
+  request.headers.delete(LESSON_LOCALE_HEADER);
+  if (stable_arms) request.headers.set(STABLE_ARMS_HEADER, "1");
+
+  // ── /{locale}/lesson/{id} → the /lesson route, in that locale ──
+  // The route owns its <html> outside [locale], so non-English addresses are a rewrite into it carrying the locale
+  // (plan site-seo-geo 7.1). /en/... never gets here: next.config sends it to the bare address first.
+  const localized_lesson = pathname.match(LOCALIZED_LESSON_PATH);
+  if (localized_lesson) {
+    const did = request.cookies.get(DISTINCT_ID_COOKIE)?.value ?? crypto.randomUUID();
+    request.cookies.set(DISTINCT_ID_COOKIE, did);
+    request.headers.set(LESSON_LOCALE_HEADER, localized_lesson[1]);
+    const url = request.nextUrl.clone();
+    url.pathname = `/lesson/${localized_lesson[2]}`;
+    const response = NextResponse.rewrite(url, { request });
+    response.cookies.set(DISTINCT_ID_COOKIE, did, { path: "/", maxAge: ONE_YEAR_SECONDS, sameSite: "lax" });
+    return response;
+  }
+
+  // ── /lesson/{id} in a browser whose language is another site language → /{locale}/lesson/{id} ──
+  // Same rule the creator short links use: Accept-Language only, never the IP. Temporary, and Vary, so no cache
+  // hands a Korean redirect to an English browser. No header (crawlers) → the English page, no hop.
+  const lesson_match = pathname.match(LESSON_PATH);
+  if (lesson_match) {
+    const locale = preferredLocale(request);
+    if (locale !== routing.defaultLocale) {
+      const url = request.nextUrl.clone();
+      url.pathname = lessonPath(locale, lesson_match[1]);
+      const response = NextResponse.redirect(url, 307);
+      response.headers.set("Vary", "Accept-Language");
+      return response;
+    }
+  }
+
   // ── candid_did for the non-intl routes (/lesson, /videos, /desktop, /g, /extension) ──
   // These own their <html> and are excluded from the intl matcher, so they get their own matcher
   // entries and return here: they must never reach intlMiddleware (it would add a locale prefix).
@@ -152,6 +217,8 @@ export default async function middleware(request: NextRequest, event: NextFetchE
       maxAge: ONE_YEAR_SECONDS,
       sameSite: "lax",
     });
+    // These answer by the browser's language at one address.
+    if (lesson_match || pathname === "/desktop") response.headers.set("Vary", "Accept-Language");
     return response;
   }
 
@@ -166,7 +233,7 @@ export default async function middleware(request: NextRequest, event: NextFetchE
     const locale = preferredLocale(request);
     const url = request.nextUrl.clone();
     url.pathname = `/${locale}/tutor/${slug}`;
-    return NextResponse.rewrite(url);
+    return NextResponse.rewrite(url, { request });
   }
 
   // Every store branch below matches on the locale-stripped path: these destinations are
@@ -214,7 +281,7 @@ export default async function middleware(request: NextRequest, event: NextFetchE
     }
     return storeRedirect(request, appStoreUrlForTutor(slug), 307, {
       from: "qr", tutor_slug: slug, lesson_id: params.get("l"),
-    });
+    }, "web-qr");
   }
 
   // ── App Store / waitlist redirects (UA-aware) ──
@@ -240,16 +307,18 @@ export default async function middleware(request: NextRequest, event: NextFetchE
       const slug = locale_stripped.slice("/download/".length);
       const lesson_id = request.nextUrl.searchParams.get("l");
       event.waitUntil(reportInstallClick(request, { handle: slug, source: "download", lessonId: lesson_id }));
-      return storeRedirect(request, redirect.dest, redirect.status, { from: "download", tutor_slug: slug, lesson_id });
+      return storeRedirect(request, redirect.dest, redirect.status, { from: "download", tutor_slug: slug, lesson_id },
+        lesson_id ? "web-lesson" : `web-tutor-${slug}`);
     }
     if (redirect.handle) {
       event.waitUntil(reportInstallClick(request, { handle: redirect.handle, source: "vanity" }));
     }
     // Bare /download and the vanity words (/app, /join, /news…). A word that names its tutor
     // (EXACT_REDIRECTS handle, a slug) lands Android on that tutor's page; the rest on home.
+    // Bare /download is the home page's store link; a vanity word names itself.
     return storeRedirect(request, redirect.dest, redirect.status, {
       from: locale_stripped.slice(1), tutor_slug: redirect.handle,
-    });
+    }, locale_stripped === "/download" ? "web-home" : `web-link-${locale_stripped.slice(1)}`);
   }
 
   // ── Username vanity redirect: joincandid.co/{username} → /tutor/{slug} ──
@@ -264,7 +333,7 @@ export default async function middleware(request: NextRequest, event: NextFetchE
   if (segments.length === 2 && segments[0] === "redirects") {
     event.waitUntil(reportInstallClick(request, { handle: segments[1], source: "redirects" }));
     // The handle may be a username rather than a slug, so Android lands on home, not a tutor page.
-    return storeRedirect(request, appStoreUrlForTutor(segments[1]), 307, { from: "redirects" });
+    return storeRedirect(request, appStoreUrlForTutor(segments[1]), 307, { from: "redirects" }, `web-ref-${segments[1]}`);
   }
 
   if (segments.length === 1 && !RESERVED_USERNAME_PATHS.has(segments[0])) {
@@ -296,9 +365,12 @@ export default async function middleware(request: NextRequest, event: NextFetchE
       // the lesson is known for a mobile share tap.
       event.waitUntil(reportInstallClick(request, { handle: segments[0], source: "lesson_share", lessonId: lesson_id }));
       // 307 (temporary): share codes / usernames can change, so don't cache the mapping.
+      // Straight to the visitor's language in one hop (plan site-seo-geo 7.1 rule 4), so Vary like /lesson/{id}.
       const url = request.nextUrl.clone();
-      url.pathname = `/lesson/${lesson_id}`;
-      return NextResponse.redirect(url, 307);
+      url.pathname = lessonPath(preferredLocale(request), lesson_id);
+      const response = NextResponse.redirect(url, 307);
+      response.headers.set("Vary", "Accept-Language");
+      return response;
     }
   }
 
@@ -308,8 +380,10 @@ export default async function middleware(request: NextRequest, event: NextFetchE
 
   // The only place the country is consulted — a redirect that leaves /<locale> in the URL
   // and sets the cookie, so a mis-detected visitor can get back to English and stay there.
+  // A request with no Accept-Language (crawlers: Naver's comes from Korean IPs) is never redirected: plan
+  // site-seo-geo 7.4 item 5. Every real browser sends one, so people see no change.
   const detected_locale =
-    isRoot && !hasSeenCookie
+    isRoot && !hasSeenCookie && namesALanguage(request.headers.get("accept-language"))
       ? pickLocale(request.headers.get("accept-language"), request.headers.get("x-vercel-ip-country"))
       : routing.defaultLocale;
 

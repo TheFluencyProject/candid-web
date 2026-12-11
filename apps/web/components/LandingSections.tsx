@@ -223,7 +223,7 @@ export default async function LandingSections({ locale, clips, ctaHref, ctaLabel
     <>
       {/* Section order (Adam 12/03): creators → steps → listening → speaking → students → garden → stickers.
           The listening (comprehensible input) section sits between the path and ShadowDeck. */}
-      <TutorRoster title={t("roster_title")} subtitle={t("roster_subtitle")} tutors={korean_tutors} />
+      <TutorRoster title={t("roster_title")} subtitle={t("roster_subtitle")} tutors={korean_tutors} altSuffix={locale === "en" ? ", Korean creator on Candid" : ""} />
       {/* Lessons ladder ("High-quality content for Korean learners") hidden for now (Adam 12/03): its heading never
           landed. To restore, uncomment this and its import (LessonLadder.tsx and its lessons_* copy are kept).
       <LessonLadder locale={locale} tutors={korean_tutors} ctaHref={ctaHref} /> */}

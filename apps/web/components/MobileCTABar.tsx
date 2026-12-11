@@ -124,6 +124,7 @@ export default function MobileCTABar({ downloadUrl, ctaLabel, ctaSubtext, ctaVar
         ) : (
           <a
             href={href}
+            rel="nofollow"
             onClick={handleClick}
             className="w-full max-w-sm py-4 rounded-full text-center text-lg font-bold tracking-wide block cta-3d"
             style={{ backgroundColor: "#89FFB4", color: "#000000" }}

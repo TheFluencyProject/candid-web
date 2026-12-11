@@ -350,7 +350,9 @@ export default function ShadowDeck({ tag, title, subtitle, clips, ctaLabel, ctaH
                           {k > 0 && " "}
                           <span className="sd-w">
                             <span className="sd-dim">{w.text}</span>
-                            <span className="sd-lit" aria-hidden>{w.text}</span>
+                            {/* The lit copy is drawn from an attribute, so the page's text says each word once (crawlers read
+                                "빨리 빨리" otherwise). globals.css .sd-lit::before. */}
+                            <span className="sd-lit" aria-hidden data-text={w.text} />
                             {k === hidden && <span className="sd-cover" />}
                           </span>
                         </span>

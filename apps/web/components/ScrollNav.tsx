@@ -110,6 +110,7 @@ export default function ScrollNav({ ctaLabel, tracking = "", href = "/download",
             <a
               ref={pillRef}
               href={href}
+              rel="nofollow"
               className={`rounded-full bg-[#89FFB4] px-5 py-2 text-sm font-semibold ${tracking} text-[#18181C] hover:opacity-90 cta-3d`}
             >
               {ctaLabel}

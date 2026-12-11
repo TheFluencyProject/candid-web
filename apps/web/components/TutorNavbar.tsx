@@ -92,7 +92,7 @@ export default function TutorNavbar({
           </div>
         ) : (
           rightElement ?? (
-            <a href={downloadUrl}>
+            <a href={downloadUrl} rel="nofollow">
               <Image
                 src="/download.svg"
                 alt="Download on the App Store"

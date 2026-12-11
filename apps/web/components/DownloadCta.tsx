@@ -7,6 +7,7 @@ export default function DownloadCta({ label, tracking, className = "", color, hr
   return (
     <a
       href={href}
+      rel="nofollow"
       data-primary-cta
       style={color ? ({ "--cta": color } as React.CSSProperties) : undefined}
       className={`inline-block rounded-full px-8 py-2.5 md:py-3 text-base font-semibold ${tracking} text-[#18181C] hover:opacity-90 cta-3d ${className}`}

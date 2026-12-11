@@ -1,9 +1,13 @@
+import type { Metadata } from "next";
 import ReactMarkdown from "react-markdown";
 import { readFile } from "fs/promises";
 import path from "path";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import JsonLd from "@/components/JsonLd";
+import { firstSentence, siteLocale, staticPageMetadata } from "@/lib/seo-metadata";
+import { siteData } from "@/lib/structured-data";
 import { Link } from "@/i18n/routing";
 import { redirect } from "next/navigation";
 import SiteFooter from "@/components/SiteFooter";
@@ -11,6 +15,23 @@ import SiteFooter from "@/components/SiteFooter";
 type Props = {
   params: Promise<{ locale: string }>;
 };
+
+async function companyInfoMarkdown(): Promise<string> {
+  return readFile(path.join(process.cwd(), "public", "content", "company-info-ko.md"), "utf-8");
+}
+
+// Korean only (every other language redirects home): its own heading + " | Candid", and its first line.
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const locale = siteLocale((await params).locale);
+  const t = await getTranslations({ locale, namespace: "company_info" });
+  return staticPageMetadata({
+    locale,
+    path: "/company-info",
+    indexed: ["ko"],
+    title: `${t("title")} | Candid`,
+    description: firstSentence(await companyInfoMarkdown()),
+  });
+}
 
 export default async function CompanyInfoPage({ params }: Props) {
   const { locale } = await params;
@@ -21,15 +42,14 @@ export default async function CompanyInfoPage({ params }: Props) {
     redirect("/");
   }
 
-  const file_path = path.join(
-    process.cwd(),
-    "public",
-    "content",
-    `company-info-ko.md`
-  );
-  const content = await readFile(file_path, "utf-8");
+  const content = await companyInfoMarkdown();
 
-  return <CompanyInfoContent content={content} />;
+  return (
+    <>
+      <JsonLd data={siteData("ko")} />
+      <CompanyInfoContent content={content} />
+    </>
+  );
 }
 
 function CompanyInfoContent({ content }: { content: string }) {
@@ -58,10 +78,11 @@ function CompanyInfoContent({ content }: { content: string }) {
       <article className="prose prose-invert prose-gray max-w-3xl">
         <ReactMarkdown
           components={{
+            // The page has one main heading (its title above); the document's own top headings look the same as h2s.
             h1: ({ children }) => (
-              <h1 className="text-3xl font-light text-white mt-8 mb-4">
+              <h2 className="text-3xl font-light text-white mt-8 mb-4">
                 {children}
-              </h1>
+              </h2>
             ),
             h2: ({ children }) => (
               <h2 className="text-2xl font-light text-white mt-8 mb-4">
