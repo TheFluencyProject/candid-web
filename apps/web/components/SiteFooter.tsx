@@ -42,7 +42,7 @@ export default async function SiteFooter({ variant = "joincandid", appStoreBadge
       <div className={`grid grid-cols-1 px-6 py-14 ${grid_cols} lg:gap-8 lg:px-12 lg:py-12`}>
         {!is_tutor && (
           <div className="hidden lg:flex flex-col items-start">
-            <Link href="/download">
+            <Link href="/download" rel="nofollow">
               <Image
                 src="/download.svg"
                 alt="Download on the App Store"
@@ -132,7 +132,7 @@ export default async function SiteFooter({ variant = "joincandid", appStoreBadge
       {/* App Store badge — home page moved it here from the top-right header. */}
       {appStoreBadge && (
         <div className="px-6 pt-10 md:px-12">
-          <a href="/download" className="inline-block">
+          <a href="/download" rel="nofollow" className="inline-block">
             <img src="/download.svg" alt={t_home("download_alt")} width={140} className="h-auto" />
           </a>
         </div>

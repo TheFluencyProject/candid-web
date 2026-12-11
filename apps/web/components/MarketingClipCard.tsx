@@ -25,6 +25,8 @@ const MUX_SAMPLE = typeof window !== "undefined" && Math.random() < 0.15;
 // being ~3x smaller than the backend's 1200px default (sized for full-screen iOS surfaces).
 // Small enough that all 12 unique posters load near-instantly — eager, so none pop in mid-drift.
 const POSTER_WIDTH = 640;
+// Korean caption text is marked lang="ko" inside other-language pages (plan site-seo-geo 7.4 item 12).
+const HANGUL = /[\uac00-\ud7a3]/;
 
 // The caption fade, applied as a mask on the media itself (over the card's bg-black) instead of a
 // black overlay on top. Same result — 80% dark at the bottom, clear by 62% up — but the dimming
@@ -400,7 +402,7 @@ function MarketingClipCard({ clip, dataKey, isActive, shouldLoad, onSegmentEnd, 
           </span>
         </div>
       )}
-        <p className="text-white text-[1.62rem] md:text-[2.025rem] font-bold leading-tight">
+        <p className="text-white text-[1.62rem] md:text-[2.025rem] font-bold leading-tight" lang={HANGUL.test(clip.text) ? "ko" : undefined}>
           {karaoke ? (
             words && words.length > 0 ? (
               words.map((w, i) => {
@@ -414,7 +416,8 @@ function MarketingClipCard({ clip, dataKey, isActive, shouldLoad, onSegmentEnd, 
                         (not a CSS anim) so it can't drift from the video and freezes if it buffers */}
                     <span className="relative inline-block align-baseline">
                       <span style={{ color: KARAOKE_ACCENT, opacity: 0.6 }}>{w.text}</span>
-                      <span aria-hidden className="absolute inset-0" style={{ color: KARAOKE_ACCENT, clipPath: `inset(0 ${(1 - fill) * 100}% 0 0)` }}>{w.text}</span>
+                      {/* Drawn from an attribute so the page's text says each word once (crawlers). */}
+                      <span aria-hidden data-text={w.text} className="absolute inset-0 before:content-[attr(data-text)]" style={{ color: KARAOKE_ACCENT, clipPath: `inset(0 ${(1 - fill) * 100}% 0 0)` }} />
                     </span>
                     {i < words.length - 1 ? " " : ""}{/* real space node so the line still wraps between words */}
                   </Fragment>

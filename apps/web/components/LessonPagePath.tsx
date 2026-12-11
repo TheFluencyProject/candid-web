@@ -270,16 +270,16 @@ export default function LessonPagePath({ path, accent, copy, ctaLabel, ctaHref, 
                       </span>
                     </span>
                   </button>
-                  {isOpen && (
-                    <div className="lpp-bub" style={{ left: BUBBLE_INSET, right: BUBBLE_INSET, ["--ax" as string]: `${cx - BUBBLE_INSET}px` }}>
-                      <b>{head}</b>
-                      {sub && <span>{sub}</span>}
-                      {/* A /download link like every Study button: DownloadQRInterceptor tracks it and pops the QR on desktop. */}
-                      <a href={ctaHref} className="cta-3d" style={{ ["--cta" as string]: accent }}>
-                        {ctaLabel}
-                      </a>
-                    </div>
-                  )}
+                  {/* Every bubble is in the page code from the start, hidden until its coin is tapped: crawlers never tap
+                      (plan site-seo-geo 7.4 item 19). `hidden` → display:none, and the pop animation runs as it shows. */}
+                  <div className="lpp-bub" hidden={!isOpen} style={{ left: BUBBLE_INSET, right: BUBBLE_INSET, ["--ax" as string]: `${cx - BUBBLE_INSET}px` }}>
+                    <b>{head}</b>
+                    {sub && <span>{sub}</span>}
+                    {/* A /download link like every Study button: DownloadQRInterceptor tracks it and pops the QR on desktop. */}
+                    <a href={ctaHref} rel="nofollow" className="cta-3d" style={{ ["--cta" as string]: accent }} tabIndex={isOpen ? undefined : -1}>
+                      {ctaLabel}
+                    </a>
+                  </div>
                 </div>
               );
             })}

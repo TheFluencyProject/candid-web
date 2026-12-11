@@ -132,6 +132,15 @@ export interface LessonMeta {
   teaching_language: string;
   difficulty_band: string | null;
   accent_color?: string | null;
+  // GET /public/lessons/:id additions for search (plan site-seo-geo Brief A). Optional: prod gets them at the next
+  // backend promotion, and the site works without them.
+  indexable?: boolean;
+  duration_seconds?: number | null;
+  published_at?: string | null;
+  updated_at?: string | null;
+  shadowing_count?: number | null;
+  vocab_count?: number | null;
+  has_quiz?: boolean | null;
 }
 
 // Returns null only for genuine 404 ("no such lesson"). Transient failures
@@ -329,4 +338,58 @@ export async function submit_match_request(payload: MatchRequestPayload): Promis
     throw new Error(`submit_match_request: HTTP ${res.status}`);
   }
   return res.json();
+}
+
+// ─── Sitemap (plan site-seo-geo Brief A) ─────────────────────────────────────
+
+export interface SitemapTutor {
+  slug: string;
+  teaching_language: string;
+  updated_at?: string | null;
+}
+
+export interface SitemapLesson {
+  lesson_id: string;
+  tutor_slug: string;
+  teaching_language: string;
+  updated_at?: string | null;
+  title?: string | null;
+  thumbnail_url?: string | null;
+  duration_seconds?: number | null;
+}
+
+export interface SitemapData {
+  tutors: SitemapTutor[];
+  lessons: SitemapLesson[];
+}
+
+/**
+ * GET /public/sitemap: public creators + indexable lessons. null when the route isn't deployed yet (404, until the
+ * backend's next promotion to prod): callers then list pages and creators only. Throws on other failures, so Next's
+ * data cache keeps serving the last good copy.
+ */
+export async function fetchSitemapData(): Promise<SitemapData | null> {
+  const res = await fetch(`${API_BASE_URL}/public/sitemap`, {
+    next: { revalidate: 3600 },
+    signal: AbortSignal.timeout(15000),
+  });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`fetchSitemapData: HTTP ${res.status}`);
+  const body = (await res.json()) as Partial<SitemapData>;
+  return { tutors: body.tutors ?? [], lessons: body.lessons ?? [] };
+}
+
+// Languages that have public creators today (the creator row's languages). Used to list creators when
+// /public/sitemap isn't live, and for their photos either way.
+const CREATOR_LANGUAGES = ["korean", "english", "chinese"];
+
+/** Every public creator with a photo, by language, from the creator row's own route (GET /public/tutors). */
+export async function fetchPublicCreators(languages: string[] = CREATOR_LANGUAGES): Promise<(TutorCard & { teaching_language: string })[]> {
+  const lists = await Promise.all(
+    [...new Set(languages)].map(async (language) => {
+      const tutors = await fetchTutors(language, "en").catch(() => [] as TutorCard[]);
+      return tutors.map((t) => ({ ...t, teaching_language: language }));
+    }),
+  );
+  return lists.flat();
 }

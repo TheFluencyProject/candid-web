@@ -51,6 +51,7 @@ export default function DesktopCTA({ href, label, scanLabel, inlineLabel, tutorS
   const pill = (className: string, ctaVariant?: DesktopCtaVariant) => (
     <a
       href={href}
+      rel="nofollow"
       data-cta-variant={ctaVariant}
       className={`${className} px-12 py-3.5 rounded-full text-base font-bold cta-3d`}
       style={{ backgroundColor: color, ["--cta" as string]: color, color: "#000000" }}

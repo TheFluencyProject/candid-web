@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 
@@ -11,13 +10,16 @@ import HowItWorksSections from "@/components/HowItWorksSections";
 import LessonPagePath, { type LessonPathCopy } from "@/components/LessonPagePath";
 import LessonThumb from "@/components/LessonThumb";
 import ScrollNav from "@/components/ScrollNav";
-import { fetchLessonMeta, fetchLessonPath, fetchTutor, type LessonMeta } from "@/lib/api";
+import JsonLd from "@/components/JsonLd";
+import { fetchLessonMeta, fetchLessonPath, fetchTutor, type LessonMeta, type LessonPathData } from "@/lib/api";
 import { alignLessonPath } from "@/lib/lesson-path-align";
-import { pickLocale } from "@/lib/i18n-helpers";
-import { getDistinctId, getLessonPageFlags, previewArm } from "@/lib/posthog-server";
+import { localizeLanguageName } from "@/lib/i18n-helpers";
+import { getDistinctId, getLessonPageFlags, isStableArmRequest, previewArm } from "@/lib/posthog-server";
+import { lessonLocale } from "@/lib/seo-metadata";
+import { alternatesFor, indexedLocalesFor } from "@/lib/seo-rules";
+import { lessonData } from "@/lib/structured-data";
 import { LESSON_HERO_ARMS, LESSON_HERO_FLAG_KEY, QR_CARD_ARMS, LESSON_SECTIONS_ARMS, LESSON_SECTIONS_FLAG_KEY } from "@/lib/posthog-config";
 import type { Locale } from "@/i18n/routing";
-// import { localizeLanguageName } from "@/lib/i18n-helpers";
 
 const SHARE_DESCRIPTIONS: Record<Locale, string> = {
   en: "Candid is your guide to real, spoken language through a tutor's real life in the country.",
@@ -83,33 +85,71 @@ function buildTitle(lesson: LessonMeta | null): string {
   return `Candid: ${title}`;
 }
 
+// Search description from facts + existing labels (plan site-seo-geo 7.5): "{Level} · Watch · Shadowing (12
+// expressions) · Vocab Practice (8 words) · Listening Quiz. Daily listening & speaking practice for real-life,
+// conversational {language}". Korean pages (Naver's 80-character limit) get the one line only.
+async function searchDescription(lesson: LessonMeta, path: LessonPathData | null, locale: Locale): Promise<string> {
+  const t = await getTranslations({ locale, namespace: "lesson_path" });
+  const tTutor = await getTranslations({ locale, namespace: "tutor" });
+  const line = tTutor("hero_subtitle", { language: localizeLanguageName(lesson.teaching_language, locale) });
+  if (locale === "ko") return line;
+  const nodes = path?.units.flatMap((u) => u.nodes) ?? [];
+  const sum = (kind: string) => nodes.filter((n) => n.kind === kind).reduce((total, n) => total + (n.goal ?? 0), 0);
+  const expressions = lesson.shadowing_count ?? sum("speak");
+  const words = lesson.vocab_count ?? sum("vocab");
+  const quiz = lesson.has_quiz ?? nodes.some((n) => n.kind === "quiz");
+  const band = lesson.difficulty_band ? BAND_LABELS[locale][lesson.difficulty_band] : null;
+  const parts = [
+    band,
+    t("watch"),
+    expressions ? `${t("shadowing")} (${t("expressions", { count: expressions })})` : null,
+    words ? `${t("vocab_practice")} (${t("words", { count: words })})` : null,
+    quiz ? t("listening_quiz") : null,
+  ].filter(Boolean);
+  return `${parts.join(" · ")}. ${line}`;
+}
+
+// Indexed when the backend says the lesson is (plan site-seo-geo 7.2; until that field reaches prod, every lesson
+// stays as indexable as it is today) and this language is switched on for it (7.3).
+function indexedLocales(lesson: LessonMeta): Locale[] {
+  return lesson.indexable === false ? [] : indexedLocalesFor(lesson.teaching_language);
+}
+
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
-  const headersList = await headers();
-  const locale = pickLocale(headersList.get("accept-language"));
+  const locale = await lessonLocale();
   const lesson = await fetchLessonMeta(id, locale);
 
   const title = buildTitle(lesson);
-  const description = SHARE_DESCRIPTIONS[locale];
+  // Link previews keep the one share line per language.
+  const shareDescription = SHARE_DESCRIPTIONS[locale];
+  if (!lesson) return { title, description: shareDescription };
+
+  const path = await fetchLessonPath(lesson.lesson_id, locale);
+  const indexed = indexedLocales(lesson);
+  const alternates = alternatesFor(locale, `/lesson/${id}`, indexed);
 
   return {
     metadataBase: new URL("https://joincandid.co"),
     title,
-    description,
+    description: await searchDescription(lesson, path, locale),
+    alternates,
+    ...(indexed.includes(locale) ? {} : { robots: { index: false, follow: true } }),
     openGraph: {
       type: "website",
+      url: alternates.canonical,
       title,
-      description,
+      description: shareDescription,
       siteName: "Candid",
     },
     twitter: {
       card: "summary_large_image",
       title,
-      description,
+      description: shareDescription,
     },
   };
 }
@@ -122,8 +162,8 @@ export default async function LessonPage({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const { id } = await params;
-  const headersList = await headers();
-  const locale = pickLocale(headersList.get("accept-language"));
+  // English at /lesson/{id}, another language at /{locale}/lesson/{id} (the middleware rewrites it here).
+  const locale = await lessonLocale();
   // This route is outside [locale], so next-intl has no request locale: set it, or the home sections
   // below (getTranslations("home")) would all render in English.
   setRequestLocale(locale);
@@ -145,6 +185,8 @@ export default async function LessonPage({
   const query = await searchParams;
   // lesson-page-sections + lesson-page-hero arms (every locale): the same cached evaluation AnonAnalytics bootstraps.
   const lessonFlags = await getLessonPageFlags(distinctId);
+  // A crawler (no cookie, no language header) got control arms above and is never counted.
+  const stableArms = await isStableArmRequest();
   const sectionsVariant = previewArm(query.sections, LESSON_SECTIONS_ARMS) ?? lessonFlags.sections;
   const heroVariant = previewArm(query.hero, LESSON_HERO_ARMS) ?? lessonFlags.hero;
   // Path arm only when there's a path (fetch failed / route not live yet / no units → today's hero, and no
@@ -213,6 +255,15 @@ export default async function LessonPage({
 
   return (
     <main data-tutor-slug={lesson.tutor_slug} className="flex flex-col" style={{ backgroundColor: "#18181C", color: "#FFFFFF" }}>
+      <JsonLd
+        data={lessonData(locale, {
+          id,
+          title: lesson.localized_title,
+          creatorName: lesson.tutor_name,
+          creatorSlug: lesson.tutor_slug,
+          homeName: "Candid",
+        })}
+      />
       {pathArm && pathCopy ? (
         // lesson-page-hero = path: the pinned top bar; desktop = thumbnail, title, tutor row and button pinned in a
         // centered left column beside the lesson's whole path; phones = the same first screen, the path below it.
@@ -286,13 +337,13 @@ export default async function LessonPage({
         </div>
       )}
       {/* The card's title + line take the path's Study colour: the lesson's accent. */}
-      <DownloadQRInterceptor label={copy.qrTitle} qrArm={qrVariant} cardColor={accent} />
+      <DownloadQRInterceptor label={copy.qrTitle} qrArm={stableArms ? undefined : qrVariant} cardColor={accent} />
 
       {/* lesson-page-sections test arm: the home page's sections under the first screen, so the heading
           only shows once the visitor scrolls. Their buttons keep this lesson's download link. */}
       {sectionsVariant === "sections" && <HowItWorksSections locale={locale} ctaHref={downloadHref} share="lesson" />}
-      <FlagExposure flag={LESSON_SECTIONS_FLAG_KEY} variant={sectionsVariant} />
-      <FlagExposure flag={LESSON_HERO_FLAG_KEY} variant={path ? heroVariant : undefined} />
+      <FlagExposure flag={LESSON_SECTIONS_FLAG_KEY} variant={stableArms ? undefined : sectionsVariant} />
+      <FlagExposure flag={LESSON_HERO_FLAG_KEY} variant={path && !stableArms ? heroVariant : undefined} />
 
       {/* Path arm, phones: room for the floating Study card under the last line. */}
       <footer

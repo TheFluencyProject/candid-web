@@ -22,7 +22,10 @@ import { localizeLanguageName, localizeMapCountry, capitalize, withKoreanParticl
 import { type Tutor, type TutorLanguageProficiency, type MarketingClip, fetchTutor, fetchMarketingClips } from "@/lib/api";
 import { isJoinForFreeContext, isCandidtutorsHost } from "@/lib/canonical-hosts";
 import { isLocale, routing, type Locale } from "@/i18n/routing";
-import { getDistinctId, getLocalePageFlags, previewArm } from "@/lib/posthog-server";
+import { getDistinctId, getLocalePageFlags, isStableArmRequest, previewArm } from "@/lib/posthog-server";
+import { alternatesFor, indexedLocalesFor } from "@/lib/seo-rules";
+import { creatorData } from "@/lib/structured-data";
+import JsonLd from "@/components/JsonLd";
 import { TUTOR_SECTIONS_ARMS, TUTOR_SECTIONS_FLAG_KEY, TUTOR_TITLE_ARMS, TUTOR_TITLE_FLAG_KEY } from "@/lib/posthog-config";
 
 function formatLanguages(languages: TutorLanguageProficiency[]): string {
@@ -41,40 +44,69 @@ type Props = {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 };
 
+// The page's own hero names: the search description is the line under its title (plan site-seo-geo 7.5).
+function heroCopy(tutor: Tutor, locale: string) {
+  const firstName = tutor.name.split(" ")[0];
+  const localizedFirstName =
+    locale === "ko" && tutor.metadata?.name_kr
+      ? (tutor.metadata.name_kr as string)
+      : firstName;
+  const langLabel = localizeLanguageName(tutor.teaching_language, locale);
+  const heroName = locale === "ko" ? withKoreanParticle(localizedFirstName) : localizedFirstName;
+  return { localizedFirstName, langLabel, heroName };
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { locale, slug } = await params;
+  const { locale: raw, slug } = await params;
+  const locale: Locale = isLocale(raw) ? raw : routing.defaultLocale;
   const tutor = await fetchTutor(slug, locale);
 
   if (!tutor) {
     return { title: "Guide Not Found — Candid" };
   }
 
-  // Tab + link-preview title: "Study with <Name> on Candid" (Adam 12/02).
-  let title: string;
-  if (locale === "ko") {
-    const koreanName = (tutor.metadata?.name_kr as string) ?? tutor.name;
-    title = `Candid에서 ${withKoreanParticle(koreanName)} 공부하기`;
-  } else {
-    title = `Study with ${tutor.name} on Candid`;
-  }
+  const t = await getTranslations({ locale, namespace: "tutor" });
+  const { langLabel, heroName } = heroCopy(tutor, locale);
+  const koreanName = (tutor.metadata?.name_kr as string) ?? tutor.name;
+  // Link previews keep Adam's 12/02 line, "Study with <Name> on Candid", and the tutor's own tagline.
+  const shareTitle = locale === "ko"
+    ? `Candid에서 ${withKoreanParticle(koreanName)} 공부하기`
+    : `Study with ${tutor.name} on Candid`;
   // Flatten the \n in cool_title for HTML meta description (single-line expected).
-  const description = (tutor.cool_title ?? tutor.short_description ?? "").replace(/\n/g, " ");
+  const shareDescription = (tutor.cool_title ?? tutor.short_description ?? "").replace(/\n/g, " ");
+  // Tab + search title: the same line plus the language (plan site-seo-geo Q1). Other languages use their
+  // translated "Learn {language} with {name}" (they used to show the English title).
+  const title = locale === "en"
+    ? `Study ${langLabel} with ${tutor.name} on Candid`
+    : locale === "ko"
+      ? `Candid에서 ${withKoreanParticle(koreanName)} ${langLabel} 공부하기`
+      : `${t("hero_title", { language: langLabel, name: tutor.name })} | Candid`;
+  const description = t("hero_subtitle_alt", { language: langLabel, name: heroName });
+
+  // English pages for every creator, Korean for the one who teaches English; never the language they teach
+  // (plan site-seo-geo 7.3). Other languages still work for people, out of the index. The canonical is always
+  // joincandid.co, so candidtutors.co and custom domains point at it.
+  const indexed = indexedLocalesFor(tutor.teaching_language);
+  const alternates = alternatesFor(locale, `/tutor/${slug}`, indexed);
   // The preview image is generated per tutor by ./opengraph-image.tsx.
 
   return {
     metadataBase: new URL("https://joincandid.co"),
     title,
     description,
+    alternates,
+    ...(indexed.includes(locale) ? {} : { robots: { index: false, follow: true } }),
     openGraph: {
       type: "website",
-      title,
-      description,
+      url: alternates.canonical,
+      title: shareTitle,
+      description: shareDescription,
       siteName: "Candid",
     },
     twitter: {
       card: "summary_large_image",
-      title,
-      description,
+      title: shareTitle,
+      description: shareDescription,
     },
   };
 }
@@ -151,16 +183,31 @@ export default async function TutorPage({ params, searchParams }: Props) {
   // distinctId still seeds DesktopCTA's QR url.
   const distinctId = await getDistinctId();
 
-  const firstName = tutor.name.split(" ")[0];
-  const localizedFirstName =
-    locale === "ko" && tutor.metadata?.name_kr
-      ? (tutor.metadata.name_kr as string)
-      : firstName;
-  const langLabel = localizeLanguageName(tutor.teaching_language, locale);
+  const { localizedFirstName, langLabel, heroName } = heroCopy(tutor, locale);
+  const site_locale: Locale = isLocale(locale) ? locale : routing.defaultLocale;
+  // Creator photos say who they are (plan site-seo-geo 7.4 item 11); English pages spell it out.
+  const photoAlt = locale === "en" ? `${tutor.name}, ${langLabel} creator on Candid` : tutor.name;
+  const channels = [
+    tutor.instagram_handle && `https://www.instagram.com/${tutor.instagram_handle}`,
+    tutor.tiktok_handle && `https://www.tiktok.com/@${tutor.tiktok_handle}`,
+    tutor.youtube_handle && `https://www.youtube.com/@${tutor.youtube_handle.replace(/^@/, "")}`,
+  ].filter((u): u is string => !!u);
+  const structuredData = (
+    <JsonLd
+      data={creatorData(site_locale, {
+        slug,
+        name: tutor.name,
+        description: t("hero_subtitle_alt", { language: langLabel, name: heroName }),
+        image: tutor.large_profile_picture_url ?? tutor.profile_picture_url,
+        sameAs: channels,
+        languages: tutor.languages.map((l) => capitalize(l.language)),
+        homeName: "Candid",
+      })}
+    />
+  );
   // Web-only override; falls back to cool_title (and short_description for legacy API responses) when null.
   const coolTitle = formatHeroTitle(tutor.web_title_override ?? tutor.cool_title ?? tutor.short_description);
   // Speaking-screenshot hero copy: one tagline for every tutor; subtitle stays personalized.
-  const heroName = locale === "ko" ? withKoreanParticle(localizedFirstName) : localizedFirstName;
   const heroTitle = t("hero_tagline_vertical"); // "Less scrolling.\nMore speaking." (two forced lines)
   const heroSubtitle = t("hero_subtitle_alt", { language: langLabel, name: heroName });
   // The hero phone: the app's shadowing screen drawn live from the tutor's starred clips, one after
@@ -183,6 +230,7 @@ export default async function TutorPage({ params, searchParams }: Props) {
         className="min-h-screen flex flex-col"
         style={{ backgroundColor: "#18181C", color: "#FFFFFF" }}
       >
+        {structuredData}
         <header className="px-6 md:px-10 pt-8">
           <a href="/" className="inline-block">
             <Image
@@ -205,7 +253,7 @@ export default async function TutorPage({ params, searchParams }: Props) {
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={heroImage}
-                alt={tutor.name}
+                alt={photoAlt}
                 className="w-full aspect-[16/9] object-cover"
               />
             ) : (
@@ -263,6 +311,8 @@ export default async function TutorPage({ params, searchParams }: Props) {
   // tutor-page-hero-title-ab-2026-12-02): joincandid.co pages of Korean tutors only — the sections are all-Korean content
   // and home's title says Korean. Custom-domain pages (and candidtutors.co, above) stay out: no arm, no exposure.
   // The arms come from the layout's cached read; ?sections= / ?title= force one on local + previews.
+  // A crawler gets control arms (from the same cached read) and no exposure.
+  const stableArms = await isStableArmRequest();
   const tutorTestFlags = !join_for_free && tutor.teaching_language === "korean" ? await getLocalePageFlags(distinctId) : null;
   const sectionsArm = tutorTestFlags ? previewArm(sp.sections, TUTOR_SECTIONS_ARMS) ?? tutorTestFlags.tutorSections : undefined;
   const titleArm = tutorTestFlags ? previewArm(sp.title, TUTOR_TITLE_ARMS) ?? tutorTestFlags.tutorTitle : undefined;
@@ -285,6 +335,7 @@ export default async function TutorPage({ params, searchParams }: Props) {
       className="min-h-screen"
       style={{ backgroundColor: "#18181C", color: "#FFFFFF" }}
     >
+      {structuredData}
       {/* ─── Fixed Navbar ─── */}
       <TutorNavbar
         sentinelId="hero-sentinel"
@@ -306,6 +357,7 @@ export default async function TutorPage({ params, searchParams }: Props) {
             // Desktop only — mobile uses the bottom MobileCTABar.
             <a
               href={cta_href}
+              rel="nofollow"
               data-tutor-name={localizedFirstName}
               className="hidden lg:inline-block px-5 py-2 rounded-full text-sm font-bold cta-3d"
               style={{ backgroundColor: "#89FFB4", color: "#000000" }}
@@ -400,7 +452,7 @@ export default async function TutorPage({ params, searchParams }: Props) {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={tutor.profile_picture_url}
-                alt={tutor.name}
+                alt={photoAlt}
                 className="block w-48 h-48 lg:w-80 lg:h-80 rounded-full object-cover shadow-2xl"
               />
             </div>
@@ -421,7 +473,7 @@ export default async function TutorPage({ params, searchParams }: Props) {
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={(tutor.large_profile_picture_url || tutor.profile_picture_url)!}
-                alt={tutor.name}
+                alt={photoAlt}
                 className="mx-auto block w-36 h-36 md:w-44 md:h-44 rounded-full object-cover shadow-2xl mb-8"
               />
             )}
@@ -449,9 +501,9 @@ export default async function TutorPage({ params, searchParams }: Props) {
       {/* ─── tutor-page-sections arm: the "How Candid works" divider + home sections in place of the creators row.
              Their buttons keep this tutor's /download link, so installs stay theirs. ─── */}
       {sectionsArm === "sections" && <HowItWorksSections locale={locale} ctaHref={cta_href} ctaLabel={t("get_started")} share="tutor" />}
-      <FlagExposure flag={TUTOR_SECTIONS_FLAG_KEY} variant={sectionsArm} />
+      <FlagExposure flag={TUTOR_SECTIONS_FLAG_KEY} variant={stableArms ? undefined : sectionsArm} />
       {/* The title arm only shows at lg+, so only visitors that wide at load count. */}
-      <FlagExposure flag={TUTOR_TITLE_FLAG_KEY} variant={titleArm} minWidth={1024} />
+      <FlagExposure flag={TUTOR_TITLE_FLAG_KEY} variant={stableArms ? undefined : titleArm} minWidth={1024} />
 
       {/* ─── "Learn with {name} & other creators" — clips from every tutor of this
              language, alternating one-by-one (current tutor first). Min 3 to show. ─── */}

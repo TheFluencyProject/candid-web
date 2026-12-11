@@ -11,6 +11,9 @@ export const routing = defineRouting({
   // the URL aren't auto-redirected back. The next-intl built-in flag stays
   // off — we run detection ourselves before delegating.
   localeDetection: false,
+  // No Link header of language links: it was built from the request's host (candidtutors.co, previews). Pages
+  // print their own, from the main address (plan site-seo-geo 7.4 item 3).
+  alternateLinks: false,
 });
 
 export type Locale = (typeof routing.locales)[number];

@@ -1,4 +1,8 @@
+import type { Metadata } from "next";
 import AnonAnalytics from "@/components/AnonAnalytics";
+
+// /g/… stay up for people, out of the search index (plan site-seo-geo 7.2).
+export const metadata: Metadata = { robots: { index: false, follow: true } };
 
 export default function GroupLayout({
   children,

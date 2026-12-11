@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import { cookies, headers } from "next/headers";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -12,13 +13,16 @@ import BecomeATutorPill from "@/components/BecomeATutorPill";
 import { getTutorPageConfig } from "@/config/tutors";
 import { localizeLanguageName, withKoreanParticle, formatHeroTitle, stripEmojis } from "@/lib/i18n-helpers";
 import { type Tutor, fetchTutor } from "@/lib/api";
-import { getMobileCtaVariant } from "@/lib/posthog-server";
+import { getMobileCtaVariant, isStableArmRequest } from "@/lib/posthog-server";
 import { isCandidtutorsHost } from "@/lib/canonical-hosts";
 import CandidtutorsLanding from "@/components/CandidtutorsLanding";
 
 type Props = {
   params: Promise<{ locale: string }>;
 };
+
+// The old home page: up for people, out of the search index (plan site-seo-geo 7.2).
+export const metadata: Metadata = { robots: { index: false, follow: true } };
 
 export default async function Home({ params }: Props) {
   const { locale } = await params;
@@ -38,7 +42,8 @@ export default async function Home({ params }: Props) {
   // React.cache dedupes with the layout's call so this is free.
   const cookieStore = await cookies();
   const distinctId = cookieStore.get("candid_did")?.value ?? crypto.randomUUID();
-  const ctaVariant = locale === "en" ? await getMobileCtaVariant(distinctId) : undefined;
+  // A crawler (no cookie, no language header) is shown control and never counted.
+  const ctaVariant = locale === "en" && !(await isStableArmRequest()) ? await getMobileCtaVariant(distinctId) : undefined;
 
   const t_tutor = await getTranslations("tutor");
 

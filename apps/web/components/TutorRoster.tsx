@@ -7,7 +7,8 @@ const handle_of = (t: TutorCard) => t.instagram_handle || t.youtube_handle || t.
 // 7:8 cards with the name over a bottom gradient. Never all tutors at once as a list or grid, no count:
 // just a row that keeps moving, and can be dragged or scrolled sideways (DriftRow). The group is rendered twice,
 // each carrying a trailing pr- equal to its gap so the loop has no seam. No hover pause, no reduced-motion opt-out.
-export default function TutorRoster({ title, subtitle, tutors }: { title: string; subtitle: string; tutors: TutorCard[] }) {
+// altSuffix: what each photo's description adds after the name (", Korean creator on Candid" on English pages).
+export default function TutorRoster({ title, subtitle, tutors, altSuffix = "" }: { title: string; subtitle: string; tutors: TutorCard[]; altSuffix?: string }) {
   if (tutors.length === 0) return null;
 
   const renderGroup = (duplicate: boolean) => (
@@ -20,7 +21,7 @@ export default function TutorRoster({ title, subtitle, tutors }: { title: string
           {/* Large photo when the tutor has one, else the profile photo (Grace, Ellie, Tina, Didi). */}
           <img
             src={(t.large_profile_picture_url || t.profile_picture_url) ?? undefined}
-            alt=""
+            alt={`${t.name}${altSuffix}`}
             draggable={false}
             className="h-full w-full object-cover object-[center_25%] select-none"
           />

@@ -1,6 +1,6 @@
 import "server-only";
 import { PostHog } from "posthog-node";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { cache } from "react";
 import {
   CTA_FLAG_KEY,
@@ -18,6 +18,7 @@ import {
   type TutorSectionsVariant,
   type TutorTitleVariant,
 } from "./posthog-config";
+import { STABLE_ARMS_HEADER } from "./seo-rules";
 
 // Module-scope client so the flag-definition cache and poller live across requests.
 let client: PostHog | null = null;
@@ -35,11 +36,19 @@ export const getDistinctId = cache(async (): Promise<string> => {
   return cookieStore.get("candid_did")?.value ?? crypto.randomUUID();
 });
 
+// No visitor cookie and no language header (a crawler, plan site-seo-geo 7.4 item 9): the middleware says so, since
+// it mints candid_did before the page runs. Such a request gets every test's control arm without asking PostHog, and
+// pages pass no variant to their exposure code, so it is never counted.
+export const isStableArmRequest = cache(async (): Promise<boolean> => {
+  return (await headers()).get(STABLE_ARMS_HEADER) === "1";
+});
+
 // React.cache dedupes per-request: layout + page can both call this and we hit PostHog at most once.
 // evaluateFlags doesn't auto-fire $feature_flag_called on the server — the client SDK
 // emits the single exposure after bootstrap (see MobileCTABar).
 export const getMobileCtaVariant = cache(
   async (distinctId: string): Promise<MobileCtaVariant> => {
+    if (await isStableArmRequest()) return "control";
     try {
       const flags = await getClient().evaluateFlags(distinctId);
       const v = flags.getFlag(CTA_FLAG_KEY);
@@ -57,6 +66,7 @@ export const getMobileCtaVariant = cache(
 // layout's bootstrap and the tutor page share it. (desktop-cta-qr's read is gone 11/18: no page renders its arms any more.)
 export const getLocalePageFlags = cache(
   async (distinctId: string): Promise<{ qr: QrCardVariant; tutorSections: TutorSectionsVariant; tutorTitle: TutorTitleVariant }> => {
+    if (await isStableArmRequest()) return { qr: "control", tutorSections: "control", tutorTitle: "control" };
     try {
       const flags = await getClient().getAllFlags(distinctId, {
         flagKeys: [QR_CARD_FLAG_KEY, TUTOR_SECTIONS_FLAG_KEY, TUTOR_TITLE_FLAG_KEY],
@@ -84,6 +94,7 @@ export function previewArm<T extends string>(param: string | string[] | undefine
 // the page share one call.
 export const getLessonPageFlags = cache(
   async (distinctId: string): Promise<{ sections: LessonSectionsVariant; hero: LessonHeroVariant; qr: QrCardVariant }> => {
+    if (await isStableArmRequest()) return { sections: "control", hero: "control", qr: "control" };
     try {
       const flags = await getClient().getAllFlags(distinctId, {
         flagKeys: [LESSON_SECTIONS_FLAG_KEY, LESSON_HERO_FLAG_KEY, QR_CARD_FLAG_KEY],

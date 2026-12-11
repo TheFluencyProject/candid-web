@@ -1,9 +1,11 @@
+import type { Metadata } from "next";
 import ReactMarkdown from "react-markdown";
-import { readFile } from "fs/promises";
-import path from "path";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import JsonLd from "@/components/JsonLd";
+import { firstSentence, legalMarkdown, siteLocale, staticPageMetadata } from "@/lib/seo-metadata";
+import { siteData } from "@/lib/structured-data";
 import { Link } from "@/i18n/routing";
 import SiteFooter from "@/components/SiteFooter";
 
@@ -11,20 +13,31 @@ type Props = {
   params: Promise<{ locale: string }>;
 };
 
+// Indexed where the text exists: English and Korean. "{footer label} | Candid", and the page's first sentence.
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const locale = siteLocale((await params).locale);
+  const t = await getTranslations({ locale, namespace: "footer" });
+  return staticPageMetadata({
+    locale,
+    path: "/privacy",
+    indexed: ["en", "ko"],
+    title: `${t("privacy")} | Candid`,
+    description: firstSentence(await legalMarkdown("privacy", locale)),
+  });
+}
+
 export default async function PrivacyPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
 
-  // Legal text exists in en + ko only; every other locale reads the English.
-  const file_path = path.join(
-    process.cwd(),
-    "public",
-    "content",
-    `privacy-${locale === "ko" ? "ko" : "en"}.md`
-  );
-  const content = await readFile(file_path, "utf-8");
+  const content = await legalMarkdown("privacy", locale);
 
-  return <PrivacyContent content={content} />;
+  return (
+    <>
+      <JsonLd data={siteData(siteLocale(locale))} />
+      <PrivacyContent content={content} />
+    </>
+  );
 }
 
 function PrivacyContent({ content }: { content: string }) {
@@ -53,10 +66,11 @@ function PrivacyContent({ content }: { content: string }) {
       <article className="prose prose-invert prose-gray max-w-3xl">
         <ReactMarkdown
           components={{
+            // The page has one main heading (its title above); the document's own top headings look the same as h2s.
             h1: ({ children }) => (
-              <h1 className="text-3xl font-light text-white mt-8 mb-4">
+              <h2 className="text-3xl font-light text-white mt-8 mb-4">
                 {children}
-              </h1>
+              </h2>
             ),
             h2: ({ children }) => (
               <h2 className="text-2xl font-light text-white mt-8 mb-4">

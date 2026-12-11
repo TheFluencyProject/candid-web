@@ -4,6 +4,14 @@ const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Titles and descriptions always in the page's <head>, for every crawler, instead of streamed in later for user
+  // agents not on Next's own list (GPTBot, ClaudeBot…). Plan site-seo-geo 7.4 item 6.
+  htmlLimitedBots: /.*/,
+  // Previews must never be indexed (Vercel already does this on *.vercel.app; this covers custom preview domains).
+  async headers() {
+    if (process.env.VERCEL_ENV !== "preview") return [];
+    return [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex" }] }];
+  },
   images: {
     formats: ["image/avif", "image/webp"],
     // 1y cache for /_next/image outputs — URLs are content-addressed; new content = new URL.
@@ -21,6 +29,10 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      // English has no prefix. next-intl redirects /en itself, but only temporarily (307) and it has no setting for
+      // it; permanent lets search engines pass the credit on (plan site-seo-geo 7.4 item 4). Runs before middleware.
+      { source: "/en", destination: "/", permanent: true },
+      { source: "/en/:path*", destination: "/:path*", permanent: true },
       {
         source: "/beta",
         destination: "https://testflight.apple.com/join/27TjqWk3",
