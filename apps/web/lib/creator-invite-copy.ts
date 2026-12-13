@@ -162,17 +162,17 @@ export const CREATOR_INVITE_COPY = {
 
   youre_invited: { en: "✉️ You’re Invited", ko: "✉️ 초대합니다" },
   slowly_partner: {
-    en: "We’re now looking to slowly partner with more creators, and we’d like to personally extend an invite to you.",
+    en: "We’re now looking to slowly work with more creators, and we’d like to personally extend an invite to you.",
     ko: "이제 조금씩 더 많은 크리에이터와 함께하려고 해요. 그래서 크리에이터님을 직접 초대하고 싶어요.",
   },
 } satisfies Record<string, InviteCopy | InviteCopy[]>;
 
-// "Candid has partnered with ..." — per teaching language. A language with no entry hides the
+// "We’re working with ..." — per teaching language. A language with no entry hides the
 // sentence (the "we'd like to personally extend an invite" line still shows).
 export const CREATOR_INVITE_PARTNERS: Partial<Record<string, InviteCopy>> = {
   korean: {
-    en: "Candid has partnered with the top Korean language creators, such as Grace Sooda on Instagram ({grace}, 300k) and Didi on YouTube ({didi}, 200k).",
-    ko: "Candid는 인스타그램의 Grace Sooda({grace}, 30만), 유튜브의 Didi({didi}, 20만) 같은 최고의 한국어 크리에이터들과 함께하고 있어요.",
+    en: "We’re working with the top Korean language creators, such as Grace Sooda ({grace}, 300k) and Didi ({didi}, 200k).",
+    ko: "Candid는 Grace Sooda({grace}, 30만), Didi({didi}, 20만) 같은 최고의 한국어 크리에이터들과 함께하고 있어요.",
   },
 };
 
@@ -182,11 +182,11 @@ export const CREATOR_INVITE_PARTNERS: Partial<Record<string, InviteCopy>> = {
 // `try_app` under the feedback screenshots.
 export const CREATOR_INVITE_NON_KOREAN = {
   launch: [
-    { en: "We originally built Candid to support Korean creators & learners. We’ve partnered with the top Korean language creators, such as Grace Sooda ({grace}, 300k), Taehyun Woo ({taehyun}, 100k), and Didi ({didi_instagram}, 200k)." },
-    { en: "We’re excited that Candid now fully supports {language} creators & learners as well. We’re now looking to partner with our early {language} creators, and we’d like to personally extend an invite to you." },
+    { en: "We originally built Candid to support Korean creators & learners. We’re working with the top Korean language creators, such as Grace Sooda ({grace}, 300k), Taehyun Woo ({taehyun}, 100k), and Didi ({didi_instagram}, 200k)." },
+    { en: "We’re excited that Candid now fully supports {language} creators & learners as well. We’re now looking to work with our early {language} creators, and we’d like to personally extend an invite to you." },
   ],
   // English creators only (Adam's text, 2026-12-10): the last line of the page, under `launch`.
-  english_launch: { en: "We’re going to launch the English side of the app this January, after we finalize our partnerships with our early creators." },
+  english_launch: { en: "We’re going to launch the English side of the app this January, after we’ve started working with our early creators." },
   try_app_title: { en: "📱 Try the app" },
   try_app: [
     { en: "You can download the app {app_here} to look around. For now Candid is fully built out for Korean, so that’s the side you’ll see." },
