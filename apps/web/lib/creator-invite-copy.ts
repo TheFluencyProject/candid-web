@@ -99,8 +99,8 @@ export const CREATOR_INVITE_COPY = {
       ko: "🎥 이미 소셜 미디어에 올리고 계신 영상을 Candid와 공유해 주세요",
     },
     {
-      en: "✉️ Invite your students to study with your video in Candid through an invite link",
-      ko: "✉️ 초대 링크로 학생들이 Candid에서 크리에이터님의 영상으로 공부하도록 초대해 주세요",
+      en: "✉️ Invite your followers to study with your video in Candid through an invite link",
+      ko: "✉️ 초대 링크로 팔로워분들이 Candid에서 크리에이터님의 영상으로 공부하도록 초대해 주세요",
     },
   ],
   no_requirements: {
