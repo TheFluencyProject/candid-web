@@ -36,8 +36,8 @@ export const CREATOR_INVITE_COPY = {
       ko: "💰 **Candid로 수익을 낼 수 있어요.** 크리에이터님의 {language} 콘텐츠를 팔로워들이 매일 공부하는 언어 학습 앱에 담아 드려요.",
     },
     {
-      en: "✅ **Candid doesn’t require any additional time from you**—you simply share with us the {language} content you already upload to social media.",
-      ko: "✅ **Candid는 추가 시간이 전혀 들지 않아요.** 이미 소셜 미디어에 올리고 계신 {language} 콘텐츠를 저희와 공유해 주시기만 하면 돼요.",
+      en: "✅ **Candid doesn’t require any additional time from you**—you simply share with us the {language} content you already create, then add an invite to Candid when you upload to social media.",
+      ko: "✅ **Candid는 추가 시간이 전혀 들지 않아요.** 이미 만들고 계신 {language} 콘텐츠를 저희와 공유해 주시고, 소셜 미디어에 올리실 때 Candid 초대 링크만 함께 넣어 주시면 돼요.",
     },
     {
       en: "⏱️ **Candid saves you time** through the video editing tools we’ve built. They have saved our creators as much as 1 hour of editing per video. You’ll get free access to these.",
@@ -99,8 +99,8 @@ export const CREATOR_INVITE_COPY = {
       ko: "🎥 이미 소셜 미디어에 올리고 계신 영상을 Candid와 공유해 주세요",
     },
     {
-      en: "✉️ Invite your students to study with your video in Candid through an invite link",
-      ko: "✉️ 초대 링크로 학생들이 Candid에서 크리에이터님의 영상으로 공부하도록 초대해 주세요",
+      en: "✉️ Invite your followers to study with your video in Candid through an invite link",
+      ko: "✉️ 초대 링크로 팔로워분들이 Candid에서 크리에이터님의 영상으로 공부하도록 초대해 주세요",
     },
   ],
   no_requirements: {
