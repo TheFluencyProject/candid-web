@@ -182,14 +182,14 @@ export const CREATOR_INVITE_PARTNERS: Partial<Record<string, InviteCopy>> = {
 // `try_app` under the feedback screenshots.
 export const CREATOR_INVITE_NON_KOREAN = {
   launch: [
-    { en: "We originally built Candid to support Korean creators & learners. We’re working with the top Korean language creators, such as Grace Sooda ({grace}, 300k), Taehyun Woo ({taehyun}, 100k), and Didi ({didi_instagram}, 200k)." },
-    { en: "We’re excited that Candid now fully supports {language} creators & learners as well. We’re now looking to work with our early {language} creators, and we’d like to personally extend an invite to you." },
+    { en: "We originally built Candid to support Korean creators & learners. We’re working with the top Korean language creators, such as Didi ({didi_instagram}, 200k), Grace Sooda ({grace}, 300k), and Taehyun Woo ({taehyun}, 100k)." },
+    { en: "We’ve now built the infrastructure for Candid to fully support {language} creators & learners as well. We’re looking to work with our early {language} creators, and we’d like to personally extend an invite to you." },
   ],
   // English creators only (Adam's text, 2026-12-10): the last line of the page, under `launch`.
   english_launch: { en: "We’re going to launch the English side of the app this January, after we’ve started working with our early creators." },
   try_app_title: { en: "📱 Try the app" },
   try_app: [
-    { en: "You can download the app {app_here} to look around. For now Candid is fully built out for Korean, so that’s the side you’ll see." },
+    { en: "You can download the app {app_here} to look around." },
   ],
 } satisfies Record<string, InviteCopy | InviteCopy[]>;
 
