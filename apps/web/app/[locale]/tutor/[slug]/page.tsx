@@ -186,7 +186,7 @@ export default async function TutorPage({ params, searchParams }: Props) {
   const { localizedFirstName, langLabel, heroName } = heroCopy(tutor, locale);
   const site_locale: Locale = isLocale(locale) ? locale : routing.defaultLocale;
   // Creator photos say who they are (plan site-seo-geo 7.4 item 11); English pages spell it out.
-  const photoAlt = locale === "en" ? `${tutor.name}, ${langLabel} creator on Candid` : tutor.name;
+  const photoAlt = locale === "en" ? `${tutor.name}, ${langLabel} tutor on Candid` : tutor.name;
   const channels = [
     tutor.instagram_handle && `https://www.instagram.com/${tutor.instagram_handle}`,
     tutor.tiktok_handle && `https://www.tiktok.com/@${tutor.tiktok_handle}`,
