@@ -189,7 +189,7 @@ export const CREATOR_INVITE_NON_KOREAN = {
   english_launch: { en: "We’re going to launch the English side of the app this January, after we’ve started working with our early creators." },
   try_app_title: { en: "📱 Try the app" },
   try_app: [
-    { en: "You can download the app {app_here} to look around. For now Candid is fully built out for Korean, so that’s the side you’ll see." },
+    { en: "You can download the app {app_here} to look around." },
   ],
 } satisfies Record<string, InviteCopy | InviteCopy[]>;
 
