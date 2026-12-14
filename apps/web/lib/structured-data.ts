@@ -98,8 +98,32 @@ export function creatorData(locale: Locale, creator: {
 }
 
 // Lesson: Home › creator › lesson. VideoObject only once the clip plays on the page (plan V5, not built).
-export function lessonData(locale: Locale, lesson: { id: string; title: string; creatorName: string; creatorSlug: string; homeName: string }): Node {
+// The lesson itself is a LearningResource carrying its level, length and key words (plan V3: these stay as data only,
+// nothing on the page shows them; never its caption lines). A field without a value is left out.
+export function lessonData(locale: Locale, lesson: {
+  id: string;
+  title: string;
+  creatorName: string;
+  creatorSlug: string;
+  homeName: string;
+  level: string | null;
+  durationSeconds: number | null;
+  keyWords: string[];
+}): Node {
+  const url = absoluteUrl(locale, `/lesson/${lesson.id}`);
+  const seconds = lesson.durationSeconds && lesson.durationSeconds > 0 ? Math.round(lesson.durationSeconds) : 0;
   return graph(locale, [
+    {
+      "@type": "LearningResource",
+      "@id": `${SITE_URL}/lesson/${lesson.id}#lesson`,
+      name: lesson.title,
+      url,
+      inLanguage: locale,
+      ...(lesson.level ? { educationalLevel: lesson.level } : {}),
+      // ISO 8601, e.g. PT12M5S.
+      ...(seconds ? { timeRequired: `PT${Math.floor(seconds / 60) ? `${Math.floor(seconds / 60)}M` : ""}${seconds % 60 ? `${seconds % 60}S` : ""}` } : {}),
+      ...(lesson.keyWords.length ? { keywords: lesson.keyWords.join(", ") } : {}),
+    },
     breadcrumbs([
       { name: lesson.homeName, url: absoluteUrl(locale, "/") },
       { name: lesson.creatorName, url: absoluteUrl(locale, `/tutor/${lesson.creatorSlug}`) },
