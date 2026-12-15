@@ -78,6 +78,10 @@ export type TutorCard = Pick<
   "slug" | "name" | "profile_picture_url" | "large_profile_picture_url" | "instagram_handle" | "youtube_handle" | "tiktok_handle"
 >;
 
+// Kept off the site's tutor lists and clip rows (Adam 12/15); his own /tutor page still works.
+// The English tutor Adam (english-adam) stays listed.
+const HIDDEN_TUTOR_SLUGS = ["korean-adam"];
+
 /**
  * Every public tutor of one language with a photo, newest first (GET /public/tutors, Adam 11/24).
  * Throws on any non-OK response, so the caller can fall back (see LandingSections).
@@ -88,7 +92,7 @@ export async function fetchTutors(teaching_language: string, locale: string): Pr
     { next: { revalidate: 300 }, signal: AbortSignal.timeout(8000) }
   );
   if (!res.ok) throw new Error(`fetchTutors(${teaching_language}, ${locale}): HTTP ${res.status}`);
-  return (await res.json()).tutors;
+  return ((await res.json()).tutors as TutorCard[]).filter((t) => !HIDDEN_TUTOR_SLUGS.includes(t.slug));
 }
 
 // ── Creator invite page (joincandid.co/invite/{username}) ───────────
@@ -270,7 +274,8 @@ export async function fetchMarketingClips(
   }
   const body = (await res.json()) as { clips?: MarketingClip[] };
   // Starred (dashboard-approved) clips only, for every caller — unstarred fill never ships.
-  return (body.clips ?? []).filter((c) => c.featured);
+  // Clips carry no slug: in the Korean rows, "Adam" is korean-adam (HIDDEN_TUTOR_SLUGS), even if one gets starred.
+  return (body.clips ?? []).filter((c) => c.featured && !(language === "korean" && c.tutor_name === "Adam"));
 }
 
 // ── Web signup (Join-for-free) ───────────────────────────────────────
