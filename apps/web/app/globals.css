@@ -319,7 +319,8 @@ html {
 /* ── Home: "Speak Korean like a native would" (ShadowDeck; mockup section-shadow.html) ── */
 /* Grid + type follow LessonPath. Inside the phone, cqw = 1% of the phone's width. */
 /* desktop: phone on the left, copy on the right (Adam 11/17: flipped from the input section above it) */
-.sd-sec { min-height: calc(100svh - 61px); display: grid; grid-template-columns: var(--home-phone) 1fr; align-items: center; gap: 112px; max-width: 1160px; margin: 0 auto; padding: 56px 32px; }
+/* text column sized to its copy + the pair centered, so phone + text sit on the page's centre (Adam 12/05: "too far to the left") */
+.sd-sec { min-height: calc(100svh - 61px); display: grid; grid-template-columns: var(--home-phone) auto; justify-content: center; align-items: center; gap: 112px; max-width: 1160px; margin: 0 auto; padding: 56px 32px; }
 .sd-tag svg { width: 16px; height: 16px; fill: currentColor; }
 .sd-tag { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 16px; padding: 7px 12px 7px 10px; border-radius: 9px; color: var(--a); background: color-mix(in srgb, var(--a) 16%, transparent); font-size: 15px; font-weight: 600; line-height: 1; }
 /* balance: "native would" wraps to a second line instead of one wide line (Adam 11/17) */
