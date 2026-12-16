@@ -158,6 +158,7 @@ export default async function CreatorInvitePage({ params }: Props) {
 
         <h2 className={h2}>{t(COPY.how_you_make_money)}</h2>
         <p className={p}>{t(COPY.revenue_share)}</p>
+        <p className={p}>{t(COPY.other_apps)}</p>
         <p className={p}>{t(COPY.invited_students)}</p>
         <p className={p}>{t(COPY.other_students)}</p>
         <p className={p}>{t(COPY.early_creators)}</p>
