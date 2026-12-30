@@ -27,6 +27,17 @@ const nextConfig = {
       },
     ],
   },
+  // PostHog first-party proxy: ad blockers block *.posthog.com by domain, so the browser SDK only ever names our
+  // origin. Here and not in middleware so the router forwards it without running our code, on tutor domains too.
+  // Twin of POSTHOG_PROXY_PATH / POSTHOG_ASSETS_HOST / POSTHOG_HOST in lib/posthog-config.ts (this file can't import
+  // TS). /static/ + /array/ are CDN bundles; everything else is ingestion/flags, so it stays last.
+  async rewrites() {
+    return [
+      { source: "/lx/static/:path*", destination: "https://us-assets.i.posthog.com/static/:path*" },
+      { source: "/lx/array/:path*", destination: "https://us-assets.i.posthog.com/array/:path*" },
+      { source: "/lx/:path*", destination: "https://us.i.posthog.com/:path*" },
+    ];
+  },
   async redirects() {
     return [
       // English has no prefix. next-intl redirects /en itself, but only temporarily (307) and it has no setting for

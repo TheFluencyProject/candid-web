@@ -77,12 +77,12 @@ export default function SignInStep({ tutor_name, tutor_slug, locale, onSuccess, 
       <p className="text-xs text-center mt-6" style={{ color: "#666666" }}>
         {t.rich("signin_step_disclaimer", {
           terms: (chunks) => (
-            <Link href="/terms" className="underline">
+            <Link href="/terms" prefetch={false} className="underline">
               {chunks}
             </Link>
           ),
           privacy: (chunks) => (
-            <Link href="/privacy" className="underline">
+            <Link href="/privacy" prefetch={false} className="underline">
               {chunks}
             </Link>
           ),

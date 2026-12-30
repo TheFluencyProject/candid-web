@@ -7,7 +7,6 @@ import { reportInstallClick } from "./lib/install-click";
 import { resolve_tutor_by_host, resolve_tutor_by_username, resolve_lesson_by_handle_and_code } from "./lib/resolve-domain";
 import { isCanonicalHost } from "./lib/canonical-hosts";
 import { pickLocale } from "./lib/i18n-helpers";
-import { POSTHOG_ASSETS_HOST, POSTHOG_HOST, POSTHOG_PROXY_PATH } from "./lib/posthog-config";
 import { LESSON_LOCALE_HEADER, STABLE_ARMS_HEADER, campaignStoreUrl, isStableArmRequest, namesALanguage } from "./lib/seo-rules";
 
 const intlMiddleware = createMiddleware(routing);
@@ -145,19 +144,6 @@ const ANON_ANALYTICS_ROUTES = ["/lesson", "/videos", "/desktop", "/g", "/extensi
 
 export default async function middleware(request: NextRequest, event: NextFetchEvent) {
   const { pathname } = request.nextUrl;
-
-  // ── PostHog first-party proxy: /lx/* → PostHog ──
-  // Ad blockers block *.posthog.com by domain, so the browser SDK only ever names our origin.
-  // Must stay ABOVE the custom-domain branch, which 404s non-canonical hosts — tutor domains
-  // serve the same pages and need analytics too.
-  if (pathname.startsWith(`${POSTHOG_PROXY_PATH}/`)) {
-    const upstream_path = pathname.slice(POSTHOG_PROXY_PATH.length);
-    // /static/ + /array/ are CDN bundles; everything else is ingestion/flags.
-    const upstream = upstream_path.startsWith("/static/") || upstream_path.startsWith("/array/")
-      ? POSTHOG_ASSETS_HOST
-      : POSTHOG_HOST;
-    return NextResponse.rewrite(new URL(upstream_path + request.nextUrl.search, upstream));
-  }
 
   // ── Crawler rule for tests (plan site-seo-geo 7.4 item 9) ──
   // Decided here, before candid_did is minted below: once it's minted the page can't tell a new visitor from the
@@ -420,21 +406,22 @@ export const config = {
   // - /lesson (lesson share pages, no i18n needed)
   // - /desktop (Mac download page — detects locale itself, like /download)
   // - /extension (Chrome extension sign-in, English only)
+  // - /lx/ (PostHog proxy: rewrites in next.config.js, so it costs no middleware run). Keep the slash:
+  //   a bare "lx" would also drop usernames that start with it.
   // - Static files (images, fonts, etc.)
-  //
-  // /lx/* needs its own entry: the dotted-file exclusion above would drop the PostHog CDN
-  // bundles (/lx/static/recorder.js) before the proxy branch could ever run.
   //
   // The excluded routes then get their own entries so middleware still runs on them and can stamp
   // candid_did — they stay out of the lookahead above so they never reach intlMiddleware, and the
   // ANON_ANALYTICS_ROUTES branch returns before anything else can touch them.
+  // Their share images (/lesson/{id}/opengraph-image) need nothing from middleware, so any path with that
+  // segment is left out. Creator share images stay in: /tutor/{slug}/opengraph-image only resolves through
+  // intlMiddleware's rewrite into /en.
   matcher: [
-    "/((?!api|_next|videos|lesson|desktop|extension|g/|.*\\..*).*)",
-    "/lx/:path*",
-    "/lesson/:path*",
-    "/videos/:path*",
+    "/((?!api|_next|videos|lesson|desktop|extension|g/|lx/|.*\\..*).*)",
+    "/lesson/:path((?!opengraph-image)[^/]+)*",
+    "/videos/:path((?!opengraph-image)[^/]+)*",
     "/desktop/:path*",
     "/extension/:path*",
-    "/g/:path*",
+    "/g/:path((?!opengraph-image)[^/]+)*",
   ],
 };

@@ -367,10 +367,10 @@ export default async function LessonPage({
       >
         <p>&copy; {new Date().getFullYear()} The Fluency Project Inc.</p>
         <div className="flex gap-6">
-          <Link href="/privacy" className="hover:opacity-70 transition-opacity">
+          <Link href="/privacy" prefetch={false} className="hover:opacity-70 transition-opacity">
             {copy.privacy}
           </Link>
-          <Link href="/terms" className="hover:opacity-70 transition-opacity">
+          <Link href="/terms" prefetch={false} className="hover:opacity-70 transition-opacity">
             {copy.terms}
           </Link>
         </div>

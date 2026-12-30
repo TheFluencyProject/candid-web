@@ -42,7 +42,7 @@ export default async function SiteFooter({ variant = "joincandid", appStoreBadge
       <div className={`grid grid-cols-1 px-6 py-14 ${grid_cols} lg:gap-8 lg:px-12 lg:py-12`}>
         {!is_tutor && (
           <div className="hidden lg:flex flex-col items-start">
-            <Link href="/download" rel="nofollow">
+            <Link href="/download" prefetch={false} rel="nofollow">
               <Image
                 src="/download.svg"
                 alt="Download on the App Store"
@@ -57,7 +57,7 @@ export default async function SiteFooter({ variant = "joincandid", appStoreBadge
           <h4 className="text-xl font-bold uppercase tracking-wider mb-3 text-white">{t("pages_heading")}</h4>
           <ul className="space-y-2">
             <li>
-              <Link href="/" className="text-sm font-normal text-white hover:opacity-70 transition-opacity">{t("home")}</Link>
+              <Link href="/" prefetch={false} className="text-sm font-normal text-white hover:opacity-70 transition-opacity">{t("home")}</Link>
             </li>
           </ul>
         </div>
@@ -70,7 +70,7 @@ export default async function SiteFooter({ variant = "joincandid", appStoreBadge
                 <p className="text-sm font-bold uppercase tracking-widest text-white/70 mb-2">{localizeLanguageName("english", locale)}</p>
                 <ul className="space-y-2">
                   <li>
-                    <Link href="/tutor/english-adam" className="text-sm font-normal text-white hover:opacity-70 transition-opacity">{adamTitle}</Link>
+                    <Link href="/tutor/english-adam" prefetch={false} className="text-sm font-normal text-white hover:opacity-70 transition-opacity">{adamTitle}</Link>
                   </li>
                 </ul>
               </div>
@@ -78,7 +78,7 @@ export default async function SiteFooter({ variant = "joincandid", appStoreBadge
                 <p className="text-sm font-bold uppercase tracking-widest text-white/70 mb-2">{localizeLanguageName("korean", locale)}</p>
                 <ul className="space-y-2">
                   <li>
-                    <Link href="/tutor/korean-mia" className="text-sm font-normal text-white hover:opacity-70 transition-opacity">{miaTitle}</Link>
+                    <Link href="/tutor/korean-mia" prefetch={false} className="text-sm font-normal text-white hover:opacity-70 transition-opacity">{miaTitle}</Link>
                   </li>
                 </ul>
               </div>
@@ -141,10 +141,10 @@ export default async function SiteFooter({ variant = "joincandid", appStoreBadge
       {/* Bottom bar — always visible */}
       <div className="px-6 py-6 pb-20 md:pb-6 md:px-12 flex items-center justify-between flex-wrap gap-4">
         <div className="flex gap-6 items-center flex-wrap">
-          <Link href="/privacy" className="text-sm font-normal text-white/70 hover:text-white transition-colors">
+          <Link href="/privacy" prefetch={false} className="text-sm font-normal text-white/70 hover:text-white transition-colors">
             {t("privacy")}
           </Link>
-          <Link href="/terms" className="text-sm font-normal text-white/70 hover:text-white transition-colors">
+          <Link href="/terms" prefetch={false} className="text-sm font-normal text-white/70 hover:text-white transition-colors">
             {t("terms")}
           </Link>
           <a
