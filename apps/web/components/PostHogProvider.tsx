@@ -9,7 +9,8 @@ let initialized = false;
 
 type Props = {
   children: React.ReactNode;
-  distinctId: string;
+  // Unset on the stored pages (one copy for every crawler): the SDK then makes its own.
+  distinctId?: string;
   // Server-decided flag values injected at first render so the client SDK
   // resolves the same variant without a post-mount swap.
   bootstrapFlags: Record<string, string | boolean>;

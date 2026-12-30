@@ -1,4 +1,5 @@
 import type { Locale } from "@/i18n/routing";
+import { dataLifetime } from "./stored-page";
 
 // NEXT_PUBLIC_ (a client component reads this too) so a local run can point at the dev API
 // (https://dev.api.joincandid.co). Unset everywhere deployed = prod.
@@ -63,7 +64,7 @@ export async function fetchTutor(
     `${API_BASE_URL}/public/tutors/${slug}?locale=${locale}`,
     // 8s ceiling so a stalled API can't hold SSR hostage. AbortSignal triggers
     // a TimeoutError which propagates as a thrown error — see fn comment above.
-    { next: { revalidate: 300 }, signal: AbortSignal.timeout(8000) }
+    { next: { revalidate: dataLifetime(300) }, signal: AbortSignal.timeout(8000) }
   );
   if (res.status === 404) return null;
   if (!res.ok) {
@@ -89,7 +90,7 @@ const HIDDEN_TUTOR_SLUGS = ["korean-adam"];
 export async function fetchTutors(teaching_language: string, locale: string): Promise<TutorCard[]> {
   const res = await fetch(
     `${API_BASE_URL}/public/tutors?teaching_language=${teaching_language}&locale=${locale}`,
-    { next: { revalidate: 300 }, signal: AbortSignal.timeout(8000) }
+    { next: { revalidate: dataLifetime(300) }, signal: AbortSignal.timeout(8000) }
   );
   if (!res.ok) throw new Error(`fetchTutors(${teaching_language}, ${locale}): HTTP ${res.status}`);
   return ((await res.json()).tutors as TutorCard[]).filter((t) => !HIDDEN_TUTOR_SLUGS.includes(t.slug));
@@ -264,7 +265,7 @@ export async function fetchMarketingClips(
     : `/public/marketing-clips?locale=${locale}${language ? `&language=${encodeURIComponent(language)}` : ""}`;
   const res = await fetch(
     `${API_BASE_URL}${path}`,
-    { next: { revalidate: 300 }, signal: AbortSignal.timeout(8000) }
+    { next: { revalidate: dataLifetime(300) }, signal: AbortSignal.timeout(8000) }
   );
   // 404 = endpoint not deployed yet / unknown slug → treat as "no clips", not an error,
   // so web can ship ahead of the backend without the marquee throwing.

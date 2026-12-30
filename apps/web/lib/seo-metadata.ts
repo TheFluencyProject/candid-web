@@ -38,6 +38,9 @@ export async function siteShareMetadata(locale: Locale, url?: string): Promise<P
   };
 }
 
+// A share image as Next's own opengraph-image files print it.
+export type ShareImage = { url: string; type: string; width: number; height: number; alt: string };
+
 // A page's first sentence, from its markdown, for a description. Skips headings, rules and short label lines
 // ("**Effective Date:** September 2024"); a page made only of those (company info) gives its first line.
 export function firstSentence(markdown: string): string {

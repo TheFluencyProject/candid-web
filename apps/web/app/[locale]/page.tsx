@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { setRequestLocale } from "next-intl/server";
 import { isLocale, routing, type Locale } from "@/i18n/routing";
 import { isCandidtutorsHost } from "@/lib/canonical-hosts";
-import { alternatesFor } from "@/lib/seo-rules";
-import { siteShareMetadata } from "@/lib/seo-metadata";
-import { homeData, siteData } from "@/lib/structured-data";
+import { siteData } from "@/lib/structured-data";
 import CandidtutorsLanding from "@/components/CandidtutorsLanding";
 import JsonLd from "@/components/JsonLd";
-import SimpleLanding from "@/components/SimpleLanding";
+import HomePage, { homeMetadata } from "@/components/HomePage";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -21,13 +19,6 @@ const CANDIDTUTORS_TITLE = "Candid Tutors: A more human way to learn languages";
 const CANDIDTUTORS_DESCRIPTION =
   "Candid Tutors help their students speak better than any AI could, with daily speaking practice built off the words they use every day.";
 
-/**
- * canonical + hreflang for the home page in every locale. Lives on the page, not [locale]/layout.tsx —
- * the layout also wraps /privacy, /terms, /tutor/*, which would all inherit a home canonical.
- *
- * Built from the main address (lib/seo-rules), never the request's host: previews and candidtutors.co serve
- * this route too. The home page is indexed in all 13 languages (plan site-seo-geo 7.3).
- */
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : routing.defaultLocale;
@@ -38,11 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       alternates: { canonical: CANDIDTUTORS_ORIGIN },
     };
   }
-  const alternates = alternatesFor(locale, "/", routing.locales);
-  return {
-    alternates,
-    ...(await siteShareMetadata(locale, alternates.canonical)),
-  };
+  return homeMetadata(locale);
 }
 
 export default async function Home({ params }: Props) {
@@ -63,11 +50,5 @@ export default async function Home({ params }: Props) {
     );
   }
 
-  const t = await getTranslations("metadata");
-  return (
-    <>
-      <JsonLd data={homeData(site_locale, { name: t("title"), description: t("description") })} />
-      <SimpleLanding locale={locale} />
-    </>
-  );
+  return <HomePage locale={site_locale} />;
 }

@@ -102,8 +102,8 @@ function lessonPath(locale: Locale, lesson_id: string): string {
   return locale === routing.defaultLocale ? `/lesson/${lesson_id}` : `/${locale}/lesson/${lesson_id}`;
 }
 
-// Googlebot is documented to send no Accept-Language; the others are not. One line per crawler request, read
-// after a week (plan site-seo-geo 7.4 item 17). Only UAs that say they're a bot, so people never log.
+// Googlebot is documented to send no Accept-Language; the others are not. One line per crawler request that gets here
+// (the stored pages in next.config.js answer the rest), read after a week (plan site-seo-geo 7.4 item 17). Only UAs that say they're a bot, so people never log.
 const CRAWLER_UA = /bot|crawler|spider|slurp|yeti|daum|bingpreview|facebookexternalhit|meta-externalagent|perplexity|chatgpt|claude|gptbot|ccbot|bytespider|applebot|duckassist|amazonbot|google-extended|googleother|mistral|cohere/i;
 function logCrawler(request: NextRequest): void {
   const ua = request.headers.get("user-agent") ?? "";
@@ -134,7 +134,7 @@ const LOCALE_PREFIX = new RegExp(`^/(${routing.locales.join("|")})(?=/|$)`);
 // above; api/_next/videos/lesson/g are excluded by the matcher.
 const RESERVED_USERNAME_PATHS = new Set([
   "classic", "company-info", "creator-guide", "privacy", "terms", "tutor", "youtube-videos",
-  "download", "g", "invite", "lesson", "qr", "teach", "videos", ...routing.locales,
+  "download", "g", "invite", "lesson", "qr", "stored-pages", "teach", "videos", ...routing.locales,
 ]);
 
 // Routes that render their own <html> and are excluded from the intl matcher below, but still
@@ -144,6 +144,11 @@ const ANON_ANALYTICS_ROUTES = ["/lesson", "/videos", "/desktop", "/g", "/extensi
 
 export default async function middleware(request: NextRequest, event: NextFetchEvent) {
   const { pathname } = request.nextUrl;
+
+  // ── The stored pages answer at the real addresses only (next.config.js), never at their own ──
+  if (pathname === "/stored-pages" || pathname.startsWith("/stored-pages/")) {
+    return new NextResponse("Not found", { status: 404 });
+  }
 
   // ── Crawler rule for tests (plan site-seo-geo 7.4 item 9) ──
   // Decided here, before candid_did is minted below: once it's minted the page can't tell a new visitor from the
@@ -416,9 +421,19 @@ export const config = {
   // Their share images (/lesson/{id}/opengraph-image) need nothing from middleware, so any path with that
   // segment is left out. Creator share images stay in: /tutor/{slug}/opengraph-image only resolves through
   // intlMiddleware's rewrite into /en.
+  //
+  // Stored pages (app/stored-pages): a crawler-shaped request for one of these addresses must NOT run middleware, or it
+  // costs CPU on every hit. TWIN of storedPageRewrites in next.config.js, which picks up exactly the requests skipped
+  // here; scripts/stored-pages.test.mjs fails when the two drift. Next needs literals here, hence the repeated pattern:
+  //   (locale/)? + nothing | teach | youtube-videos | privacy | terms | tutor/x | lesson/x, and ko/company-info
+  // Entries are OR'd, so for these addresses middleware runs when the request has our cookie, or a language header, or
+  // isn't for joincandid.co. The two entries after that leave them out and are otherwise what they were.
   matcher: [
-    "/((?!api|_next|videos|lesson|desktop|extension|g/|lx/|.*\\..*).*)",
-    "/lesson/:path((?!opengraph-image)[^/]+)*",
+    { source: "/((?:(?:ko|ja|zh|zh-Hant|es|ru|fr|vi|th|id|de|it)(?:/|$))?(?:teach|youtube-videos|privacy|terms|(?:tutor|lesson)/[^/.]+)?|ko/company-info)", has: [{ type: "cookie", key: "candid_did" }] },
+    { source: "/((?:(?:ko|ja|zh|zh-Hant|es|ru|fr|vi|th|id|de|it)(?:/|$))?(?:teach|youtube-videos|privacy|terms|(?:tutor|lesson)/[^/.]+)?|ko/company-info)", has: [{ type: "header", key: "accept-language" }] },
+    { source: "/((?:(?:ko|ja|zh|zh-Hant|es|ru|fr|vi|th|id|de|it)(?:/|$))?(?:teach|youtube-videos|privacy|terms|(?:tutor|lesson)/[^/.]+)?|ko/company-info)", missing: [{ type: "host", value: "joincandid.co" }] },
+    "/((?!(?:(?:(?:ko|ja|zh|zh-Hant|es|ru|fr|vi|th|id|de|it)(?:/|$))?(?:teach|youtube-videos|privacy|terms|(?:tutor|lesson)/[^/.]+)?|ko/company-info)$|api|_next|videos|lesson|desktop|extension|g/|lx/|.*\\..*).*)",
+    "/lesson:path((?!/[^/.]+$)(?:/(?!opengraph-image)[^/]+)*)",
     "/videos/:path((?!opengraph-image)[^/]+)*",
     "/desktop/:path*",
     "/extension/:path*",

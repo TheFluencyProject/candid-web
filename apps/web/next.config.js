@@ -1,6 +1,42 @@
+const { createHash } = require("crypto");
+const { readFileSync } = require("fs");
+const path = require("path");
 const createNextIntlPlugin = require("next-intl/plugin");
 
 const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
+
+// ── Stored pages for crawlers (app/stored-pages) ──
+// Every crawler gets the same page, so it is kept and handed out without running our code. A request is crawler-shaped
+// when it is for joincandid.co and has neither our visitor cookie nor an Accept-Language header (real browsers always
+// send one). TWIN of `matcher` in middleware.ts, which must let exactly these requests pass: a request the middleware
+// skips and no rule here picks up is a 404. scripts/stored-pages.test.mjs fails when the two drift.
+const CRAWLER_SHAPED = {
+  has: [{ type: "host", value: "joincandid.co" }],
+  missing: [{ type: "cookie", key: "candid_did" }, { type: "header", key: "accept-language" }],
+};
+// Every site language but English, which has no prefix.
+const LOCALE = ":locale(ko|ja|zh|zh-Hant|es|ru|fr|vi|th|id|de|it)";
+const STORED_PAGES = [
+  "",
+  "/:page(teach|youtube-videos|privacy|terms)",
+  "/tutor/:slug([^/.]+)",
+  "/lesson/:id([^/.]+)",
+];
+const storedPageRewrites = [
+  ...STORED_PAGES.flatMap((page) => {
+    const stored = page.replace(/\(.*\)$/, ""); // "/tutor/:slug([^/.]+)" → "/tutor/:slug"
+    return [
+      { source: page || "/", destination: `/stored-pages/en${stored}`, ...CRAWLER_SHAPED },
+      { source: `/${LOCALE}${page}`, destination: `/stored-pages/:locale${stored}`, ...CRAWLER_SHAPED },
+    ];
+  }),
+  // Korean only; every other language redirects home.
+  { source: "/ko/company-info", destination: "/stored-pages/ko/company-info", ...CRAWLER_SHAPED },
+];
+
+// Next versions an opengraph-image address by its file, but only on the route beside the file. The stored pages print
+// that address themselves, with this version, so a changed card still gets a new address.
+const shareImageVersion = (file) => createHash("md5").update(readFileSync(path.join(__dirname, file))).digest("hex").slice(0, 16);
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -11,6 +47,10 @@ const nextConfig = {
   async headers() {
     if (process.env.VERCEL_ENV !== "preview") return [];
     return [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex" }] }];
+  },
+  env: {
+    TUTOR_SHARE_IMAGE_VERSION: shareImageVersion("app/[locale]/tutor/[slug]/opengraph-image.tsx"),
+    LESSON_SHARE_IMAGE_VERSION: shareImageVersion("app/lesson/[id]/opengraph-image.tsx"),
   },
   images: {
     formats: ["image/avif", "image/webp"],
@@ -31,12 +71,17 @@ const nextConfig = {
   // origin. Here and not in middleware so the router forwards it without running our code, on tutor domains too.
   // Twin of POSTHOG_PROXY_PATH / POSTHOG_ASSETS_HOST / POSTHOG_HOST in lib/posthog-config.ts (this file can't import
   // TS). /static/ + /array/ are CDN bundles; everything else is ingestion/flags, so it stays last.
+  // afterFiles is where a plain list goes, so they run exactly where they always have.
   async rewrites() {
-    return [
-      { source: "/lx/static/:path*", destination: "https://us-assets.i.posthog.com/static/:path*" },
-      { source: "/lx/array/:path*", destination: "https://us-assets.i.posthog.com/array/:path*" },
-      { source: "/lx/:path*", destination: "https://us.i.posthog.com/:path*" },
-    ];
+    return {
+      // Before the page files: /ko, /ko/teach… also exist as per-visitor pages.
+      beforeFiles: storedPageRewrites,
+      afterFiles: [
+        { source: "/lx/static/:path*", destination: "https://us-assets.i.posthog.com/static/:path*" },
+        { source: "/lx/array/:path*", destination: "https://us-assets.i.posthog.com/array/:path*" },
+        { source: "/lx/:path*", destination: "https://us.i.posthog.com/:path*" },
+      ],
+    };
   },
   async redirects() {
     return [
