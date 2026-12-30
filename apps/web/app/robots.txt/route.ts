@@ -3,9 +3,9 @@ import { SITE_URL } from "@/lib/seo-rules";
 
 // robots.txt per domain (plan site-seo-geo 7.4 item 1). Everyone may crawl, and no crawler is named: all AI
 // crawlers are welcome (assumption 3). Blocked: store hops, the PostHog proxy and the API — their buttons are nofollow
-// too. Locale-prefixed store hops (/ko/download…) are the same hops. Never noarchive / nocache / nosourceinfo
+// too. /stored-pages: the crawlers' copies answer at the real addresses only. Locale-prefixed store hops (/ko/download…) are the same hops. Never noarchive / nocache / nosourceinfo
 // anywhere: they pull pages out of Copilot answers and Naver's AI source text.
-const BLOCKED = ["/download", "/*/download", "/qr", "/*/qr", "/redirects/", "/lx/", "/api/"];
+const BLOCKED = ["/download", "/*/download", "/qr", "/*/qr", "/redirects/", "/lx/", "/api/", "/stored-pages"];
 
 export const dynamic = "force-dynamic";
 

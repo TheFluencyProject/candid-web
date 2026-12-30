@@ -31,8 +31,8 @@ type Props = {
   // Resolved server-side (flag or the preview ?cta= override). Undefined = not in the test
   // (non-en): the control pill, and no exposure.
   variant?: DesktopCtaVariant;
-  // candid_did, known at SSR — so the inline QR renders server-side with the real sid.
-  distinctId: string;
+  // candid_did, known at SSR — so the inline QR renders server-side with the real sid. Unset on the stored pages.
+  distinctId?: string;
   // Fill (and .cta-3d lip) color; mint unless the page has its own (the lesson page's path arm: the lesson's accent).
   color?: string;
 };

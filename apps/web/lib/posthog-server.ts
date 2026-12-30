@@ -43,6 +43,39 @@ export const isStableArmRequest = cache(async (): Promise<boolean> => {
   return (await headers()).get(STABLE_ARMS_HEADER) === "1";
 });
 
+// What a [locale] page takes from the request besides its address. SITE_CRAWLER is the answer for every crawler, and what
+// the stored pages render with: control arms, never counted, no id (the browser SDK makes its own if it ever runs).
+export interface SiteVisitor {
+  distinctId?: string;
+  stableArms: boolean;
+  flags: { qr: QrCardVariant; tutorSections: TutorSectionsVariant; tutorTitle: TutorTitleVariant };
+}
+export const SITE_CRAWLER: SiteVisitor = {
+  stableArms: true,
+  flags: { qr: "control", tutorSections: "control", tutorTitle: "control" },
+};
+
+export async function getSiteVisitor(): Promise<SiteVisitor & { distinctId: string }> {
+  const distinctId = await getDistinctId();
+  return { distinctId, stableArms: await isStableArmRequest(), flags: await getLocalePageFlags(distinctId) };
+}
+
+// The same for the lesson page.
+export interface LessonVisitor {
+  distinctId?: string;
+  stableArms: boolean;
+  flags: { sections: LessonSectionsVariant; hero: LessonHeroVariant; qr: QrCardVariant };
+}
+export const LESSON_CRAWLER: LessonVisitor = {
+  stableArms: true,
+  flags: { sections: "control", hero: "control", qr: "control" },
+};
+
+export async function getLessonVisitor(): Promise<LessonVisitor> {
+  const distinctId = await getDistinctId();
+  return { distinctId, stableArms: await isStableArmRequest(), flags: await getLessonPageFlags(distinctId) };
+}
+
 // React.cache dedupes per-request: layout + page can both call this and we hit PostHog at most once.
 // evaluateFlags doesn't auto-fire $feature_flag_called on the server — the client SDK
 // emits the single exposure after bootstrap (see MobileCTABar).
@@ -65,8 +98,8 @@ export const getMobileCtaVariant = cache(
 // tutor page's FlagExposures (Korean tutors on joincandid.co only; the title's on wide screens only). getAllFlags reads without capturing. Cached, so the
 // layout's bootstrap and the tutor page share it. (desktop-cta-qr's read is gone 11/18: no page renders its arms any more.)
 export const getLocalePageFlags = cache(
-  async (distinctId: string): Promise<{ qr: QrCardVariant; tutorSections: TutorSectionsVariant; tutorTitle: TutorTitleVariant }> => {
-    if (await isStableArmRequest()) return { qr: "control", tutorSections: "control", tutorTitle: "control" };
+  async (distinctId: string): Promise<SiteVisitor["flags"]> => {
+    if (await isStableArmRequest()) return SITE_CRAWLER.flags;
     try {
       const flags = await getClient().getAllFlags(distinctId, {
         flagKeys: [QR_CARD_FLAG_KEY, TUTOR_SECTIONS_FLAG_KEY, TUTOR_TITLE_FLAG_KEY],
@@ -77,7 +110,7 @@ export const getLocalePageFlags = cache(
         tutorTitle: flags[TUTOR_TITLE_FLAG_KEY] === "real_life" ? "real_life" : "control",
       };
     } catch {
-      return { qr: "control", tutorSections: "control", tutorTitle: "control" };
+      return SITE_CRAWLER.flags;
     }
   },
 );
@@ -93,8 +126,8 @@ export function previewArm<T extends string>(param: string | string[] | undefine
 // FlagExposure on the page, and DownloadQRInterceptor when the QR first shows). Cached, so the layout's bootstrap and
 // the page share one call.
 export const getLessonPageFlags = cache(
-  async (distinctId: string): Promise<{ sections: LessonSectionsVariant; hero: LessonHeroVariant; qr: QrCardVariant }> => {
-    if (await isStableArmRequest()) return { sections: "control", hero: "control", qr: "control" };
+  async (distinctId: string): Promise<LessonVisitor["flags"]> => {
+    if (await isStableArmRequest()) return LESSON_CRAWLER.flags;
     try {
       const flags = await getClient().getAllFlags(distinctId, {
         flagKeys: [LESSON_SECTIONS_FLAG_KEY, LESSON_HERO_FLAG_KEY, QR_CARD_FLAG_KEY],
@@ -105,7 +138,7 @@ export const getLessonPageFlags = cache(
         qr: flags[QR_CARD_FLAG_KEY] === "card" ? "card" : "control",
       };
     } catch {
-      return { sections: "control", hero: "control", qr: "control" };
+      return LESSON_CRAWLER.flags;
     }
   },
 );

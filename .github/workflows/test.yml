@@ -1,0 +1,22 @@
+# Types + the stored-pages pairing (middleware.ts matcher vs next.config.js rewrites). If those two drift, crawlers get
+# 404s on production, and no preview can show it: the rules only act on joincandid.co.
+name: test
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm run check-types
+      - run: npm test
