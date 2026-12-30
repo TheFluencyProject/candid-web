@@ -102,7 +102,7 @@ export default async function CreatorInvitePage({ params }: Props) {
   return (
     <div className="min-h-screen overflow-x-clip" style={{ backgroundColor: "#18181C", color: "rgb(240, 239, 237)", fontFamily: NOTION_FONT }}>
       <header className="px-6 pt-5 md:px-8">
-        <Link href="/" className="inline-block">
+        <Link href="/" prefetch={false} className="inline-block">
           <Image
             src="/wordmark-white.svg"
             alt="Candid"

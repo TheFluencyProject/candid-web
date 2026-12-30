@@ -290,10 +290,10 @@ export default async function TutorPage({ params, searchParams }: Props) {
         <footer className="px-6 py-6 flex items-center justify-between flex-wrap gap-4 text-sm" style={{ color: "rgba(255,255,255,0.5)" }}>
           <p>&copy; {new Date().getFullYear()} The Fluency Project Inc.</p>
           <div className="flex gap-6">
-            <Link href="/privacy" className="hover:opacity-70 transition-opacity">
+            <Link href="/privacy" prefetch={false} className="hover:opacity-70 transition-opacity">
               {t_footer("privacy")}
             </Link>
-            <Link href="/terms" className="hover:opacity-70 transition-opacity">
+            <Link href="/terms" prefetch={false} className="hover:opacity-70 transition-opacity">
               {t_footer("terms")}
             </Link>
           </div>

@@ -20,7 +20,7 @@ export function PostHogProvider({ children, distinctId, bootstrapFlags }: Props)
     if (initialized) return;
     initialized = true;
     posthog.init(POSTHOG_KEY, {
-      // Relative on purpose — same-origin proxy (middleware) on localhost, previews and prod alike.
+      // Relative on purpose — same-origin proxy (next.config.js rewrites) on localhost, previews and prod alike.
       api_host: POSTHOG_PROXY_PATH,
       // Toolbar/app links can't be inferred from a relative api_host.
       ui_host: POSTHOG_UI_HOST,

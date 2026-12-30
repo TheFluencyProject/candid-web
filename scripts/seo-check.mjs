@@ -441,6 +441,38 @@ test("app links: link file unchanged, English lesson address answers", async () 
   assert.equal((await get(`/lesson/${KO_LESSON}`)).status, 200);
 });
 
+// ── 11. what runs middleware ── every new visitor it handles gets a candid_did cookie, so the cookie is the tell.
+
+const ranMiddleware = (res) => res.headers.getSetCookie().some((c) => c.startsWith("candid_did="));
+
+test("middleware: the PostHog proxy answers without it", async () => {
+  // Dev project's write-only key, public by design (apps/web/lib/posthog-config.ts).
+  const config = await get("/lx/array/phc_bsKXIspHrmUckFKKtZ629wuctSQGB427oBAZq0lmeWJ/config.js", { ua: "browser", accept: "*/*" });
+  assert.equal(config.status, 200);
+  assert.match(config.headers.get("content-type") ?? "", /javascript/);
+  const recorder = await get("/lx/static/recorder.js", { ua: "browser", accept: "*/*" });
+  assert.equal(recorder.status, 200);
+  assert.match(recorder.headers.get("content-type") ?? "", /javascript/);
+  // PostHog's own "no data" answer. Without the rewrite this path would be a page 404 from us.
+  const event = await get("/lx/e", { ua: "browser", accept: "*/*" });
+  assert.equal(event.status, 400);
+  for (const res of [config, recorder, event]) assert.ok(!ranMiddleware(res), res.url);
+});
+
+test("middleware: a username that starts with lx still reaches it", async () => {
+  assert.ok(ranMiddleware(await get("/lxabc", { ua: "browser", lang: "en-US" })));
+});
+
+test("middleware: runs on share pages, not on their share images", async () => {
+  for (const path of [`/lesson/${KO_LESSON}`, "/videos"]) {
+    assert.ok(ranMiddleware(await get(path, { ua: "browser", lang: "en-US" })), path);
+  }
+  const img = await get(`/lesson/${KO_LESSON}/opengraph-image`, { ua: "browser", lang: "en-US", accept: "image/*" });
+  assert.equal(img.status, 200);
+  assert.match(img.headers.get("content-type") ?? "", /image\/png/);
+  assert.ok(!ranMiddleware(img), "share image ran middleware");
+});
+
 // ── candidtutors.co ──
 
 test("candidtutors.co: own robots, creator pages point to joincandid.co", { skip: !TUTORS_SITE && "no --tutors address" }, async () => {

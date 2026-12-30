@@ -12,12 +12,12 @@ const VERCEL_ENV = process.env.NEXT_PUBLIC_VERCEL_ENV ?? process.env.VERCEL_ENV;
 export const POSTHOG_KEY = VERCEL_ENV === "production"
   ? "phc_fR2U6mMjgFq6gVgNoHR1zjv8uKRbsDoLfPI950XhUEp"
   : "phc_bsKXIspHrmUckFKKtZ629wuctSQGB427oBAZq0lmeWJ";
-// Ingestion + flags. Used directly by the Node SDK, and as the middleware proxy's upstream.
+// Ingestion + flags. Used directly by the Node SDK, and as the /lx proxy's upstream (twin: next.config.js rewrites).
 export const POSTHOG_HOST = "https://us.i.posthog.com";
-// CDN for the lazily-loaded bundles (recorder, surveys, remote config).
+// CDN for the lazily-loaded bundles (recorder, surveys, remote config). Same twin.
 export const POSTHOG_ASSETS_HOST = "https://us-assets.i.posthog.com";
 // First-party path the browser SDK talks to — ad blockers block *.posthog.com by domain, so
-// the client never names it. Middleware rewrites this to the two hosts above.
+// the client never names it. next.config.js rewrites() forwards this to the two hosts above.
 // Deliberately meaningless: "ingest"/"track"/"analytics" are themselves blocklisted.
 export const POSTHOG_PROXY_PATH = "/lx";
 // Toolbar/app deep links, which can no longer be inferred from api_host once it's relative.

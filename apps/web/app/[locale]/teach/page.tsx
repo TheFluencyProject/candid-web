@@ -37,7 +37,7 @@ export default async function TeachPage({ params }: Props) {
       <JsonLd data={siteData(siteLocale(locale))} />
       <main className="min-h-screen flex-1 px-8 py-10 md:px-12 lg:px-16">
         <header className="mb-10">
-          <Link href="/" className="inline-block mb-8">
+          <Link href="/" prefetch={false} className="inline-block mb-8">
             <Image
               src="/wordmark-white.svg"
               alt="Candid"
