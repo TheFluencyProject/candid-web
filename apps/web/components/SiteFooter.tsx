@@ -1,8 +1,7 @@
 import Image from "next/image";
 import { getTranslations, getLocale } from "next-intl/server";
 import { Link } from "@/i18n/routing";
-import { localizeLanguageName, titleCase } from "@/lib/i18n-helpers";
-import { fetchTutor } from "@/lib/api";
+import { localizeLanguageName } from "@/lib/i18n-helpers";
 
 interface SiteFooterProps {
   // "tutor" → candidtutors.co + per-tutor custom_domain pages: drops the
@@ -18,17 +17,16 @@ export default async function SiteFooter({ variant = "joincandid", appStoreBadge
   const locale = await getLocale();
   const is_tutor = variant === "tutor";
 
-  // Tutor variant doesn't render the Programs section, so skip the fetch.
-  const [adam, mia] = is_tutor
-    ? [null, null]
-    : await Promise.all([
-        fetchTutor("english-adam", locale),
-        fetchTutor("korean-mia", locale),
-      ]);
-
+  // For the Programs section below, commented out with it: these threw when the API was slow and took the page down.
+  // const [adam, mia] = is_tutor
+  //   ? [null, null]
+  //   : await Promise.all([
+  //       fetchTutor("english-adam", locale).catch(() => null),
+  //       fetchTutor("korean-mia", locale).catch(() => null),
+  //     ]);
   // DB titles are uppercase; title-case for footer display, fallback if API down
-  const adamTitle = titleCase(adam?.title ?? "American Dream");
-  const miaTitle = titleCase(mia?.title ?? "Seoulmates");
+  // const adamTitle = titleCase(adam?.title ?? "American Dream");
+  // const miaTitle = titleCase(mia?.title ?? "Seoulmates");
 
   // tutor variant drops App Store + Programs → 3 cols (Pages, Company, Connect).
   const grid_cols = is_tutor ? "lg:grid-cols-3" : "lg:grid-cols-5";
