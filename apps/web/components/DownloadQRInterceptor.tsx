@@ -12,10 +12,11 @@ import QRModal from "@/components/QRModal";
 // Which page the click happened on, for the funnel. Custom-domain tutor pages rewrite server-side
 // so their pathname is "/" — they render join-sheet buttons, not /download anchors, so they never
 // reach this in practice.
+// The language prefix (/ja, /zh-Hant) is optional on both.
 function describePage(pathname: string): { surface: AndroidWaitlistSurface; lesson_id: string | null } {
-  const lesson = pathname.match(/^\/lesson\/([^/]+)/);
+  const lesson = pathname.match(/^(?:\/[a-z]{2}(?:-Hant)?)?\/lesson\/([^/]+)/);
   if (lesson) return { surface: "lesson", lesson_id: lesson[1] };
-  if (/^(?:\/[a-z]{2})?\/tutor\//.test(pathname)) return { surface: "tutor", lesson_id: null };
+  if (/^(?:\/[a-z]{2}(?:-Hant)?)?\/tutor\//.test(pathname)) return { surface: "tutor", lesson_id: null };
   return { surface: "site", lesson_id: null };
 }
 
