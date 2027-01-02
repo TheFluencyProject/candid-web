@@ -56,9 +56,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   // Reading cookies opts this layout into dynamic rendering — required so the
   // server-decided variant matches the client SDK's bootstrap on first paint.
   // Crawlers don't come here: they get app/stored-pages.
-  // desktop-qr-card (every locale): which QR a desktop Study / Download tap shows. desktop-cta-qr is gone (11/18).
-  // tutor-page-sections + tutor-page-hero-title: read in the same call; only Korean tutor pages on joincandid.co render
-  // them (and expose them).
+  // tutor-page-hero-title: only Korean tutor pages on joincandid.co render it (and expose it).
   const visitor = await getSiteVisitor();
   const mobileCta = locale === "en" ? await getMobileCtaVariant(visitor.distinctId) : undefined;
 

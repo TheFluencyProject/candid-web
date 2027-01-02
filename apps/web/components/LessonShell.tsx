@@ -1,10 +1,10 @@
 import { PostHogProvider } from "@/components/PostHogProvider";
 import type { Locale } from "@/i18n/routing";
-import { LESSON_HERO_FLAG_KEY, LESSON_SECTIONS_FLAG_KEY, QR_CARD_FLAG_KEY } from "@/lib/posthog-config";
+import { LESSON_HERO_FLAG_KEY, LESSON_SECTIONS_FLAG_KEY } from "@/lib/posthog-config";
 import type { LessonVisitor } from "@/lib/posthog-server";
 
 // The <html> of the lesson page, for app/lesson (per visitor) and app/stored-pages (one copy for crawlers). Bootstraps
-// lesson-page-sections, lesson-page-hero and desktop-qr-card (every locale); the page renders the same visitor's arms.
+// lesson-page-sections and lesson-page-hero (every locale); the page renders the same visitor's arms.
 export default function LessonShell({ children, locale, visitor }: { children: React.ReactNode; locale: Locale; visitor: LessonVisitor }) {
   const { distinctId, flags } = visitor;
   return (
@@ -17,7 +17,7 @@ export default function LessonShell({ children, locale, visitor }: { children: R
       <body>
         <PostHogProvider
           distinctId={distinctId}
-          bootstrapFlags={{ [LESSON_SECTIONS_FLAG_KEY]: flags.sections, [LESSON_HERO_FLAG_KEY]: flags.hero, [QR_CARD_FLAG_KEY]: flags.qr }}
+          bootstrapFlags={{ [LESSON_SECTIONS_FLAG_KEY]: flags.sections, [LESSON_HERO_FLAG_KEY]: flags.hero }}
         >
           {children}
         </PostHogProvider>

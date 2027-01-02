@@ -54,10 +54,12 @@ function pinned_first(list: TutorCard[]): TutorCard[] {
 
 // The list endpoint, or — if it fails (e.g. not deployed yet) — the pinned tutors one by one as before.
 // Per-slug: a 404 drops out; a transient throw → Next serves the last cached render (see fetchTutor).
-async function load_korean_tutors(locale: string): Promise<TutorCard[]> {
+// Under a lesson or tutor page (share) a failed list only drops the creators row: it must not take the page down.
+async function load_korean_tutors(locale: string, share: boolean): Promise<TutorCard[]> {
   try {
     return pinned_first(await fetchTutors("korean", locale));
   } catch {
+    if (share) return [];
     return (await Promise.all(PINNED_TUTOR_SLUGS.map((slug) => fetchTutor(slug, locale)))).filter(
       (t): t is Tutor => t !== null
     );
@@ -172,7 +174,7 @@ export default async function LandingSections({ locale, clips, ctaHref, ctaLabel
   const tracking = locale === "ko" ? "" : "tracking-wide";
   const all_clips = clips ?? (await loadLandingClips(locale));
 
-  const korean_tutors = await load_korean_tutors(locale);
+  const korean_tutors = await load_korean_tutors(locale, !!share);
 
   // Localized lesson titles; a failed fetch drops that lesson from the path, none left hides the section.
   const by_slug = new Map(korean_tutors.map((tu) => [tu.slug, tu]));

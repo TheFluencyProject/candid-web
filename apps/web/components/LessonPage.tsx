@@ -25,7 +25,7 @@ import { previewArm, type LessonVisitor } from "@/lib/posthog-server";
 import type { ShareImage } from "@/lib/seo-metadata";
 import { alternatesFor, indexedLocalesFor } from "@/lib/seo-rules";
 import { lessonData } from "@/lib/structured-data";
-import { LESSON_HERO_ARMS, LESSON_HERO_FLAG_KEY, QR_CARD_ARMS, LESSON_SECTIONS_ARMS, LESSON_SECTIONS_FLAG_KEY } from "@/lib/posthog-config";
+import { LESSON_HERO_ARMS, LESSON_HERO_FLAG_KEY, LESSON_SECTIONS_ARMS, LESSON_SECTIONS_FLAG_KEY } from "@/lib/posthog-config";
 import type { Locale } from "@/i18n/routing";
 
 const SHARE_DESCRIPTIONS: Record<Locale, string> = {
@@ -193,9 +193,6 @@ export default async function LessonPage({ id, locale, query, visitor }: {
   // Path arm only when there's a path (fetch failed / route not live yet / no units → today's hero, and no
   // hero exposure below, so the test only counts visitors who saw their arm).
   const pathArm = heroVariant === "path" ? path : null;
-  // desktop-qr-card, path arm only (Adam 11/18): the desktop QR after a Study press — today's centred popup or the corner
-  // card. Its exposure is the interceptor's, when a QR first shows. Today's hero keeps the popup, outside the test.
-  const qrVariant = pathArm ? previewArm(query.qr, QR_CARD_ARMS) ?? lessonFlags.qr : undefined;
   // The lesson's accent drives the path and its Study buttons (black text, like home's lit coins); the site's mint without one.
   const accent = lesson.accent_color || "#89FFB4";
   const pathCopy = pathArm ? ((await getMessages()).lesson_path as LessonPathCopy) : null;
@@ -342,8 +339,7 @@ export default async function LessonPage({ id, locale, query, visitor }: {
           </section>
         </div>
       )}
-      {/* The card's title + line take the path's Study colour: the lesson's accent. */}
-      <DownloadQRInterceptor label={copy.qrTitle} qrArm={stableArms ? undefined : qrVariant} cardColor={accent} />
+      <DownloadQRInterceptor label={copy.qrTitle} />
 
       {/* lesson-page-sections test arm: the home page's sections under the first screen, so the heading
           only shows once the visitor scrolls. Their buttons keep this lesson's download link. */}

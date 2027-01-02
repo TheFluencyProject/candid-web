@@ -42,19 +42,7 @@ export const LESSON_HERO_FLAG_KEY = "lesson-page-hero";
 export const LESSON_HERO_ARMS = ["control", "path"] as const;
 export type LessonHeroVariant = (typeof LESSON_HERO_ARMS)[number];
 
-// Desktop QR after a Study / Download tap, site-wide (landing, tutor pages, the lesson page's path hero): today's
-// centred blur popup vs a card floating in the bottom-right corner that stays. Plan lesson-page-qr-card-2026-11-18.
-export const QR_CARD_FLAG_KEY = "desktop-qr-card";
-export const QR_CARD_ARMS = ["control", "card"] as const;
-export type QrCardVariant = (typeof QR_CARD_ARMS)[number];
-
-// Tutor pages (joincandid.co, Korean tutors): the "Learn with {name} & other creators" row vs the lesson page's
-// "How Candid works" divider + home sections. Plan tutor-page-landing-sections-ab-2026-11-20.
-export const TUTOR_SECTIONS_FLAG_KEY = "tutor-page-sections";
-export const TUTOR_SECTIONS_ARMS = ["control", "sections"] as const;
-export type TutorSectionsVariant = (typeof TUTOR_SECTIONS_ARMS)[number];
-
-// Tutor pages (same eligibility as tutor-page-sections), wide layout only (lg, ≥1024 px): today's "Less scrolling. More
+// Tutor pages (joincandid.co, Korean tutors), wide layout only (lg, ≥1024 px): today's "Less scrolling. More
 // speaking." vs home's "Learn real-life Korean" (Lobster on "real-life"). Plan tutor-page-hero-title-ab-2026-12-02.
 export const TUTOR_TITLE_FLAG_KEY = "tutor-page-hero-title";
 export const TUTOR_TITLE_ARMS = ["control", "real_life"] as const;

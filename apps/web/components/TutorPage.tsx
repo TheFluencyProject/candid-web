@@ -26,7 +26,7 @@ import type { ShareImage } from "@/lib/seo-metadata";
 import { alternatesFor, indexedLocalesFor } from "@/lib/seo-rules";
 import { creatorData } from "@/lib/structured-data";
 import JsonLd from "@/components/JsonLd";
-import { TUTOR_SECTIONS_ARMS, TUTOR_SECTIONS_FLAG_KEY, TUTOR_TITLE_ARMS, TUTOR_TITLE_FLAG_KEY } from "@/lib/posthog-config";
+import { TUTOR_TITLE_ARMS, TUTOR_TITLE_FLAG_KEY } from "@/lib/posthog-config";
 
 function formatLanguages(languages: TutorLanguageProficiency[]): string {
   return languages
@@ -182,7 +182,7 @@ export default async function TutorPage({ locale, slug, host: host_header, query
   // bypassed middleware and left those installs unattributable.
   const cta_href = `/download/${slug}`;
 
-  // The hero CTA is always the pill now (desktop-cta-qr ended 11/18: the only QR test is desktop-qr-card, in the layout).
+  // The hero CTA is always the pill now (desktop-cta-qr ended 11/18).
   // distinctId still seeds DesktopCTA's QR url.
   const { distinctId, stableArms } = visitor;
 
@@ -310,21 +310,20 @@ export default async function TutorPage({ locale, slug, host: host_header, query
     );
   }
 
-  // tutor-page-sections (plan tutor-page-landing-sections-ab-2026-11-20) + tutor-page-hero-title (plan
+  // The home sections (kept from the tutor-page-sections test, 1/2027) + tutor-page-hero-title (plan
   // tutor-page-hero-title-ab-2026-12-02): joincandid.co pages of Korean tutors only — the sections are all-Korean content
-  // and home's title says Korean. Custom-domain pages (and candidtutors.co, above) stay out: no arm, no exposure.
-  // The arms come from the layout's cached read; ?sections= / ?title= force one on local + previews.
-  // A crawler gets control arms (from the same cached read) and no exposure.
-  const tutorTestFlags = !join_for_free && tutor.teaching_language === "korean" ? visitor.flags : null;
-  const sectionsArm = tutorTestFlags ? previewArm(sp.sections, TUTOR_SECTIONS_ARMS) ?? tutorTestFlags.tutorSections : undefined;
-  const titleArm = tutorTestFlags ? previewArm(sp.title, TUTOR_TITLE_ARMS) ?? tutorTestFlags.tutorTitle : undefined;
+  // and home's title says Korean. Custom-domain pages (and candidtutors.co, above) stay out: no sections, no arm, no
+  // exposure. The arm comes from the layout's cached read; ?title= forces one on local + previews.
+  // A crawler gets the control arm (from the same cached read) and no exposure.
+  const koreanOnSite = !join_for_free && tutor.teaching_language === "korean";
+  const titleArm = koreanOnSite ? previewArm(sp.title, TUTOR_TITLE_ARMS) ?? visitor.flags.tutorTitle : undefined;
   // real_life arm: home's hero title ("Learn real-life Korean"), wide layout only.
   const tHome = titleArm === "real_life" ? await getTranslations("home") : null;
 
   // joincandid.co / custom_domain full page. The clips row pulls from EVERY active tutor
   // teaching this language (not just this one) and alternates one-by-one, current first.
-  // The sections arm replaces that row, so it skips the fetch.
-  const languageClips = sectionsArm === "sections"
+  // The home sections replace that row, so those pages skip the fetch.
+  const languageClips = koreanOnSite
     ? []
     : await fetchMarketingClips(locale, { language: tutor.teaching_language }).catch(() => [] as MarketingClip[]);
   const creatorClips = interleaveByTutor(languageClips, tutor.name);
@@ -500,10 +499,9 @@ export default async function TutorPage({ locale, slug, host: host_header, query
         </section>
       )}
 
-      {/* ─── tutor-page-sections arm: the "How Candid works" divider + home sections in place of the creators row.
+      {/* ─── Korean tutors: the "How Candid works" divider + home sections in place of the creators row.
              Their buttons keep this tutor's /download link, so installs stay theirs. ─── */}
-      {sectionsArm === "sections" && <HowItWorksSections locale={locale} ctaHref={cta_href} ctaLabel={t("get_started")} share="tutor" />}
-      <FlagExposure flag={TUTOR_SECTIONS_FLAG_KEY} variant={stableArms ? undefined : sectionsArm} />
+      {koreanOnSite && <HowItWorksSections locale={locale} ctaHref={cta_href} ctaLabel={t("get_started")} share="tutor" />}
       {/* The title arm only shows at lg+, so only visitors that wide at load count. */}
       <FlagExposure flag={TUTOR_TITLE_FLAG_KEY} variant={stableArms ? undefined : titleArm} minWidth={1024} />
 
