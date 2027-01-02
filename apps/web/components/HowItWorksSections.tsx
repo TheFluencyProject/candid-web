@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import LandingSections from "@/components/LandingSections";
 
 // The "How Candid works" divider + the home page's sections, under a share page's first screen.
-// Rendered by the lesson page (lesson-page-sections) and tutor pages (tutor-page-sections) in their sections arm.
+// Rendered by the lesson page (lesson-page-sections arm) and Korean tutor pages on joincandid.co.
 // ctaHref: where the sections' download buttons go (the page's own /download/<slug> link).
 // ctaLabel: tutor pages pass their "TRY FOR FREE"; lesson pages keep the home sections' "GET STARTED".
 export default async function HowItWorksSections({ locale, ctaHref, ctaLabel, share }: { locale: string; ctaHref: string; ctaLabel?: string; share: "lesson" | "tutor" }) {

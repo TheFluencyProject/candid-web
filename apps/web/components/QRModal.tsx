@@ -3,10 +3,10 @@
 import { useEffect } from "react";
 import { QRCodeSVG } from "qrcode.react";
 
-// The centred desktop QR (plan desktop-qr-popup-restyle-2026-11-30): desktop-qr-card's "control" arm, and the lesson
-// page's old hero (not in the test). Dark card: the app icon, the title in white, the code in white on a dark tile that
-// sits on the site's hard 3D lip; X top-right. Rises in over a lightly blurred backdrop; closes on the X or a backdrop
-// click. Desktop only (CSS); DownloadQRInterceptor only shows a QR at ≥ 1024 px anyway.
+// The centred desktop QR (plan desktop-qr-popup-restyle-2026-11-30), site-wide. Dark card: the app icon, the title in
+// white, the code in white on a dark tile that sits on the site's hard 3D lip; X top-right. Rises in over a lightly
+// blurred backdrop; closes on the X or a backdrop click. Desktop only (CSS); DownloadQRInterceptor only shows a QR at
+// ≥ 1024 px anyway.
 export default function QRModal({ url, title, onClose }: {
   // null = closed. Each open mounts fresh, so the entrance plays every time.
   url: string | null;

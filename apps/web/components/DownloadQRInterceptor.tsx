@@ -1,13 +1,12 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback } from "react";
 import posthog from "posthog-js";
 import AndroidWaitlistOverlay, { type AndroidWaitlistTarget } from "@/components/AndroidWaitlistOverlay";
 import type { AndroidWaitlistSurface } from "@/lib/api";
 import { isAndroid } from "@/lib/in-app-browser";
 import { buildQrUrl } from "@/lib/qr-url";
-import { QR_CARD_FLAG_KEY, QR_CARD_ARMS, type DesktopCtaVariant, type QrCardVariant } from "@/lib/posthog-config";
-import QRCard from "@/components/QRCard";
+import type { DesktopCtaVariant } from "@/lib/posthog-config";
 import QRModal from "@/components/QRModal";
 
 // Which page the click happened on, for the funnel. Custom-domain tutor pages rewrite server-side
@@ -33,26 +32,9 @@ function describePage(pathname: string): { surface: AndroidWaitlistSurface; less
 //
 // `label` is passed in rather than read from next-intl: /lesson/[id] lives outside the [locale] group
 // (no translation context there) and mounts this with its own local copy map.
-//
-// `qrArm` = this visitor's desktop-qr-card arm (unset = not in the test: the lesson page's old hero): "card" shows
-// QRCard in `cardColor` instead of the popup. Either arm records the test's exposure the first time its QR shows, so
-// only desktop visitors who got a QR from a Study / Download tap count, and its scans carry the arm (`u`, →
-// qr_scanned.qr_ui). On local + previews, ?qr=card|control forces the arm (the [locale] layout can't read the query).
-export default function DownloadQRInterceptor({ label, qrArm: assignedArm, cardColor = "#89FFB4" }: {
-  label: string;
-  qrArm?: QrCardVariant;
-  cardColor?: string;
-}) {
-  const [qrArm, setQrArm] = useState(assignedArm);
-  useEffect(() => {
-    if (!assignedArm || process.env.NEXT_PUBLIC_VERCEL_ENV === "production") return;
-    const forced = QR_CARD_ARMS.find((arm) => arm === new URLSearchParams(window.location.search).get("qr"));
-    if (forced) setQrArm(forced);
-  }, [assignedArm]);
-  // `shows` counts this page's QR shows: the card hops on each one after the first.
-  const [target, setTarget] = useState<{ url: string; shows: number } | null>(null);
+export default function DownloadQRInterceptor({ label }: { label: string }) {
+  const [qrUrl, setQrUrl] = useState<string | null>(null);
   const [waitlist, setWaitlist] = useState<AndroidWaitlistTarget | null>(null);
-  const exposed = useRef(false);
 
   const handleClick = useCallback((e: MouseEvent) => {
     // Leave new-tab / modified / non-primary clicks alone.
@@ -95,16 +77,8 @@ export default function DownloadQRInterceptor({ label, qrArm: assignedArm, cardC
     const sid = posthog.get_distinct_id();
     // DesktopCTA's control arm marks its anchor so the modal's scans carry the arm too.
     const variant = (anchor?.dataset.ctaVariant as DesktopCtaVariant | undefined) ?? null;
-    const ui = qrArm === "card" ? "card" : qrArm ? "modal" : null;
-    const url = buildQrUrl({ tutor_slug, surface, sid, lesson_id, variant, ui });
-    setTarget((t) => ({ url, shows: (t?.shows ?? 0) + 1 }));
-    if (qrArm && !exposed.current) {
-      exposed.current = true;
-      posthog.capture("$feature_flag_called", { $feature_flag: QR_CARD_FLAG_KEY, $feature_flag_response: qrArm });
-    }
-    // The card takes over from the path's coin bubble (LessonPagePath closes it), the bubble's own Study included.
-    if (qrArm === "card") window.dispatchEvent(new Event("candid:qr-card"));
-  }, [qrArm]);
+    setQrUrl(buildQrUrl({ tutor_slug, surface, sid, lesson_id, variant }));
+  }, []);
 
   useEffect(() => {
     document.addEventListener("click", handleClick, { capture: true });
@@ -133,11 +107,7 @@ export default function DownloadQRInterceptor({ label, qrArm: assignedArm, cardC
   return (
     <>
       <AndroidWaitlistOverlay target={waitlist} onClose={() => setWaitlist(null)} />
-      {qrArm === "card" ? (
-        <QRCard url={target?.url ?? null} shows={target?.shows ?? 0} title={label} color={cardColor} />
-      ) : (
-        <QRModal url={target?.url ?? null} title={label} onClose={() => setTarget(null)} />
-      )}
+      <QRModal url={qrUrl} title={label} onClose={() => setQrUrl(null)} />
     </>
   );
 }

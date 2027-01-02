@@ -5,17 +5,13 @@ import { cache } from "react";
 import {
   CTA_FLAG_KEY,
   LESSON_HERO_FLAG_KEY,
-  QR_CARD_FLAG_KEY,
   LESSON_SECTIONS_FLAG_KEY,
-  TUTOR_SECTIONS_FLAG_KEY,
   TUTOR_TITLE_FLAG_KEY,
   POSTHOG_HOST,
   POSTHOG_KEY,
   type LessonHeroVariant,
   type LessonSectionsVariant,
   type MobileCtaVariant,
-  type QrCardVariant,
-  type TutorSectionsVariant,
   type TutorTitleVariant,
 } from "./posthog-config";
 import { STABLE_ARMS_HEADER } from "./seo-rules";
@@ -48,11 +44,11 @@ export const isStableArmRequest = cache(async (): Promise<boolean> => {
 export interface SiteVisitor {
   distinctId?: string;
   stableArms: boolean;
-  flags: { qr: QrCardVariant; tutorSections: TutorSectionsVariant; tutorTitle: TutorTitleVariant };
+  flags: { tutorTitle: TutorTitleVariant };
 }
 export const SITE_CRAWLER: SiteVisitor = {
   stableArms: true,
-  flags: { qr: "control", tutorSections: "control", tutorTitle: "control" },
+  flags: { tutorTitle: "control" },
 };
 
 export async function getSiteVisitor(): Promise<SiteVisitor & { distinctId: string }> {
@@ -64,11 +60,11 @@ export async function getSiteVisitor(): Promise<SiteVisitor & { distinctId: stri
 export interface LessonVisitor {
   distinctId?: string;
   stableArms: boolean;
-  flags: { sections: LessonSectionsVariant; hero: LessonHeroVariant; qr: QrCardVariant };
+  flags: { sections: LessonSectionsVariant; hero: LessonHeroVariant };
 }
 export const LESSON_CRAWLER: LessonVisitor = {
   stableArms: true,
-  flags: { sections: "control", hero: "control", qr: "control" },
+  flags: { sections: "control", hero: "control" },
 };
 
 export async function getLessonVisitor(): Promise<LessonVisitor> {
@@ -92,21 +88,19 @@ export const getMobileCtaVariant = cache(
   },
 );
 
-// desktop-qr-card + tutor-page-sections + tutor-page-hero-title for the [locale] pages (landing, tutor pages…), in one call. Not evaluateFlags:
+// tutor-page-hero-title for the [locale] pages (landing, tutor pages…). Not evaluateFlags:
 // its getFlag() does send a server $feature_flag_called (verified against the dev project), for every visitor including
-// mobile — and these tests' exposures are the client's: DownloadQRInterceptor's when a desktop QR first shows, and the
-// tutor page's FlagExposures (Korean tutors on joincandid.co only; the title's on wide screens only). getAllFlags reads without capturing. Cached, so the
+// mobile — and this test's exposure is the client's: the tutor page's FlagExposure (Korean tutors on joincandid.co, wide
+// screens only). getAllFlags reads without capturing. Cached, so the
 // layout's bootstrap and the tutor page share it. (desktop-cta-qr's read is gone 11/18: no page renders its arms any more.)
 export const getLocalePageFlags = cache(
   async (distinctId: string): Promise<SiteVisitor["flags"]> => {
     if (await isStableArmRequest()) return SITE_CRAWLER.flags;
     try {
       const flags = await getClient().getAllFlags(distinctId, {
-        flagKeys: [QR_CARD_FLAG_KEY, TUTOR_SECTIONS_FLAG_KEY, TUTOR_TITLE_FLAG_KEY],
+        flagKeys: [TUTOR_TITLE_FLAG_KEY],
       });
       return {
-        qr: flags[QR_CARD_FLAG_KEY] === "card" ? "card" : "control",
-        tutorSections: flags[TUTOR_SECTIONS_FLAG_KEY] === "sections" ? "sections" : "control",
         tutorTitle: flags[TUTOR_TITLE_FLAG_KEY] === "real_life" ? "real_life" : "control",
       };
     } catch {
@@ -115,7 +109,7 @@ export const getLocalePageFlags = cache(
   },
 );
 
-// ?sections= / ?hero= / ?qr= force an arm on local + Vercel previews so each one can be rendered on demand.
+// ?sections= / ?hero= / ?title= force an arm on local + Vercel previews so each one can be rendered on demand.
 // Never in production: a shared link must not override the visitor's assigned arm.
 export function previewArm<T extends string>(param: string | string[] | undefined, arms: readonly T[]): T | null {
   if (process.env.VERCEL_ENV === "production") return null;
@@ -123,19 +117,18 @@ export function previewArm<T extends string>(param: string | string[] | undefine
 }
 
 // Every lesson-page test in one read-only getAllFlags (same reason as above: the exposures are the client's —
-// FlagExposure on the page, and DownloadQRInterceptor when the QR first shows). Cached, so the layout's bootstrap and
+// FlagExposure on the page). Cached, so the layout's bootstrap and
 // the page share one call.
 export const getLessonPageFlags = cache(
   async (distinctId: string): Promise<LessonVisitor["flags"]> => {
     if (await isStableArmRequest()) return LESSON_CRAWLER.flags;
     try {
       const flags = await getClient().getAllFlags(distinctId, {
-        flagKeys: [LESSON_SECTIONS_FLAG_KEY, LESSON_HERO_FLAG_KEY, QR_CARD_FLAG_KEY],
+        flagKeys: [LESSON_SECTIONS_FLAG_KEY, LESSON_HERO_FLAG_KEY],
       });
       return {
         sections: flags[LESSON_SECTIONS_FLAG_KEY] === "sections" ? "sections" : "control",
         hero: flags[LESSON_HERO_FLAG_KEY] === "path" ? "path" : "control",
-        qr: flags[QR_CARD_FLAG_KEY] === "card" ? "card" : "control",
       };
     } catch {
       return LESSON_CRAWLER.flags;
