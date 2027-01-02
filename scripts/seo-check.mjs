@@ -299,6 +299,7 @@ test("sitemap: index and children", async () => {
 test("sitemap: every address is 200, self-canonical, indexable", { skip: !WALK_SITEMAP && "production only, and not with --skip-sitemap-walk" }, async () => {
   assert.ok(sitemapUrls.length > 0, "sitemap read first");
   const bad = [];
+  const saysNoindex = (res) => /noindex/.test(parse(res.body).robots) || noindexHeader(res);
   // One start a second: a stale page returns at once and refreshes in the background, so a fast walk floods the API (2027-01-02).
   await Promise.all([...new Set(sitemapUrls)].map(async (u, i) => {
     await sleep(i * 1000);
@@ -306,7 +307,13 @@ test("sitemap: every address is 200, self-canonical, indexable", { skip: !WALK_S
     if (res.status !== 200) { bad.push(`${u} → ${res.status}`); return; }
     const p = parse(res.body);
     if (p.canonicals.length !== 1 || p.canonicals[0] !== u) bad.push(`${u} canonical ${p.canonicals.join(" ")}`);
-    if (EXPECT === "production" && (/noindex/.test(p.robots) || noindexHeader(res))) bad.push(`${u} noindex`);
+    if (EXPECT === "production" && saysNoindex(res)) {
+      // A lesson that just went live can still serve its stored noindex copy; the read above refreshes it, so read once more.
+      await sleep(10000);
+      const again = await get(onSite(u));
+      if (again.status !== 200) bad.push(`${u} → ${again.status} on the second read`);
+      else if (saysNoindex(again)) bad.push(`${u} noindex`);
+    }
   }));
   assert.deepEqual(bad, []);
 });
