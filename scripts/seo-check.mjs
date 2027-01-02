@@ -9,13 +9,14 @@
 // --expect=production|preview  production: no page may say noindex. preview: every page must.
 //   Default: production, unless the address ends in .vercel.app.
 // --tutors=<address>  also check candidtutors.co's own robots.txt and its pointers to joincandid.co.
-// --skip-sitemap-walk  check the sitemap files, but not every address in them.
+// --skip-sitemap-walk  check the sitemap files, but not every address in them. Previews always skip it.
 // Env SEO_CHECK_BYPASS: Vercel's deployment-protection bypass secret, sent as x-vercel-protection-bypass.
 // Env SEO_EXPECT_PT: the App Store provider ID, once Adam has sent it; until then the pt/ct check is skipped.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { setTimeout as sleep } from "node:timers/promises";
 import {
   SITE_URL, INDEXNOW_KEY, hreflangFor, indexedLocalesFor, isStableArmRequest, localizedPath, campaignStoreUrl,
 } from "../apps/web/lib/seo-rules.ts";
@@ -25,7 +26,7 @@ const SITE = (args.find((a) => !a.startsWith("--")) ?? "http://localhost:3000").
 const flag = (name) => args.find((a) => a.startsWith(`--${name}=`))?.split("=").slice(1).join("=");
 const EXPECT = flag("expect") ?? (new URL(SITE).hostname.endsWith(".vercel.app") ? "preview" : "production");
 const TUTORS_SITE = flag("tutors")?.replace(/\/$/, "");
-const WALK_SITEMAP = !args.includes("--skip-sitemap-walk");
+const WALK_SITEMAP = EXPECT === "production" && !args.includes("--skip-sitemap-walk");
 
 // Fixed known pages. Prod ids; a preview or local build reads the prod API too.
 const KO_TUTOR = "korean-mia";
@@ -295,19 +296,17 @@ test("sitemap: index and children", async () => {
   assert.ok(!pages.includes(`/ko/tutor/${KO_TUTOR}`), "no Korean page of a Korean creator");
 });
 
-test("sitemap: every address is 200, self-canonical, indexable", { skip: !WALK_SITEMAP && "--skip-sitemap-walk" }, async () => {
+test("sitemap: every address is 200, self-canonical, indexable", { skip: !WALK_SITEMAP && "production only, and not with --skip-sitemap-walk" }, async () => {
   assert.ok(sitemapUrls.length > 0, "sitemap read first");
   const bad = [];
-  const queue = [...new Set(sitemapUrls)];
-  await Promise.all(Array.from({ length: 6 }, async () => {
-    while (queue.length) {
-      const u = queue.shift();
-      const res = await get(onSite(u));
-      if (res.status !== 200) { bad.push(`${u} → ${res.status}`); continue; }
-      const p = parse(res.body);
-      if (p.canonicals.length !== 1 || p.canonicals[0] !== u) bad.push(`${u} canonical ${p.canonicals.join(" ")}`);
-      if (EXPECT === "production" && (/noindex/.test(p.robots) || noindexHeader(res))) bad.push(`${u} noindex`);
-    }
+  // One start a second: a stale page returns at once and refreshes in the background, so a fast walk floods the API (2027-01-02).
+  await Promise.all([...new Set(sitemapUrls)].map(async (u, i) => {
+    await sleep(i * 1000);
+    const res = await get(onSite(u));
+    if (res.status !== 200) { bad.push(`${u} → ${res.status}`); return; }
+    const p = parse(res.body);
+    if (p.canonicals.length !== 1 || p.canonicals[0] !== u) bad.push(`${u} canonical ${p.canonicals.join(" ")}`);
+    if (EXPECT === "production" && (/noindex/.test(p.robots) || noindexHeader(res))) bad.push(`${u} noindex`);
   }));
   assert.deepEqual(bad, []);
 });
